@@ -191,6 +191,78 @@
     .hero-badge{left:10px}
   }
 
+  /* ---------- bubble flyer sambutan ----------
+     Gelembung melayang di awal hero: menyapa pengunjung saat website
+     dibuka, dengan ekor gelembung di bawahnya. Berada di alur hero
+     (bukan menimpa layar) supaya tidak pernah menutupi menu dua baris,
+     iklan bergantung IBBA di pojok kanan atas, pemutar live, mini
+     player, maupun tombol WhatsApp, dan tidak menggeser halaman.
+     Tombol × menutupnya selama kunjungan itu (sessionStorage). */
+  .welcome-bubble{
+    position:relative;max-width:470px;margin:0 0 30px;padding:20px 58px 20px 24px;
+    background:linear-gradient(165deg,#fffaf0,#fdeeda);
+    border:2px solid var(--gold2);border-radius:26px 26px 26px 8px;
+    box-shadow:0 20px 40px rgba(38,3,6,.38);color:#38120f;
+    animation:welcome-in .7s cubic-bezier(.22,1.2,.36,1) .35s both,
+              welcome-float 5s ease-in-out 1.3s infinite alternate;
+    transition:opacity .25s ease,transform .25s ease;
+  }
+  .welcome-bubble::after{
+    content:"";position:absolute;left:46px;bottom:-12px;width:22px;height:22px;
+    background:#fdeeda;border-right:2px solid var(--gold2);border-bottom:2px solid var(--gold2);
+    transform:rotate(45deg);border-bottom-right-radius:6px;
+  }
+  @keyframes welcome-in{
+    from{opacity:0;transform:translateY(18px) scale(.93)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+  }
+  @keyframes welcome-float{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+  .welcome-bubble.is-closing{animation:none;opacity:0;transform:translateY(10px) scale(.96)}
+  .welcome-brand{
+    display:flex;align-items:center;gap:9px;margin-bottom:8px;
+    font-size:13.5px;font-weight:800;letter-spacing:.05em;color:#7d0d16;
+  }
+  .welcome-brand .wb-moon{
+    width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 34% 30%,var(--brand2),var(--deep) 74%);color:var(--gold2);
+  }
+  .welcome-brand .wb-moon svg{width:17px;height:17px}
+  .welcome-salam{
+    font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;
+    font-size:clamp(24px,3.4vw,31px);font-weight:800;line-height:1.18;color:#47050a;
+  }
+  .welcome-text{margin-top:7px;font-size:19px;font-weight:700;line-height:1.35;color:#b3121f}
+  .welcome-close{
+    position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;
+    border:2px solid var(--gold2);
+    background:linear-gradient(180deg,var(--brand2),var(--deep));color:#fff;
+    font-size:24px;font-weight:800;line-height:1;display:grid;place-items:center;
+    box-shadow:0 8px 18px rgba(71,5,10,.35);
+  }
+  .welcome-close:hover{background:var(--brand)}
+  .welcome-dots{position:absolute;right:22px;bottom:14px;display:flex;gap:6px;align-items:flex-end}
+  .welcome-dots i{border-radius:50%;background:var(--gold);opacity:.55}
+  .welcome-dots i:nth-child(1){width:7px;height:7px}
+  .welcome-dots i:nth-child(2){width:10px;height:10px;background:var(--brand2);opacity:.45}
+  .welcome-dots i:nth-child(3){width:14px;height:14px;opacity:.35}
+  @media (max-width:720px){
+    .welcome-bubble{margin-bottom:26px;padding:16px 52px 16px 18px;border-radius:22px 22px 22px 8px}
+    .welcome-bubble::after{left:36px}
+    .welcome-brand{font-size:12.5px;gap:7px}
+    .welcome-brand .wb-moon{width:26px;height:26px}
+    .welcome-salam{font-size:22px}
+    .welcome-text{font-size:16.5px}
+    .welcome-close{top:9px;right:9px;width:42px;height:42px}
+    .welcome-dots{display:none}
+  }
+  @media (max-width:400px){
+    .welcome-salam{font-size:20px}
+    .welcome-text{font-size:15.5px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .welcome-bubble{animation:none;transition:none}
+  }
+
   /* ---------- player ---------- */
   .player-zone{margin-top:-64px;position:relative;z-index:5}
   .player{
@@ -820,6 +892,32 @@
 <header class="hero" id="atas">
   <div class="wrap hero-in">
     <div>
+      <!-- Bubble flyer sambutan: muncul saat website dibuka, tombol ×
+           menutupnya selama kunjungan ini. -->
+      <aside class="welcome-bubble" id="welcomeBubble" aria-label="Sambutan Radio GSM 98.8 FM Brebes">
+        <p class="welcome-brand">
+          <span class="wb-moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/><path d="M18.6 3.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg>
+          </span>
+          Radio GSM 98.8 FM Brebes
+        </p>
+        <p class="welcome-salam">Assalamualaikum warahmatullahi wa barakatuh</p>
+        <p class="welcome-text">Selamat Datang di Website Kami</p>
+        <span class="welcome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <button class="welcome-close" id="welcomeClose" type="button"
+          aria-label="Tutup sambutan">&times;</button>
+      </aside>
+      <script>
+        // Sembunyikan sejak awal bila sambutan sudah ditutup pada
+        // kunjungan ini, supaya tidak sempat berkedip saat dimuat ulang.
+        (function () {
+          try {
+            if (window.sessionStorage.getItem("gsm-bubble-sambutan-ditutup") === "1") {
+              document.getElementById("welcomeBubble").hidden = true;
+            }
+          } catch (e) {}
+        })();
+      </script>
       <span class="live-pill"><span class="live-dot" aria-hidden="true"></span> SIARAN DAKWAH · BREBES</span>
       <h1>Radio GSM <span class="freq">98.8 FM</span></h1>
       <p class="motto">Selalu Dinanti, Menentramkan Hati</p>
@@ -2473,6 +2571,28 @@
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !modal.hidden) tutupModal();
+  });
+})();
+</script>
+<script>
+(function () {
+  // Bubble flyer sambutan: tombol × menutupnya dan mengingat pilihan
+  // itu selama kunjungan ini (sessionStorage), sama seperti iklan
+  // bergantung. Kunjungan berikutnya sambutan tampil lagi.
+  var bubble = document.getElementById("welcomeBubble");
+  var closeBtn = document.getElementById("welcomeClose");
+  if (!bubble || !closeBtn) return;
+  var KEY = "gsm-bubble-sambutan-ditutup";
+
+  closeBtn.addEventListener("click", function () {
+    try { window.sessionStorage.setItem(KEY, "1"); } catch (e) {}
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      bubble.hidden = true;
+      return;
+    }
+    bubble.classList.add("is-closing");
+    window.setTimeout(function () { bubble.hidden = true; }, 260);
   });
 })();
 </script>

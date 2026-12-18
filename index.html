@@ -227,11 +227,17 @@
     background:radial-gradient(circle at 34% 30%,var(--brand2),var(--deep) 74%);color:var(--gold2);
   }
   .welcome-brand .wb-moon svg{width:17px;height:17px}
+  /* Sambutan tidak boleh terpotong di tengah kata (mis. "Assalamualaik-um"
+     di HP sempit): baris hanya berpindah di spasi antar kata. */
   .welcome-salam{
     font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;
     font-size:clamp(24px,3.4vw,31px);font-weight:800;line-height:1.18;color:#47050a;
+    overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:balance;
   }
-  .welcome-text{margin-top:7px;font-size:19px;font-weight:700;line-height:1.35;color:#b3121f}
+  .welcome-text{
+    margin-top:7px;font-size:19px;font-weight:700;line-height:1.35;color:#b3121f;
+    overflow-wrap:normal;word-break:normal;hyphens:none;
+  }
   /* Tanggal + jadwal sholat di dalam bubble: ditarik ke kanan melewati
      ruang tombol × (yang hanya di pojok atas) supaya kelima waktu
      tetap terbaca di HP tanpa memperlebar bubble ke arah poster IBBA. */
@@ -279,8 +285,11 @@
     .welcome-bubble::after{left:36px}
     .welcome-brand{font-size:12.5px;gap:7px}
     .welcome-brand .wb-moon{width:26px;height:26px}
-    .welcome-salam{font-size:22px}
-    .welcome-text{font-size:16.5px}
+    /* Di HP bubble menyempit karena ruang poster gantung di kanan,
+       jadi huruf sambutan mengikuti lebar layar supaya kata terpanjang
+       ("Assalamualaikum") selalu muat utuh dalam satu baris. */
+    .welcome-salam{font-size:clamp(14.5px,4.6vw,20px);line-height:1.25}
+    .welcome-text{font-size:16px}
     .welcome-info{margin-right:-36px}
     .welcome-date{font-size:14px}
     .wp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -288,7 +297,6 @@
     .welcome-close{top:9px;right:9px;width:42px;height:42px}
   }
   @media (max-width:400px){
-    .welcome-salam{font-size:20px}
     .welcome-text{font-size:15.5px}
   }
   @media (prefers-reduced-motion: reduce){
@@ -2700,9 +2708,26 @@
       elMasehi.textContent = "";
     }
     try {
-      elHijri.textContent = new Intl.DateTimeFormat("id-ID-u-ca-islamic", {
-        timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric"
-      }).format(now);
+      // Nama bulan Hijriyah ditulis eksplisit di sini, TIDAK diambil dari
+      // format lokal perangkat: sebagian HP menampilkan nama bulan Masehi
+      // dan akhiran "SM" untuk kalender Hijriyah (mis. "9 Juli 1448 SM"
+      // padahal yang benar "9 Rajab 1448 H"). Dari Intl hanya diambil
+      // angka tanggal, bulan (1-12), dan tahunnya.
+      var hijriMonths = ["Muharram", "Safar", "Rabiulawal", "Rabiulakhir",
+        "Jumadilawal", "Jumadilakhir", "Rajab", "Syakban", "Ramadan",
+        "Syawal", "Zulkaidah", "Zulhijah"];
+      var hParts = {};
+      new Intl.DateTimeFormat("en-u-ca-islamic", {
+        timeZone: "Asia/Jakarta", day: "numeric", month: "numeric", year: "numeric"
+      }).formatToParts(now).forEach(function (p) { hParts[p.type] = p.value; });
+      var hDay = parseInt(hParts.day, 10);
+      var hMonth = parseInt(hParts.month, 10);
+      var hYear = parseInt(hParts.year, 10);
+      if (hDay >= 1 && hDay <= 30 && hMonth >= 1 && hMonth <= 12 && hYear > 0) {
+        elHijri.textContent = hDay + " " + hijriMonths[hMonth - 1] + " " + hYear + " H";
+      } else {
+        elHijri.textContent = "";
+      }
     } catch (e) {
       elHijri.textContent = "";
     }

@@ -325,7 +325,7 @@
   .onair{font-size:13px;font-weight:800;letter-spacing:.14em;color:#fff;background:#b3121f;border-radius:6px;padding:3px 8px}
   .status{color:var(--muted);font-weight:600;margin-top:4px}
   .status strong{color:var(--brand)}
-  /* Penanda streaming 24 jam: banner emas menonjol di player utama.
+  /* Penanda streaming 23 jam: banner emas menonjol di player utama.
      Khusus player streaming online; jadwal siaran tetap 04.00-22.00 WIB. */
   .streaming-24-banner{
     display:flex;align-items:center;gap:13px;margin-top:14px;text-align:left;
@@ -783,7 +783,7 @@
   .mini-txt b{display:flex;align-items:center;gap:9px;min-width:0}
   .mini-txt span{display:block;font-size:13.5px;color:#e3bab3;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mini-txt .mini-name{font-size:inherit;color:inherit;font-weight:inherit}
-  /* Lencana emas "Streaming 24 Jam" di samping nama radio pada mini player.
+  /* Lencana emas "Streaming 23 Jam" di samping nama radio pada mini player.
      Di HP lencana ini diganti strip emas selebar layar (.mini-strip) supaya
      tulisannya tetap utuh dan terbaca, tidak terpotong titik-titik. */
   .mini-txt .mini-24{
@@ -1128,7 +1128,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
           </span>
           <span class="s24-text">
-            <strong>Streaming 24 Jam</strong>
+            <strong>Streaming 23 Jam</strong>
             <span>Dengarkan online kapan saja, siang maupun malam.</span>
           </span>
         </p>
@@ -1186,7 +1186,7 @@
         <h2>Program Acara Radio GSM</h2>
         <p>Format siaran kami adalah religi dan informasi: dakwah dan pendidikan Islam,
           kabar untuk warga, serta layanan masyarakat. Berikut jadwal siaran resmi Radio GSM tahun 2026. Siaran mengudara setiap hari
-          pukul 04.00–22.00 WIB di 98.8 FM. Streaming online tersedia 24 jam.</p>
+          pukul 04.00–22.00 WIB di 98.8 FM. Streaming online tersedia 23 jam.</p>
       </div>
 
       <div class="sched-tools">
@@ -1714,14 +1714,14 @@
 <div class="mini" id="miniBar">
   <div class="mini-strip">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-    <span>Streaming 24 Jam</span>
+    <span>Streaming 23 Jam</span>
   </div>
   <div class="wrap mini-in">
     <button class="mini-play" id="miniPlayBtn" type="button" aria-label="Putar siaran langsung Radio GSM">
       <svg id="miniPlayIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
     </button>
     <div class="mini-txt">
-      <b><span class="mini-name">Radio GSM 98.8 FM</span><span class="mini-24"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Streaming 24 Jam</span></b>
+      <b><span class="mini-name">Radio GSM 98.8 FM</span><span class="mini-24"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Streaming 23 Jam</span></b>
       <span id="miniStatus">Tekan untuk live</span>
     </div>
     <a class="mini-wa" href="https://wa.me/6285385495988" target="_blank" rel="noopener" aria-label="WhatsApp Radio GSM 0853-8549-5988">
@@ -2611,7 +2611,7 @@
   function perbarui() {
     var now = waktuWIB();
     if (!now) {
-      text.textContent = "Siaran setiap hari pukul 04.00–22.00 WIB di 98.8 FM. Streaming online tersedia 24 jam.";
+      text.textContent = "Siaran setiap hari pukul 04.00–22.00 WIB di 98.8 FM. Streaming online tersedia 23 jam.";
       return;
     }
     var slots = jadwalHari(now.hari);

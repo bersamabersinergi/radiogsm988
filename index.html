@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="Radio GSM 98.8 FM Brebes — radio dakwah, selalu dinanti menentramkan hati. Dengarkan streaming langsung, lihat program acara, jadwal kajian, dan program offair, lihat galeri kegiatan, unduh ebook dan buletin PDF, daftar IBBA, bantu operasional radio, dan ikuti media sosial @radiogsm.online." />
+<meta name="description" content="Radio GSM 98.8 FM Brebes — radio dakwah, selalu dinanti menentramkan hati. Dengarkan streaming langsung, lihat program acara, jadwal kajian, dan program offair, lihat galeri kegiatan, unduh ebook dan buletin PDF, daftar IBBA, lihat etalase barang bekas IBBA, bantu operasional radio, dan ikuti media sosial @radiogsm.online." />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#47050a" />
 <link rel="canonical" href="https://bersamabersinergi.github.io/radiogsm988/" />
@@ -139,7 +139,7 @@
   .nav-links a.active:hover{background:var(--gold2);color:var(--gold-ink)}
   @media (max-width:900px){ .nav-links a{padding:10px 9px;font-size:14.5px} .nav-in{gap:10px} }
   [hidden]{display:none !important}
-  section[id],header[id],.player-zone[id],#daftar-ebook,#daftar-galeri{scroll-margin-top:74px}
+  section[id],header[id],.player-zone[id],#daftar-ebook,#daftar-galeri,#daftar-etalase{scroll-margin-top:74px}
 
   /* ---------- hero ---------- */
   .hero{
@@ -726,6 +726,10 @@
   .konten-actions .btn{justify-content:center;width:100%}
   .book-cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:18px}
 
+  /* ---------- etalase IBBA (dari Google Sheets) ---------- */
+  .konten-card img.etalase-img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  .etalase-empty .btn{margin-top:22px}
+
   /* ---------- penunjuk program (jam WIB) ---------- */
   .program-now{
     display:flex;gap:12px;align-items:flex-start;margin-top:16px;
@@ -817,7 +821,7 @@
       flex:1 1 100%;min-width:0;margin-left:0;flex-wrap:wrap;justify-content:flex-start;gap:2px;
     }
     .nav-links a{flex:0 1 auto;padding:10px 9px;font-size:14.5px;min-height:44px}
-    section[id],header[id],.player-zone[id],#daftar-ebook,#daftar-galeri{scroll-margin-top:14px}
+    section[id],header[id],.player-zone[id],#daftar-ebook,#daftar-galeri,#daftar-etalase{scroll-margin-top:14px}
     section.block{padding:48px 0 4px}
     .sec-head{margin-bottom:22px}
     .sec-head p{font-size:16.5px}
@@ -1029,6 +1033,7 @@
       <a href="#ebook" id="navEbook" aria-label="Ebook dan Buletin">Ebook<span class="nav-long"> &amp; Buletin</span></a>
       <a href="#galeri" id="navGaleri" aria-label="Galeri Kegiatan">Galeri<span class="nav-long"> Kegiatan</span></a>
       <a href="#ibba">IBBA</a>
+      <a href="#etalase" id="navEtalase" aria-label="Etalase IBBA">Etalase<span class="nav-long"> IBBA</span></a>
       <a href="#cara" aria-label="Cara Mendengar">Cara<span class="nav-long"> Mendengar</span></a>
       <a href="#kontak">Kontak</a>
     </div>
@@ -1349,6 +1354,7 @@
         <div class="cta-row">
           <a class="btn btn-brand" href="https://is.gd/R0Eq66" target="_blank" rel="noopener">Isi Formulir Pendaftaran IBBA</a>
           <a class="btn btn-wa" href="https://wa.me/6285385495988?text=Assalamu%27alaikum%2C%20saya%20mau%20daftar%20IBBA%20%28Infaq%20Barang%20Bekas%20Untuk%20Amal%29" target="_blank" rel="noopener">WhatsApp IBBA</a>
+          <a class="btn btn-gold" href="#etalase">Lihat Etalase IBBA</a>
         </div>
         <p class="warn">Mohon maaf, pakaian yang diinfaqkan wajib bersih. Jazakumullah khairan wa barakallah fiikum.</p>
       </div>
@@ -1635,6 +1641,51 @@
   </div>
 </section>
 
+<!-- Tab Etalase IBBA: barang-barang bekas IBBA yang dijual Radio GSM, diisi
+     otomatis dari Google Sheets konten akun radio (baris Tampil = Ya,
+     Kategori = Etalase IBBA; Judul = nama barang, Isi = harga dan keterangan
+     kondisi, Link Gambar = foto barang). Bila belum ada barang tampil atau
+     Sheets gagal dimuat, keterangan etalase sedang disiapkan di bawah ini
+     yang tampil. -->
+<section id="etalase" hidden aria-label="Halaman Etalase IBBA">
+  <div class="ebook-hero">
+    <div class="wrap">
+      <span class="ebook-kicker">ETALASE IBBA · RADIO GSM</span>
+      <h2>Etalase IBBA</h2>
+      <p>Barang-barang bekas IBBA yang dijual Radio GSM. Hasil penjualannya
+        untuk mendukung dakwah Radio GSM. Tekan tombol pada barang yang
+        Bapak/Ibu minati untuk bertanya atau membeli lewat WhatsApp IBBA.
+        Siaran tetap bisa didengarkan lewat pemutar di bagian bawah layar.</p>
+      <div class="cta-row">
+        <a class="btn btn-gold" href="#daftar-etalase">Lihat Barang ↓</a>
+        <a class="btn btn-ghost" href="#atas">← Beranda</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap galeri" id="daftar-etalase">
+    <h3 class="sub-head" style="margin-top:0">Barang yang Dijual</h3>
+    <p class="sub-note" style="margin-bottom:22px">Harga dan keterangan kondisi tertulis pada
+      masing-masing barang. Tanya / beli lewat WhatsApp IBBA
+      <a href="https://wa.me/6285385495988" target="_blank" rel="noopener">0853-8549-5988</a>.</p>
+    <p class="galeri-count" id="etalaseCount" role="status" aria-live="polite"></p>
+    <div class="konten-grid" id="etalaseGrid" hidden></div>
+    <div class="galeri-empty etalase-empty" id="etalaseEmpty">
+      <span class="g-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor"/></svg>
+      </span>
+      <h3>Etalase sedang disiapkan</h3>
+      <p>Barang-barang bekas IBBA yang dijual Radio GSM sedang disiapkan dan
+        akan ditampilkan di sini. Hasil penjualannya untuk mendukung dakwah
+        Radio GSM. Silakan bertanya lewat WhatsApp IBBA, Bapak/Ibu.</p>
+      <a class="btn btn-wa" href="https://wa.me/6285385495988?text=Assalamu%27alaikum%20Radio%20GSM%2C%20saya%20mau%20bertanya%20tentang%20barang%20di%20Etalase%20IBBA" target="_blank" rel="noopener">Tanya via WhatsApp IBBA</a>
+    </div>
+    <p class="note">Hasil penjualan barang-barang di etalase ini untuk mendukung dakwah
+      Radio GSM. Kalau barang yang Bapak/Ibu cari belum ada, silakan tanyakan lewat
+      WhatsApp IBBA <a href="https://wa.me/6285385495988" target="_blank" rel="noopener">0853-8549-5988</a>.</p>
+  </div>
+</section>
+
 <!-- Lightbox foto galeri -->
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Foto galeri kegiatan dalam ukuran besar">
   <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Tutup foto besar">✕ Tutup</button>
@@ -1653,6 +1704,7 @@
     <p>Selalu Dinanti, Menentramkan Hati</p>
     <p class="foot-links">
       <a href="#galeri">Galeri Kegiatan</a>
+      <a href="#etalase">Etalase IBBA</a>
       <a href="https://wa.me/?text=Assalamu%27alaikum%2C%20dengarkan%20Radio%20GSM%2098.8%20FM%20Brebes%20secara%20langsung%20di%20sini%3A%20https%3A%2F%2Fbersamabersinergi.github.io%2Fradiogsm988%2F" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>
       <a href="https://wa.me/6285385495988" target="_blank" rel="noopener">WhatsApp Studio 0853-8549-5988</a>
     </p>
@@ -1935,8 +1987,10 @@
   var main = document.querySelector("main");
   var view = document.getElementById("ebook");
   var galeriView = document.getElementById("galeri");
+  var etalaseView = document.getElementById("etalase");
   var navLink = document.getElementById("navEbook");
   var navGaleri = document.getElementById("navGaleri");
+  var navEtalase = document.getElementById("navEtalase");
   var grid = document.getElementById("bookGrid");
   var count = document.getElementById("bookCount");
   var search = document.getElementById("bookSearch");
@@ -2047,7 +2101,8 @@
     render();
   };
 
-  // Pindah antara beranda dan halaman Ebook & Buletin.
+  // Pindah antara beranda dan halaman tab (Ebook & Buletin, Galeri
+  // Kegiatan, Etalase IBBA).
   // Klik tautan ditangani langsung di sini, tidak hanya mengandalkan
   // perubahan alamat #ebook: di sebagian browser HP, klik ke alamat yang
   // tujuannya sedang tersembunyi tidak mengubah alamat sama sekali,
@@ -2067,21 +2122,29 @@
     var hash = forcedHash || location.hash;
     var onEbook = hash === "#ebook" || hash === "#daftar-ebook";
     var onGaleri = hash === "#galeri" || hash === "#daftar-galeri";
+    var onEtalase = hash === "#etalase" || hash === "#daftar-etalase";
+    var onTab = onEbook || onGaleri || onEtalase;
     view.hidden = !onEbook;
     galeriView.hidden = !onGaleri;
-    hero.hidden = onEbook || onGaleri;
-    main.hidden = onEbook || onGaleri;
+    etalaseView.hidden = !onEtalase;
+    hero.hidden = onTab;
+    main.hidden = onTab;
     navLink.classList.toggle("active", onEbook);
     navGaleri.classList.toggle("active", onGaleri);
+    navEtalase.classList.toggle("active", onEtalase);
     if (onEbook) navLink.setAttribute("aria-current", "page");
     else navLink.removeAttribute("aria-current");
     if (onGaleri) navGaleri.setAttribute("aria-current", "page");
     else navGaleri.removeAttribute("aria-current");
-    if (onEbook || onGaleri) {
-      document.title = onGaleri
-        ? "Galeri Kegiatan — Radio GSM 98.8 FM Brebes"
-        : "Ebook & Buletin — Radio GSM 98.8 FM Brebes";
-      if (scroll && (hash === "#daftar-ebook" || hash === "#daftar-galeri")) {
+    if (onEtalase) navEtalase.setAttribute("aria-current", "page");
+    else navEtalase.removeAttribute("aria-current");
+    if (onTab) {
+      document.title = onEtalase
+        ? "Etalase IBBA — Radio GSM 98.8 FM Brebes"
+        : onGaleri
+          ? "Galeri Kegiatan — Radio GSM 98.8 FM Brebes"
+          : "Ebook & Buletin — Radio GSM 98.8 FM Brebes";
+      if (scroll && (hash === "#daftar-ebook" || hash === "#daftar-galeri" || hash === "#daftar-etalase")) {
         document.getElementById(hash.slice(1)).scrollIntoView({
           behavior: reduceMotion ? "auto" : "smooth", block: "start"
         });
@@ -2155,7 +2218,9 @@
   // Sheets ini setiap dibuka; hanya baris dengan Tampil = Ya yang ditampilkan.
   // Kategori Pengumuman / Kajian/Acara / Nasehat tampil di bagian
   // "Konten Terbaru", kategori Ebook & Buletin tampil di tab Ebook & Buletin,
-  // dan kategori Galeri Kegiatan tampil di tab Galeri Kegiatan.
+  // kategori Galeri Kegiatan tampil di tab Galeri Kegiatan, dan kategori
+  // Etalase IBBA tampil di tab Etalase IBBA (Judul = nama barang, Isi =
+  // harga dan keterangan kondisi, Link Gambar = foto barang).
   // Bila Sheets gagal dimuat, halaman tetap tampil seperti biasa tanpa
   // pesan error untuk pendengar.
   var SHEET_URL = "https://docs.google.com/spreadsheets/d/1YcY0gUPxyYERJa587phmiUurI6AC2QWl92JmnAo6C7Y/gviz/tq?tqx=out:json&sheet=Sheet1";
@@ -2412,10 +2477,70 @@
     perbaruiHitungan();
   }
 
+  // --- Etalase IBBA: baris Kategori = Etalase IBBA. Kartu dibangun dengan
+  // textContent, jadi teks dari Sheets tidak pernah bisa menyisipkan HTML
+  // atau script. Tombolnya membuka WhatsApp IBBA dengan pesan yang menyebut
+  // nama barangnya. Bila belum ada barang, keterangan etalase sedang
+  // disiapkan yang sudah ada di halaman tetap tampil.
+  function renderEtalase(items) {
+    var grid = document.getElementById("etalaseGrid");
+    var empty = document.getElementById("etalaseEmpty");
+    var count = document.getElementById("etalaseCount");
+    if (!grid || !items.length) return;
+    grid.textContent = "";
+    if (count) count.textContent = "Menampilkan " + items.length + " barang yang dijual.";
+    items.forEach(function (item) {
+      var card = document.createElement("article");
+      card.className = "konten-card";
+      if (item.image) {
+        var img = document.createElement("img");
+        img.className = "etalase-img";
+        img.src = item.image;
+        img.alt = "Foto barang: " + item.judul;
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.addEventListener("error", function () { img.remove(); });
+        card.appendChild(img);
+      }
+      var body = document.createElement("div");
+      body.className = "konten-body";
+      var badge = document.createElement("span");
+      badge.className = "konten-badge kat-pengumuman";
+      badge.textContent = "BARANG BEKAS IBBA";
+      body.appendChild(badge);
+      var judul = document.createElement("h3");
+      judul.textContent = item.judul;
+      body.appendChild(judul);
+      if (item.isi) {
+        var isi = document.createElement("p");
+        isi.className = "konten-isi";
+        isi.textContent = item.isi;
+        body.appendChild(isi);
+      }
+      var actions = document.createElement("div");
+      actions.className = "konten-actions";
+      var a = document.createElement("a");
+      a.className = "btn btn-wa";
+      a.href = "https://wa.me/6285385495988?text=" + encodeURIComponent(
+        "Assalamu'alaikum Radio GSM, saya mau tanya / beli barang IBBA \"" +
+        item.judul + "\". Apakah masih tersedia?");
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "Tanya / Beli via WhatsApp";
+      actions.appendChild(a);
+      body.appendChild(actions);
+      card.appendChild(body);
+      grid.appendChild(card);
+    });
+    grid.hidden = false;
+    if (empty) empty.hidden = true;
+  }
+
   function tampilkan(rows) {
     var terbaru = [];
     var ebooks = [];
     var galeri = [];
+    var etalase = [];
     rows.forEach(function (row, idx) {
       if (row.tampil.toLowerCase() !== "ya") return;
       if (!row.judul) return;
@@ -2433,6 +2558,13 @@
             urutan: idx
           });
         }
+      } else if (kategori === "etalase ibba" || kategori === "etalase") {
+        etalase.push({
+          judul: row.judul,
+          isi: row.isi,
+          image: row.gambar,
+          urutan: idx
+        });
       } else if (kategori === "ebook & buletin") {
         ebooks.push({
           title: row.judul,
@@ -2454,6 +2586,12 @@
         });
       }
     });
+
+    if (etalase.length) {
+      // Urutan barang mengikuti urutan baris di Sheets, seperti disusun
+      // pengelola etalase.
+      renderEtalase(etalase);
+    }
 
     if (ebooks.length && window.radioGsmSheetEbooks) {
       window.radioGsmSheetEbooks(ebooks);

@@ -1,0 +1,40 @@
+{
+    "catatan": "Data channel GSM TV. Aplikasi mencoba membaca file tv-channels.json dari website Radio GSM lebih dulu; bila belum ada, memakai file bawaan ini. Ganti/tambah channel di sini tanpa mengubah kode. PENTING: hanya masukkan stream channel yang izinnya jelas dari pemiliknya, sesuai peringatan webinar.",
+    "channels": [
+        {
+            "jenis": "audio",
+            "kategori": "Radio GSM",
+            "keterangan": "Siaran langsung Radio GSM 98.8 FM Brebes, streaming 23 jam.",
+            "nama": "Radio GSM 98.8 FM \u2014 Siaran Langsung",
+            "url": "https://icecast.surau.tv/gsmbrebes"
+        },
+        {
+            "jenis": "youtube_live",
+            "kategori": "Radio GSM",
+            "keterangan": "Live kajian di YouTube @radiogsm.online9974 bila sedang berlangsung.",
+            "nama": "Live Kajian YouTube Radio GSM",
+            "url": "https://www.youtube.com/@radiogsm.online9974/live"
+        },
+        {
+            "jenis": "youtube",
+            "kategori": "Video Pilihan",
+            "keterangan": "Contoh video pilihan dari YouTube (kelas online Deli Hermanto, kru Surau TV Padang).",
+            "nama": "Webinar: Membuat Aplikasi TV Streaming",
+            "youtube_id": "6U_Q2spY3k4"
+        },
+        {
+            "jenis": "hls",
+            "kategori": "Contoh",
+            "keterangan": "Stream uji resmi Apple untuk membuktikan player .m3u8 berjalan. Ganti dengan channel TV berizin lewat file JSON ini.",
+            "nama": "Contoh Player HLS (Uji Coba)",
+            "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8"
+        },
+        {
+            "jenis": "contoh",
+            "kategori": "Contoh",
+            "keterangan": "Contoh tempat channel TV dakwah. Stream resminya belum terverifikasi untuk dipakai di aplikasi ini; minta izin pemilik channel dulu, lalu isi URL .m3u8-nya di file JSON dan ubah jenis menjadi hls.",
+            "nama": "Contoh: Surau TV (Belum Berizin)",
+            "url": ""
+        }
+    ]
+}

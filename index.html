@@ -1045,6 +1045,180 @@
     .hang-ropes{transition:none}
     .hang-slide{transition:none}
   }
+  /* ---------- hitung waris (kalkulator faraid) ---------- */
+  .fr-wrap{padding:34px 0 10px}
+  .fr-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;margin:0 0 18px;box-shadow:0 10px 30px rgba(71,5,10,.08);
+  }
+  .fr-card>h3{font-size:clamp(20px,3vw,24px);font-weight:800;margin:0 0 6px}
+  .fr-card .fr-sub{color:var(--muted);margin:0 0 16px;max-width:46em}
+  .fr-hadis{
+    background:linear-gradient(160deg,var(--deep) 0%,var(--deep2) 85%);color:#fff6f4;border:none;
+  }
+  .fr-hadis .fr-arab{
+    font-size:clamp(20px,4.6vw,27px);line-height:1.9;text-align:center;margin:4px 0 12px;
+    font-family:"Traditional Arabic","Amiri","Scheherazade New",serif;
+  }
+  .fr-hadis p{color:#f7ddd8;max-width:46em;margin-inline:auto;text-align:center}
+  .fr-hadis .fr-sumber{color:var(--gold2);font-weight:700;margin-top:10px;font-size:15px}
+  .fr-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .fr-chip{
+    border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);
+    border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;min-height:44px;
+  }
+  .fr-chip:hover{border-color:var(--gold)}
+  .fr-chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .fr-chip.fr-chip-clear{background:transparent;color:var(--brand);border-color:var(--brand)}
+  .fr-seg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+  .fr-seg button{
+    flex:1 1 150px;min-height:52px;border-radius:14px;border:1.5px solid var(--line);
+    background:var(--surface2);color:var(--ink);font-weight:800;font-size:16px;padding:10px;
+  }
+  .fr-seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .fr-money-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .fr-field label{display:block;font-weight:700;margin:0 0 6px}
+  .fr-field .fr-hint{color:var(--muted);font-size:14px;margin:5px 0 0;line-height:1.45}
+  .fr-input{
+    display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:14px;
+    background:var(--bg);padding:0 14px;min-height:54px;
+  }
+  .fr-input:focus-within{border-color:var(--gold);outline:3px solid color-mix(in srgb,var(--gold2) 45%,transparent)}
+  .fr-input span{font-weight:800;color:var(--muted)}
+  .fr-input input{
+    border:none;background:transparent;color:var(--ink);font:inherit;font-weight:700;
+    font-size:17px;width:100%;min-width:0;padding:12px 0;outline:none;font-variant-numeric:tabular-nums;
+  }
+  .fr-warn{
+    display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:13px 16px;margin:14px 0 0;
+    background:#fdf3e0;color:#6b4a05;border:1px solid #ecd9a8;font-size:15.5px;line-height:1.55;
+  }
+  @media (prefers-color-scheme: dark){
+    .fr-warn{background:#3d2c07;color:#f3ddab;border-color:#6e5518}
+  }
+  .fr-warn svg{flex:none;margin-top:2px}
+  .fr-group{margin:0 0 8px}
+  .fr-group>h4{
+    font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;font-size:17px;font-weight:800;
+    margin:20px 0 4px;color:var(--deep);
+  }
+  @media (prefers-color-scheme: dark){ .fr-group>h4{color:var(--gold2)} }
+  .fr-group:first-of-type>h4{margin-top:6px}
+  .fr-row{
+    display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);
+  }
+  .fr-row:last-child{border-bottom:none}
+  .fr-row .fr-name{flex:1 1 auto;min-width:0}
+  .fr-row .fr-name b{display:block;font-weight:700;line-height:1.35}
+  .fr-row .fr-name .fr-arab-label{
+    color:var(--muted);font-size:15px;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif;
+  }
+  .fr-stepper{display:flex;align-items:center;gap:6px;flex:none}
+  .fr-stepper button{
+    width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--surface2);color:var(--brand);font-size:22px;font-weight:800;line-height:1;
+    display:grid;place-items:center;padding:0;
+  }
+  .fr-stepper button:hover:not(:disabled){border-color:var(--gold)}
+  .fr-stepper button:disabled{opacity:.35;cursor:default}
+  .fr-stepper .fr-val{
+    min-width:52px;text-align:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;
+  }
+  .fr-row.fr-on .fr-stepper .fr-val{color:var(--brand)}
+  .fr-opsi{margin:0 0 20px}
+  .fr-opsi:last-child{margin-bottom:2px}
+  .fr-opsi>h4{font-size:16.5px;font-weight:800;margin:0 0 8px;line-height:1.45}
+  .fr-opsi label{
+    display:flex;gap:11px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;
+    padding:13px 15px;margin:0 0 8px;cursor:pointer;background:var(--bg);line-height:1.5;
+  }
+  .fr-opsi label:has(input:checked){border-color:var(--gold);background:var(--surface2)}
+  .fr-opsi input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--brand)}
+  .fr-opsi .fr-opsi-bawaan{color:var(--muted);font-size:14px;font-weight:700}
+  .fr-summary{
+    background:linear-gradient(160deg,var(--deep) 0%,var(--deep2) 85%);color:#fff6f4;
+    border-radius:16px;padding:18px 20px;margin:0 0 16px;
+  }
+  .fr-summary .fr-sum-label{color:#f2cbc5;font-weight:700;font-size:15px}
+  .fr-summary .fr-sum-big{
+    font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;font-weight:800;
+    font-size:clamp(28px,6vw,40px);line-height:1.15;color:var(--gold2);
+    font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+  }
+  .fr-breakdown{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.22)}
+  .fr-breakdown li{display:flex;justify-content:space-between;gap:14px;padding:3px 0;color:#f7ddd8;font-size:15.5px}
+  .fr-breakdown li b{color:#fff;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .fr-bar{display:flex;height:28px;border-radius:999px;overflow:hidden;background:var(--surface2);margin:4px 0 12px}
+  .fr-bar i{display:block;height:100%;min-width:3px}
+  .fr-legend{display:flex;flex-wrap:wrap;gap:7px 16px;margin:0 0 6px;font-size:14.5px;color:var(--muted)}
+  .fr-legend span{display:inline-flex;align-items:center;gap:7px}
+  .fr-legend i{width:13px;height:13px;border-radius:4px;flex:none}
+  .fr-banner{
+    border-radius:14px;padding:14px 17px;margin:14px 0 0;line-height:1.6;font-size:15.5px;
+    background:var(--surface2);border:1px solid var(--line);
+  }
+  .fr-banner b{display:block;margin:0 0 3px}
+  .fr-banner.fr-banner-aul{background:#fdeceb;border-color:#f3c1bd;color:#5c0d12}
+  .fr-banner.fr-banner-radd{background:#eef6e9;border-color:#c4dcb4;color:#24400f}
+  @media (prefers-color-scheme: dark){
+    .fr-banner.fr-banner-aul{background:#451016;border-color:#7d2a32;color:#f6d3d0}
+    .fr-banner.fr-banner-radd{background:#1e3312;border-color:#3f6125;color:#d8ecc6}
+  }
+  .fr-asal{font-weight:800;margin:16px 0 4px;font-size:17px}
+  .fr-asal .fr-asal-num{color:var(--brand);font-size:21px}
+  .fr-table-wrap{margin:10px 0 0}
+  .fr-table{width:100%;border-collapse:collapse;font-size:15.5px}
+  .fr-table th{
+    text-align:left;padding:10px 10px;border-bottom:2.5px solid var(--gold);
+    font-size:14px;letter-spacing:.02em;color:var(--muted);
+  }
+  .fr-table td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .fr-table .fr-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .fr-table th.fr-num{text-align:right}
+  .fr-table .fr-heir b{font-weight:800;line-height:1.35}
+  .fr-table .fr-heir .fr-arab-label{
+    color:var(--muted);font-family:"Traditional Arabic","Amiri","Scheherazade New",serif;font-size:15px;
+  }
+  .fr-kind{
+    display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800;
+    background:var(--surface2);color:var(--deep);border:1px solid var(--line);margin:4px 0 0;
+  }
+  @media (prefers-color-scheme: dark){ .fr-kind{color:var(--gold2)} }
+  .fr-reason{display:block;color:var(--muted);font-size:13.5px;line-height:1.55;margin:6px 0 0;max-width:34em}
+  .fr-table tr.fr-blocked td{opacity:.72}
+  .fr-table tr.fr-blocked .fr-kind{background:transparent;color:var(--muted)}
+  .fr-bagian{font-weight:800;font-size:17px}
+  .fr-persen{display:block;color:var(--muted);font-size:13px;font-weight:600}
+  .fr-copy-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0 0}
+  .fr-copy-status{color:var(--muted);font-size:15px}
+  .fr-notes h3{margin-bottom:10px}
+  .fr-notes ul{margin:0;padding-left:22px}
+  .fr-notes li{margin:0 0 8px;line-height:1.65}
+  .fr-disclaimer{
+    border:1.5px dashed var(--gold);border-radius:14px;padding:15px 18px;margin:16px 0 0;
+    background:var(--surface2);line-height:1.65;
+  }
+  @media (max-width:680px){
+    .fr-card{padding:18px 16px}
+    .fr-money-grid{grid-template-columns:1fr}
+    .fr-stepper .fr-val{min-width:44px}
+    .fr-table thead{display:none}
+    .fr-table,.fr-table tbody,.fr-table tr,.fr-table td{display:block;width:100%}
+    .fr-table tr{
+      border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px;
+      background:var(--bg);
+    }
+    .fr-table td{border-bottom:none;padding:3px 0}
+    .fr-table td.fr-num{
+      display:flex;justify-content:space-between;gap:14px;text-align:right;white-space:normal;
+    }
+    .fr-table td.fr-num::before{
+      content:attr(data-label);color:var(--muted);font-weight:700;font-size:14px;text-align:left;
+    }
+    .fr-table td.fr-heir{padding-bottom:8px;margin-bottom:6px;border-bottom:1px dashed var(--line)}
+    .fr-persen{display:inline;margin-left:7px}
+    .fr-copy-row .btn{flex:1 1 100%;justify-content:center}
+  }
 </style>
 </head>
 <body>
@@ -1062,6 +1236,7 @@
       <a href="#galeri" id="navGaleri" aria-label="Galeri Kegiatan">Galeri<span class="nav-long"> Kegiatan</span></a>
       <a href="#ibba">IBBA</a>
       <a href="#etalase" id="navEtalase" aria-label="Etalase IBBA">Etalase<span class="nav-long"> IBBA</span></a>
+      <a href="#waris" id="navWaris" aria-label="Hitung Waris"><span class="nav-long">Hitung </span>Waris</a>
       <a href="#cara" aria-label="Cara Mendengar">Cara<span class="nav-long"> Mendengar</span></a>
       <a href="#kontak">Kontak</a>
     </div>
@@ -1703,6 +1878,208 @@
   </div>
 </section>
 
+<!-- Menu Hitung Waris: kalkulator faraid (ilmu waris Islam). Hasil berubah
+     langsung setiap isian diubah, tanpa tombol hitung. Mesin hitungnya ada
+     di skrip terakhir halaman ini. -->
+<section id="waris" hidden aria-label="Halaman Hitung Waris — Kalkulator Faraid">
+  <div class="ebook-hero">
+    <div class="wrap">
+      <span class="ebook-kicker">HITUNG WARIS · RADIO GSM</span>
+      <h2>Hitung Waris</h2>
+      <p>Kalkulator faraid untuk belajar dan mensimulasikan pembagian harta
+        warisan menurut syariat Islam. Isi data pewaris, harta peninggalan,
+        dan ahli waris yang masih hidup — hasil pembagiannya langsung berubah
+        setiap isian diubah, lengkap dengan dasar bagian, hijab, aul, dan
+        radd. Siaran tetap bisa didengarkan lewat pemutar di bagian bawah layar.</p>
+      <div class="cta-row">
+        <a class="btn btn-gold" href="#kalkulator-waris">Mulai Menghitung ↓</a>
+        <a class="btn btn-ghost" href="#atas">← Beranda</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap fr-wrap" id="kalkulator-waris">
+    <div class="fr-card fr-hadis">
+      <p class="fr-arab" lang="ar" dir="rtl">تَعَلَّمُوا الْفَرَائِضَ وَعَلِّمُوهَا النَّاسَ، فَإِنَّهَا نِصْفُ الْعِلْمِ، وَهُوَ يُنْسَى، وَهُوَ أَوَّلُ شَيْءٍ يُنْزَعُ مِنْ أُمَّتِي</p>
+      <p>“Pelajarilah ilmu faraid dan ajarkanlah kepada manusia, karena
+        sesungguhnya ia adalah setengah ilmu, ia akan dilupakan, dan ia
+        adalah ilmu pertama yang dicabut dari umatku.”</p>
+      <p class="fr-sumber">HR. Ibnu Majah dan Ad-Daraquthni</p>
+    </div>
+
+    <div class="fr-card">
+      <h3>Contoh Kasus Klasik</h3>
+      <p class="fr-sub">Tekan salah satu contoh untuk mengisi kalkulator secara
+        otomatis, lalu ubah isiannya sesuka Bapak/Ibu untuk belajar.</p>
+      <div class="fr-chips" id="frPresets" role="group" aria-label="Contoh kasus klasik faraid"></div>
+    </div>
+
+    <div class="fr-card">
+      <h3>1. Data Pewaris dan Harta Peninggalan</h3>
+      <p class="fr-sub">Pewaris adalah orang yang meninggal dunia dan hartanya
+        akan dibagi. Harta yang dibagi adalah sisa setelah biaya pengurusan
+        jenazah, utang pewaris, dan wasiat — dengan urutan pengurang seperti itu.</p>
+      <div class="fr-seg" role="group" aria-label="Jenis kelamin pewaris">
+        <button type="button" id="frGenderL" aria-pressed="true">Pewaris Laki-laki</button>
+        <button type="button" id="frGenderP" aria-pressed="false">Pewaris Perempuan</button>
+      </div>
+      <div class="fr-money-grid">
+        <div class="fr-field">
+          <label for="frTotal">Total harta peninggalan</label>
+          <div class="fr-input"><span>Rp</span><input id="frTotal" type="text" inputmode="numeric" autocomplete="off" value="120.000.000" /></div>
+          <p class="fr-hint">Seluruh harta yang ditinggalkan pewaris.</p>
+        </div>
+        <div class="fr-field">
+          <label for="frJenazah">Biaya pengurusan jenazah</label>
+          <div class="fr-input"><span>Rp</span><input id="frJenazah" type="text" inputmode="numeric" autocomplete="off" value="0" /></div>
+          <p class="fr-hint">Biaya memandikan, mengkafani, menyalatkan, dan menguburkan secara wajar. Dikurangkan pertama.</p>
+        </div>
+        <div class="fr-field">
+          <label for="frUtang">Utang pewaris</label>
+          <div class="fr-input"><span>Rp</span><input id="frUtang" type="text" inputmode="numeric" autocomplete="off" value="0" /></div>
+          <p class="fr-hint">Utang kepada manusia maupun hak Allah seperti zakat yang belum dibayar. Dikurangkan kedua.</p>
+        </div>
+        <div class="fr-field">
+          <label for="frWasiat">Wasiat untuk bukan ahli waris</label>
+          <div class="fr-input"><span>Rp</span><input id="frWasiat" type="text" inputmode="numeric" autocomplete="off" value="0" /></div>
+          <p class="fr-hint">Maksimal 1/3 dari sisa setelah biaya jenazah dan utang, dan hanya untuk yang bukan ahli waris, kecuali diridhai semua ahli waris. Dikurangkan ketiga.</p>
+        </div>
+      </div>
+      <div id="frEstateWarn"></div>
+    </div>
+
+    <div class="fr-card">
+      <h3>2. Ahli Waris yang Masih Hidup</h3>
+      <p class="fr-sub">Tentukan jumlah setiap ahli waris yang masih hidup saat
+        pewaris meninggal dunia dengan tombol − dan +. Ahli waris yang
+        terhalang (mahjub) tetap ditampilkan pada hasil beserta alasannya.</p>
+      <div id="frHeirs"></div>
+    </div>
+
+    <div class="fr-card">
+      <h3>3. Pilihan Pendapat</h3>
+      <p class="fr-sub">Tiga persoalan yang diperselisihkan ulama. Pilihan bawaan
+        adalah pendapat yang dipakai kebanyakan kalkulator faraid; ubah bila
+        Bapak/Ibu mengikuti pendapat yang lain.</p>
+
+      <div class="fr-opsi">
+        <h4>Kakek bersama saudara kandung/seayah</h4>
+        <label><input type="radio" name="frOptKakek" value="zaid" checked />
+          <span><b>Jumhur — Zaid bin Tsabit:</b> kakek berbagi dengan saudara
+          (muqasamah, 1/3 sisa, atau 1/6; diambil yang paling menguntungkan kakek).
+          <span class="fr-opsi-bawaan">(bawaan)</span></span></label>
+        <label><input type="radio" name="frOptKakek" value="hanafi" />
+          <span><b>Abu Hanifah:</b> kakek menempati kedudukan ayah sehingga
+          menghijab saudara kandung/seayah.</span></label>
+      </div>
+
+      <div class="fr-opsi">
+        <h4>Kasus musyarakah (suami, ibu/nenek, saudara seibu, dan saudara kandung)</h4>
+        <label><input type="radio" name="frOptMusyarakah" value="syafii" checked />
+          <span><b>Syafi'i–Maliki:</b> saudara kandung ikut berbagi bagian 1/3
+          sama rata per kepala dengan saudara seibu.
+          <span class="fr-opsi-bawaan">(bawaan)</span></span></label>
+        <label><input type="radio" name="frOptMusyarakah" value="hanafi" />
+          <span><b>Hanafi–Hanbali:</b> saudara kandung tidak mendapat bagian
+          karena sisa harta sudah habis.</span></label>
+      </div>
+
+      <div class="fr-opsi">
+        <h4>Sisa harta bila hanya ada suami/istri</h4>
+        <label><input type="radio" name="frOptSpouseRadd" value="spouse" checked />
+          <span><b>Radd kepada suami/istri:</b> sisa harta dikembalikan kepada
+          suami/istri. <span class="fr-opsi-bawaan">(bawaan)</span></span></label>
+        <label><input type="radio" name="frOptSpouseRadd" value="baitulmal" />
+          <span><b>Baitul Mal / dzawil arham:</b> sisa harta diserahkan kepada
+          Baitul Mal atau kerabat dzawil arham.</span></label>
+      </div>
+    </div>
+
+    <div class="fr-card" id="frResultCard">
+      <h3>Hasil Pembagian</h3>
+      <p class="fr-sub">Hasil berubah langsung setiap isian di atas diubah.</p>
+      <div class="fr-summary">
+        <p class="fr-sum-label">Harta yang dibagi kepada ahli waris</p>
+        <p class="fr-sum-big" id="frNet">Rp0</p>
+        <ul class="fr-breakdown" id="frBreakdown"></ul>
+      </div>
+      <div class="fr-bar" id="frBar" role="img" aria-label="Batang proporsi pembagian harta per ahli waris"></div>
+      <div class="fr-legend" id="frLegend"></div>
+      <div id="frBanners"></div>
+      <p class="fr-asal" id="frAsal"></p>
+      <div class="fr-table-wrap">
+        <table class="fr-table" id="frTable">
+          <thead>
+            <tr>
+              <th scope="col">Ahli Waris</th>
+              <th scope="col" class="fr-num">Bagian</th>
+              <th scope="col" class="fr-num">Saham</th>
+              <th scope="col" class="fr-num">Jumlah</th>
+              <th scope="col" class="fr-num">Per Orang</th>
+            </tr>
+          </thead>
+          <tbody id="frTbody"></tbody>
+        </table>
+      </div>
+      <div class="fr-copy-row">
+        <button class="btn btn-brand" type="button" id="frCopy">Salin Hasil sebagai Teks</button>
+        <p class="fr-copy-status" id="frCopyStatus" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="fr-card fr-notes">
+      <h3>Cara Membaca Hasil</h3>
+      <ul>
+        <li><b>Bagian</b> adalah pecahan dari harta yang dibagi, misalnya istri
+          1/8 berarti seperdelapan dari harta yang dibagi.</li>
+        <li><b>Asal masalah</b> adalah penyebut bersama seluruh bagian setelah
+          tashih (penyesuaian supaya saham setiap orang bulat). <b>Saham</b>
+          adalah bagian setiap kelompok ahli waris dalam asal masalah itu,
+          misalnya asal masalah 24 dan saham istri 3 berarti istri mendapat
+          3/24 = 1/8.</li>
+        <li><b>Jumlah</b> adalah total rupiah untuk kelompok ahli waris itu,
+          dan <b>Per Orang</b> adalah jumlah tersebut dibagi banyaknya orang.
+          Nominal rupiah dibulatkan ke rupiah terdekat.</li>
+        <li><b>Fardhu</b> adalah bagian pasti dari Al-Qur'an atau hadis.
+          <b>Ashabah bin nafsih</b> mengambil sisa harta, <b>ashabah bil ghair</b>
+          adalah perempuan yang menjadi ashabah bersama laki-laki sederajat
+          dengan perbandingan 2 : 1, dan <b>ashabah ma'al ghair</b> adalah
+          saudara perempuan yang mengambil sisa bersama anak/cucu perempuan.</li>
+        <li><b>Aul</b> terjadi bila jumlah bagian fardhu melebihi harta,
+          sehingga semua bagian fardhu dikurangi secara sebanding.
+          <b>Radd</b> terjadi bila bagian fardhu kurang dari harta dan tidak ada
+          ashabah, sehingga sisa dikembalikan kepada ahli waris fardhu selain
+          suami/istri secara sebanding.</li>
+        <li>Baris <b>Terhalang (mahjub)</b> Rp0 menunjukkan ahli waris yang tidak
+          mendapat bagian karena ada ahli waris lain yang lebih dekat atau lebih
+          kuat, beserta penjelasan siapa yang menghijabnya.</li>
+      </ul>
+
+      <h3 style="margin-top:26px">Yang Belum Dicakup Kalkulator Ini</h3>
+      <ul>
+        <li>Pembagian kepada <b>dzawil arham</b> (kerabat yang bukan ahli waris
+          fardhu maupun ashabah, seperti anak perempuan dari anak perempuan)
+          secara rinci.</li>
+        <li><b>Ahli waris pengganti</b> dan <b>wasiat wajibah</b> menurut
+          Kompilasi Hukum Islam (KHI) yang berlaku di Pengadilan Agama.</li>
+        <li>Anak yang masih dalam kandungan, khuntsa (kelamin ganda), mafqud
+          (orang hilang yang belum jelas hidup atau wafatnya), dan munasakhat
+          (ahli waris yang meninggal sebelum harta dibagi).</li>
+        <li>Harta bersama (gono-gini) suami-istri, hibah, dan wasiat untuk
+          ahli waris yang diridhai ahli waris lain — selesaikan terlebih dahulu
+          sebelum harta dimasukkan ke kalkulator ini.</li>
+      </ul>
+
+      <p class="fr-disclaimer"><b>Disclaimer:</b> Kalkulator ini adalah alat
+        bantu belajar dan simulasi, bukan fatwa dan bukan putusan pembagian
+        waris. Untuk perkara waris yang nyata — apalagi bila ada perbedaan
+        pendapat di antara keluarga — silakan berkonsultasi kepada ahli faraid
+        yang terpercaya atau mengajukan penetapan ahli waris ke Pengadilan
+        Agama setempat.</p>
+    </div>
+  </div>
+</section>
+
 <!-- Lightbox foto galeri -->
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Foto galeri kegiatan dalam ukuran besar">
   <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Tutup foto besar">✕ Tutup</button>
@@ -1722,6 +2099,7 @@
     <p class="foot-links">
       <a href="#galeri">Galeri Kegiatan</a>
       <a href="#etalase">Etalase IBBA</a>
+      <a href="#waris">Hitung Waris</a>
       <a href="https://wa.me/?text=Assalamu%27alaikum%2C%20dengarkan%20Radio%20GSM%2098.8%20FM%20Brebes%20secara%20langsung%20di%20sini%3A%20https%3A%2F%2Fbersamabersinergi.github.io%2Fradiogsm988%2F" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>
       <a href="https://wa.me/6285385495988" target="_blank" rel="noopener">WhatsApp Studio 0853-8549-5988</a>
     </p>
@@ -2064,9 +2442,11 @@
   var view = document.getElementById("ebook");
   var galeriView = document.getElementById("galeri");
   var etalaseView = document.getElementById("etalase");
+  var warisView = document.getElementById("waris");
   var navLink = document.getElementById("navEbook");
   var navGaleri = document.getElementById("navGaleri");
   var navEtalase = document.getElementById("navEtalase");
+  var navWaris = document.getElementById("navWaris");
   var grid = document.getElementById("bookGrid");
   var count = document.getElementById("bookCount");
   var search = document.getElementById("bookSearch");
@@ -2199,28 +2579,35 @@
     var onEbook = hash === "#ebook" || hash === "#daftar-ebook";
     var onGaleri = hash === "#galeri" || hash === "#daftar-galeri";
     var onEtalase = hash === "#etalase" || hash === "#daftar-etalase";
-    var onTab = onEbook || onGaleri || onEtalase;
+    var onWaris = hash === "#waris" || hash === "#kalkulator-waris";
+    var onTab = onEbook || onGaleri || onEtalase || onWaris;
     view.hidden = !onEbook;
     galeriView.hidden = !onGaleri;
     etalaseView.hidden = !onEtalase;
+    warisView.hidden = !onWaris;
     hero.hidden = onTab;
     main.hidden = onTab;
     navLink.classList.toggle("active", onEbook);
     navGaleri.classList.toggle("active", onGaleri);
     navEtalase.classList.toggle("active", onEtalase);
+    navWaris.classList.toggle("active", onWaris);
     if (onEbook) navLink.setAttribute("aria-current", "page");
     else navLink.removeAttribute("aria-current");
     if (onGaleri) navGaleri.setAttribute("aria-current", "page");
     else navGaleri.removeAttribute("aria-current");
     if (onEtalase) navEtalase.setAttribute("aria-current", "page");
     else navEtalase.removeAttribute("aria-current");
+    if (onWaris) navWaris.setAttribute("aria-current", "page");
+    else navWaris.removeAttribute("aria-current");
     if (onTab) {
-      document.title = onEtalase
+      document.title = onWaris
+        ? "Hitung Waris — Radio GSM 98.8 FM Brebes"
+        : onEtalase
         ? "Etalase IBBA — Radio GSM 98.8 FM Brebes"
         : onGaleri
           ? "Galeri Kegiatan — Radio GSM 98.8 FM Brebes"
           : "Ebook & Buletin — Radio GSM 98.8 FM Brebes";
-      if (scroll && (hash === "#daftar-ebook" || hash === "#daftar-galeri" || hash === "#daftar-etalase")) {
+      if (scroll && (hash === "#daftar-ebook" || hash === "#daftar-galeri" || hash === "#daftar-etalase" || hash === "#kalkulator-waris")) {
         document.getElementById(hash.slice(1)).scrollIntoView({
           behavior: reduceMotion ? "auto" : "smooth", block: "start"
         });
@@ -3460,6 +3847,946 @@
   }
   elRetry.addEventListener("click", load);
   load();
+})();
+</script>
+<script>
+(function () {
+/* Mesin hitung faraid Radio GSM.
+   Pecahan eksak {n,d} supaya asal masalah, saham, aul, dan radd tepat. */
+function frGcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+function frLcm(a, b) { return a / frGcd(a, b) * b; }
+function F(n, d) {
+  d = (d === undefined ? 1 : d);
+  if (d < 0) { n = -n; d = -d; }
+  var g = frGcd(n, d);
+  return { n: n / g, d: d / g };
+}
+function fAdd(a, b) { return F(a.n * b.d + b.n * a.d, a.d * b.d); }
+function fSub(a, b) { return F(a.n * b.d - b.n * a.d, a.d * b.d); }
+function fMul(a, b) { return F(a.n * b.n, a.d * b.d); }
+function fDiv(a, b) { return F(a.n * b.d, a.d * b.n); }
+function fCmp(a, b) { var x = a.n * b.d - b.n * a.d; return x < 0 ? -1 : (x > 0 ? 1 : 0); }
+function fIsZero(a) { return a.n === 0; }
+function fText(a) { return a.d === 1 ? String(a.n) : a.n + "/" + a.d; }
+
+var FR_HEIRS = [
+  { key: "suami",        label: "Suami",                              arab: "الزوج" },
+  { key: "istri",        label: "Istri",                              arab: "الزوجة" },
+  { key: "ayah",         label: "Ayah",                               arab: "الأب" },
+  { key: "ibu",          label: "Ibu",                                arab: "الأم" },
+  { key: "kakek",        label: "Kakek (ayahnya ayah)",               arab: "الجد" },
+  { key: "nenekAyah",    label: "Nenek (ibunya ayah)",                arab: "الجدة لأب" },
+  { key: "nenekIbu",     label: "Nenek (ibunya ibu)",                 arab: "الجدة لأم" },
+  { key: "anakL",        label: "Anak laki-laki",                     arab: "الابن" },
+  { key: "anakP",        label: "Anak perempuan",                     arab: "البنت" },
+  { key: "cucuL",        label: "Cucu laki-laki dari anak laki-laki", arab: "ابن الابن" },
+  { key: "cucuP",        label: "Cucu perempuan dari anak laki-laki", arab: "بنت الابن" },
+  { key: "sdrL",         label: "Saudara laki-laki kandung",          arab: "الأخ الشقيق" },
+  { key: "sdrP",         label: "Saudara perempuan kandung",          arab: "الأخت الشقيقة" },
+  { key: "sdrLayah",     label: "Saudara laki-laki seayah",           arab: "الأخ لأب" },
+  { key: "sdrPayah",     label: "Saudara perempuan seayah",           arab: "الأخت لأب" },
+  { key: "sdrLIbu",      label: "Saudara laki-laki seibu",            arab: "الأخ لأم" },
+  { key: "sdrPIbu",      label: "Saudara perempuan seibu",            arab: "الأخت لأم" },
+  { key: "keponakanK",   label: "Anak laki-laki saudara laki-laki kandung", arab: "ابن الأخ الشقيق" },
+  { key: "keponakanS",   label: "Anak laki-laki saudara laki-laki seayah",  arab: "ابن الأخ لأب" },
+  { key: "pamanK",       label: "Paman kandung (saudara ayah sekandung)",   arab: "العم الشقيق" },
+  { key: "pamanS",       label: "Paman seayah (saudara ayah seayah)",       arab: "العم لأب" },
+  { key: "sepupuK",      label: "Anak laki-laki paman kandung",       arab: "ابن العم الشقيق" },
+  { key: "sepupuS",      label: "Anak laki-laki paman seayah",        arab: "ابن العم لأب" }
+];
+var FR_LABEL = {};
+FR_HEIRS.forEach(function (h) { FR_LABEL[h.key] = h.label; });
+
+function frCompute(state) {
+  var c = state.counts, opts = state.opts;
+  var spouseKey = state.gender === "L" ? "istri" : "suami";
+  var spouseCount = c[spouseKey] || 0;
+  var desc = c.anakL + c.anakP + c.cucuL + c.cucuP;
+  var maleDesc = c.anakL + c.cucuL;
+  var femaleDesc = c.anakP + c.cucuP;
+  var sibTotal = c.sdrL + c.sdrP + c.sdrLayah + c.sdrPayah + c.sdrLIbu + c.sdrPIbu;
+  var maternalTotal = c.sdrLIbu + c.sdrPIbu;
+  var gfActive = c.kakek > 0 && c.ayah === 0;
+  var gfSiblings = gfActive && opts.kakek === "zaid" && maleDesc === 0 &&
+    (c.sdrL + c.sdrP + c.sdrLayah + c.sdrPayah) > 0;
+
+  var blocked = {};   /* key -> alasan terhalang */
+  var share = {};     /* key -> pecahan bagian kelompok */
+  var kind = {};      /* key -> label jenis bagian */
+  var reason = {};    /* key -> penjelasan dasar bagian */
+  var notes = [];
+  var aul = false, radd = false, asalAulDari = null;
+
+  function block(key, why) { if (c[key] > 0 && !blocked[key]) blocked[key] = why; }
+  function active(key) { return c[key] > 0 && !blocked[key]; }
+
+  /* ---------- hijab ---------- */
+  if (c.ayah > 0) {
+    block("kakek", "Terhalang oleh ayah, karena kakek hanya menggantikan ayah bila ayah tidak ada.");
+    block("nenekAyah", "Terhalang oleh ayah, karena nenek dari pihak ayah terhalang oleh ayah.");
+    ["sdrL", "sdrP", "sdrLayah", "sdrPayah", "sdrLIbu", "sdrPIbu",
+     "keponakanK", "keponakanS", "pamanK", "pamanS", "sepupuK", "sepupuS"].forEach(function (k) {
+      block(k, "Terhalang oleh ayah, karena ayah lebih dekat kepada pewaris.");
+    });
+  }
+  if (c.ibu > 0) {
+    block("nenekAyah", "Terhalang oleh ibu, karena ibu lebih dekat kepada pewaris.");
+    block("nenekIbu", "Terhalang oleh ibu, karena ibu lebih dekat kepada pewaris.");
+  }
+  if (c.anakL > 0) {
+    block("cucuL", "Terhalang oleh anak laki-laki, karena anak laki-laki lebih dekat kepada pewaris.");
+    block("cucuP", "Terhalang oleh anak laki-laki, karena anak laki-laki lebih dekat kepada pewaris.");
+    ["sdrL", "sdrP", "sdrLayah", "sdrPayah", "sdrLIbu", "sdrPIbu",
+     "keponakanK", "keponakanS", "pamanK", "pamanS", "sepupuK", "sepupuS"].forEach(function (k) {
+      block(k, "Terhalang oleh anak laki-laki pewaris.");
+    });
+  } else if (c.cucuL > 0) {
+    ["sdrL", "sdrP", "sdrLayah", "sdrPayah", "sdrLIbu", "sdrPIbu",
+     "keponakanK", "keponakanS", "pamanK", "pamanS", "sepupuK", "sepupuS"].forEach(function (k) {
+      block(k, "Terhalang oleh cucu laki-laki dari anak laki-laki pewaris.");
+    });
+  }
+  if (desc > 0) {
+    block("sdrLIbu", "Terhalang oleh keturunan pewaris (anak/cucu), sebagaimana syarat kalalah dalam QS An-Nisa ayat 12.");
+    block("sdrPIbu", "Terhalang oleh keturunan pewaris (anak/cucu), sebagaimana syarat kalalah dalam QS An-Nisa ayat 12.");
+  }
+  if (gfActive) {
+    block("sdrLIbu", "Terhalang oleh kakek, karena saudara seibu hanya mewarisi bila pewaris tidak meninggalkan keturunan dan tidak ada ayah/kakek (kalalah, QS An-Nisa ayat 12).");
+    block("sdrPIbu", "Terhalang oleh kakek, karena saudara seibu hanya mewarisi bila pewaris tidak meninggalkan keturunan dan tidak ada ayah/kakek (kalalah, QS An-Nisa ayat 12).");
+    ["keponakanK", "keponakanS", "pamanK", "pamanS", "sepupuK", "sepupuS"].forEach(function (k) {
+      block(k, "Terhalang oleh kakek, karena kakek lebih dekat kepada pewaris.");
+    });
+    if (opts.kakek === "hanafi") {
+      ["sdrL", "sdrP", "sdrLayah", "sdrPayah"].forEach(function (k) {
+        block(k, "Terhalang oleh kakek menurut pendapat Abu Hanifah, karena kakek menempati kedudukan ayah.");
+      });
+    }
+  }
+  if (c.anakP >= 2 && c.cucuL === 0 && c.anakL === 0) {
+    block("cucuP", "Terhalang karena dua anak perempuan atau lebih telah mengambil bagian 2/3; cucu perempuan hanya ikut bila ada cucu laki-laki yang menjadikannya ashabah bil ghair (QS An-Nisa ayat 11).");
+  }
+
+  var fullSisterMaalGhair = !gfSiblings && active("sdrP") && c.sdrL === 0 &&
+    femaleDesc > 0 && maleDesc === 0;
+  var halfSisterMaalGhair = !gfSiblings && active("sdrPayah") && c.sdrLayah === 0 &&
+    c.sdrL === 0 && c.sdrP === 0 && femaleDesc > 0 && maleDesc === 0;
+
+  if (!gfSiblings) {
+    if (active("sdrL")) {
+      block("sdrLayah", "Terhalang oleh saudara laki-laki kandung yang lebih kuat kedudukannya.");
+      block("sdrPayah", "Terhalang oleh saudara laki-laki kandung yang lebih kuat kedudukannya.");
+    } else if (fullSisterMaalGhair) {
+      block("sdrLayah", "Terhalang oleh saudara perempuan kandung yang menjadi ashabah ma'al ghair bersama anak/cucu perempuan, sehingga kedudukannya seperti saudara laki-laki kandung.");
+      block("sdrPayah", "Terhalang oleh saudara perempuan kandung yang menjadi ashabah ma'al ghair bersama anak/cucu perempuan, sehingga kedudukannya seperti saudara laki-laki kandung.");
+    } else if (active("sdrP") && c.sdrP >= 2 && c.sdrLayah === 0) {
+      block("sdrPayah", "Terhalang karena dua saudara perempuan kandung atau lebih telah mengambil bagian 2/3; saudara perempuan seayah hanya ikut bila ada saudara laki-laki seayah yang menjadikannya ashabah bil ghair (QS An-Nisa ayat 176).");
+    }
+  }
+
+  /* rantai ashabah kerabat jauh: yang lebih dekat menghalangi yang lebih jauh */
+  var chain = ["keponakanK", "keponakanS", "pamanK", "pamanS", "sepupuK", "sepupuS"];
+  var chainBlocker = null;
+  if (active("sdrL") && !gfSiblings) chainBlocker = "saudara laki-laki kandung";
+  else if (fullSisterMaalGhair) chainBlocker = "saudara perempuan kandung sebagai ashabah ma'al ghair";
+  else if (active("sdrLayah") && !gfSiblings) chainBlocker = "saudara laki-laki seayah";
+  else if (halfSisterMaalGhair) chainBlocker = "saudara perempuan seayah sebagai ashabah ma'al ghair";
+  if (chainBlocker) {
+    chain.forEach(function (k) { block(k, "Terhalang oleh " + chainBlocker + " yang lebih dekat kepada pewaris."); });
+  } else {
+    var seen = null;
+    chain.forEach(function (k) {
+      if (seen) block(k, "Terhalang oleh " + FR_LABEL[seen].toLowerCase() + " yang lebih dekat kepada pewaris.");
+      else if (active(k)) seen = k;
+    });
+  }
+
+  /* ---------- bagian fardhu ---------- */
+  var fardh = {}; /* key -> pecahan fardhu murni */
+  function setFardh(key, frac, why) { fardh[key] = frac; kind[key] = "Fardhu"; reason[key] = why; }
+
+  if (spouseCount > 0) {
+    if (spouseKey === "suami") {
+      setFardh("suami", desc > 0 ? F(1, 4) : F(1, 2),
+        "Suami mendapat " + (desc > 0 ? "1/4 karena pewaris meninggalkan keturunan" : "1/2 karena pewaris tidak meninggalkan keturunan") + " (QS An-Nisa ayat 12).");
+    } else {
+      setFardh("istri", desc > 0 ? F(1, 8) : F(1, 4),
+        "Istri mendapat " + (desc > 0 ? "1/8 karena pewaris meninggalkan keturunan" : "1/4 karena pewaris tidak meninggalkan keturunan") + " (QS An-Nisa ayat 12)" +
+        (spouseCount > 1 ? ", dibagi rata di antara " + spouseCount + " istri." : "."));
+    }
+  }
+
+  var umariyyah = false;
+  if (c.ibu > 0) {
+    if (desc > 0) {
+      setFardh("ibu", F(1, 6), "Ibu mendapat 1/6 karena pewaris meninggalkan keturunan (QS An-Nisa ayat 11).");
+    } else if (sibTotal >= 2) {
+      setFardh("ibu", F(1, 6), "Ibu mendapat 1/6 karena pewaris mempunyai dua saudara atau lebih, walaupun saudara itu terhalang (QS An-Nisa ayat 11).");
+    } else if (spouseCount > 0 && c.ayah > 0) {
+      umariyyah = true;
+      var sisaSetelahPasangan = fSub(F(1), fardh[spouseKey]);
+      setFardh("ibu", fDiv(sisaSetelahPasangan, F(3)),
+        "Kasus 'Umariyyatain: ibu mendapat 1/3 dari sisa setelah bagian " + (spouseKey === "suami" ? "suami" : "istri") +
+        ", bukan 1/3 dari seluruh harta, supaya bagian ayah tidak lebih kecil dari ibu (keputusan Umar bin Khaththab radhiyallahu 'anhu).");
+      notes.push({ type: "info", title: "Kasus 'Umariyyatain",
+        text: "Pewaris hanya meninggalkan " + (spouseKey === "suami" ? "suami" : "istri") +
+          ", ibu, dan ayah. Ibu diberi 1/3 dari sisa setelah bagian pasangan, sesuai keputusan Umar bin Khaththab radhiyallahu 'anhu yang diikuti jumhur ulama." });
+    } else {
+      setFardh("ibu", F(1, 3), "Ibu mendapat 1/3 karena pewaris tidak meninggalkan keturunan dan tidak mempunyai dua saudara atau lebih (QS An-Nisa ayat 11).");
+    }
+  }
+
+  var nenekAktif = ["nenekAyah", "nenekIbu"].filter(active);
+  nenekAktif.forEach(function (k) {
+    setFardh(k, F(1, 6 * nenekAktif.length),
+      (nenekAktif.length > 1
+        ? "Kedua nenek bersama-sama mendapat 1/6, dibagi rata, berdasarkan hadis Nabi shallallahu 'alaihi wa sallam yang memberi nenek bagian 1/6."
+        : "Nenek mendapat 1/6 berdasarkan hadis Nabi shallallahu 'alaihi wa sallam yang memberi nenek bagian 1/6."));
+  });
+
+  if (c.ayah > 0 && desc > 0) {
+    setFardh("ayah", F(1, 6), "Ayah mendapat 1/6 karena pewaris meninggalkan keturunan (QS An-Nisa ayat 11)" +
+      (maleDesc === 0 ? ", ditambah sisa harta sebagai ashabah karena keturunannya perempuan." : "."));
+  }
+  if (gfActive && !gfSiblings && desc > 0) {
+    setFardh("kakek", F(1, 6), "Kakek menempati kedudukan ayah, mendapat 1/6 karena pewaris meninggalkan keturunan (QS An-Nisa ayat 11)" +
+      (maleDesc === 0 ? ", ditambah sisa harta sebagai ashabah karena keturunannya perempuan." : "."));
+  }
+
+  if (active("anakP") && c.anakL === 0) {
+    setFardh("anakP", c.anakP === 1 ? F(1, 2) : F(2, 3),
+      (c.anakP === 1
+        ? "Satu anak perempuan mendapat 1/2 (QS An-Nisa ayat 11)."
+        : c.anakP + " anak perempuan bersama-sama mendapat 2/3, dibagi rata (QS An-Nisa ayat 11)."));
+  }
+  if (active("cucuP") && c.cucuL === 0 && c.anakL === 0) {
+    if (c.anakP === 0) {
+      setFardh("cucuP", c.cucuP === 1 ? F(1, 2) : F(2, 3),
+        (c.cucuP === 1
+          ? "Satu cucu perempuan dari anak laki-laki mendapat 1/2 karena tidak ada anak, menempati kedudukan anak perempuan (QS An-Nisa ayat 11)."
+          : c.cucuP + " cucu perempuan dari anak laki-laki bersama-sama mendapat 2/3 karena tidak ada anak (QS An-Nisa ayat 11)."));
+    } else if (c.anakP === 1) {
+      setFardh("cucuP", F(1, 6),
+        "Cucu perempuan dari anak laki-laki mendapat 1/6 sebagai penyempurna (takmilah) menjadi 2/3 bersama satu anak perempuan yang mendapat 1/2 (QS An-Nisa ayat 11).");
+    }
+  }
+
+  if (!gfSiblings) {
+    if (active("sdrP") && c.sdrL === 0 && femaleDesc === 0) {
+      setFardh("sdrP", c.sdrP === 1 ? F(1, 2) : F(2, 3),
+        (c.sdrP === 1
+          ? "Satu saudara perempuan kandung mendapat 1/2 dalam keadaan kalalah (QS An-Nisa ayat 176)."
+          : c.sdrP + " saudara perempuan kandung bersama-sama mendapat 2/3 dalam keadaan kalalah (QS An-Nisa ayat 176)."));
+    }
+    if (active("sdrPayah") && c.sdrLayah === 0 && femaleDesc === 0) {
+      if (c.sdrP === 0) {
+        setFardh("sdrPayah", c.sdrPayah === 1 ? F(1, 2) : F(2, 3),
+          (c.sdrPayah === 1
+            ? "Satu saudara perempuan seayah mendapat 1/2 dalam keadaan kalalah, menempati kedudukan saudara perempuan kandung karena tidak ada saudara kandung (QS An-Nisa ayat 176)."
+            : c.sdrPayah + " saudara perempuan seayah bersama-sama mendapat 2/3 dalam keadaan kalalah karena tidak ada saudara kandung (QS An-Nisa ayat 176)."));
+      } else if (c.sdrP === 1 && active("sdrP")) {
+        setFardh("sdrPayah", F(1, 6),
+          "Saudara perempuan seayah mendapat 1/6 sebagai penyempurna (takmilah) menjadi 2/3 bersama satu saudara perempuan kandung yang mendapat 1/2 (QS An-Nisa ayat 176).");
+      }
+    }
+  }
+
+  var maternalAktif = maternalTotal > 0 && !blocked.sdrLIbu && !blocked.sdrPIbu;
+  if (maternalAktif) {
+    var matTotal = maternalTotal === 1 ? F(1, 6) : F(1, 3);
+    ["sdrLIbu", "sdrPIbu"].forEach(function (k) {
+      if (c[k] > 0) {
+        setFardh(k, fMul(matTotal, F(c[k], maternalTotal)),
+          (maternalTotal === 1
+            ? "Satu saudara seibu mendapat 1/6 dalam keadaan kalalah (QS An-Nisa ayat 12)."
+            : "Saudara seibu yang berjumlah " + maternalTotal + " bersama-sama mendapat 1/3, dibagi rata antara laki-laki dan perempuan (QS An-Nisa ayat 12)."));
+      }
+    });
+  }
+
+  /* ---------- musyarakah ---------- */
+  var musyarakah = spouseKey === "suami" && spouseCount > 0 && desc === 0 &&
+    c.ayah === 0 && !gfActive && maternalAktif && maternalTotal >= 2 && c.sdrL > 0 &&
+    (c.ibu > 0 || nenekAktif.length > 0);
+  var musyarakahSelesai = false;
+  if (musyarakah && opts.musyarakah === "syafii") {
+    var heads = maternalTotal + c.sdrL + c.sdrP;
+    var pool = F(1, 3);
+    ["sdrLIbu", "sdrPIbu", "sdrL", "sdrP"].forEach(function (k) {
+      if (c[k] > 0) {
+        delete fardh[k];
+        share[k] = fMul(pool, F(c[k], heads));
+        kind[k] = "Musyarakah";
+        reason[k] = "Kasus musyarakah: bagian 1/3 untuk saudara seibu dibagi rata per kepala bersama saudara kandung, laki-laki dan perempuan sama besar, menurut pendapat Syafi'i dan Maliki (keputusan Umar bin Khaththab radhiyallahu 'anhu).";
+      }
+    });
+    musyarakahSelesai = true;
+    notes.push({ type: "info", title: "Kasus musyarakah",
+      text: "Suami 1/2, ibu/nenek 1/6, dan saudara seibu 1/3 menghabiskan seluruh harta sehingga saudara kandung sebagai ashabah tidak kebagian sisa. Menurut pendapat Syafi'i dan Maliki, saudara kandung ikut berbagi 1/3 itu sama rata per kepala dengan saudara seibu. Pilihan pendapatnya bisa diubah di bagian Pilihan Pendapat." });
+  } else if (musyarakah) {
+    notes.push({ type: "info", title: "Kasus musyarakah",
+      text: "Suami 1/2, ibu/nenek 1/6, dan saudara seibu 1/3 menghabiskan seluruh harta. Menurut pendapat Hanafi dan Hanbali yang Bapak/Ibu pilih, saudara kandung sebagai ashabah tidak mendapat bagian karena sisa sudah habis." });
+  }
+
+  function sumFardh() {
+    var t = F(0);
+    Object.keys(fardh).forEach(function (k) { t = fAdd(t, fardh[k]); });
+    return t;
+  }
+  function asalDari(pecahanList) {
+    var a = 1;
+    pecahanList.forEach(function (p) { a = frLcm(a, p.d); });
+    return a;
+  }
+
+  if (gfSiblings) {
+    /* ---------- kakek bersama saudara (pendapat Zaid bin Tsabit) ---------- */
+    var otherKeys = Object.keys(fardh);
+    var otherTotal = sumFardh();
+    var R = fSub(F(1), otherTotal);
+    var sibKeys = ["sdrL", "sdrP", "sdrLayah", "sdrPayah"].filter(function (k) { return c[k] > 0; });
+    var sibUnits = 2 * (c.sdrL + c.sdrLayah) + (c.sdrP + c.sdrPayah);
+    var singleSister = (c.sdrL + c.sdrLayah) === 0 && (c.sdrP + c.sdrPayah) === 1 && femaleDesc === 0;
+    var sisterKey = c.sdrP > 0 ? "sdrP" : "sdrPayah";
+
+    otherKeys.forEach(function (k) { share[k] = fardh[k]; });
+
+    if (singleSister && fCmp(fAdd(otherTotal, F(2, 3)), F(1)) > 0) {
+      /* akdariyyah: kakek 1/6 dan saudara perempuan 1/2 menyebabkan aul,
+         lalu bagian keduanya digabung dan dibagi 2 : 1 */
+      var totalF = fAdd(otherTotal, F(2, 3));
+      asalAulDari = asalDari(otherKeys.map(function (k) { return fardh[k]; }).concat([F(1, 6), F(1, 2)]));
+      aul = true;
+      otherKeys.forEach(function (k) {
+        share[k] = fDiv(fardh[k], totalF);
+        kind[k] = "Fardhu — aul";
+      });
+      var poolAkd = fDiv(F(2, 3), totalF);
+      share.kakek = fMul(poolAkd, F(2, 3));
+      share[sisterKey] = fMul(poolAkd, F(1, 3));
+      kind.kakek = "Akdariyyah";
+      kind[sisterKey] = "Akdariyyah";
+      reason.kakek = "Kasus akdariyyah: kakek semula 1/6 dan saudara perempuan 1/2, lalu terjadi aul. Bagian kakek dan saudara perempuan kemudian digabung dan dibagi dengan perbandingan laki-laki dua kali perempuan, menurut Zaid bin Tsabit radhiyallahu 'anhu.";
+      reason[sisterKey] = "Kasus akdariyyah: saudara perempuan semula mendapat fardhu 1/2 (QS An-Nisa ayat 176) dan kakek 1/6, lalu terjadi aul. Bagian keduanya digabung dan dibagi dengan perbandingan laki-laki dua kali perempuan, menurut Zaid bin Tsabit radhiyallahu 'anhu.";
+      notes.push({ type: "aul", title: "Kasus akdariyyah — terjadi aul",
+        text: "Jumlah bagian fardhu melebihi harta (asal masalah " + asalAulDari + " naik menjadi " +
+          asalDari(Object.keys(share).map(function (k) { return share[k]; })) +
+          " setelah tashih), sehingga setiap bagian fardhu dikurangi secara sebanding. Khusus kakek dan saudara perempuan, bagian keduanya digabung lalu dibagi 2 : 1 supaya bagian kakek tidak lebih kecil dari saudara perempuan." });
+    } else if (fCmp(R, F(1, 6)) <= 0) {
+      /* sisa tidak lebih dari 1/6: kakek mengambil 1/6, saudara tidak mendapat */
+      var totalF2 = fAdd(otherTotal, F(1, 6));
+      share.kakek = F(1, 6);
+      kind.kakek = "Fardhu";
+      reason.kakek = "Kakek mendapat 1/6, karena sisa harta setelah bagian fardhu tidak lebih dari 1/6; kakek tidak boleh mendapat kurang dari 1/6 menurut pendapat Zaid bin Tsabit radhiyallahu 'anhu.";
+      sibKeys.forEach(function (k) {
+        share[k] = F(0);
+        kind[k] = "Tidak mendapat sisa";
+        reason[k] = "Tidak mendapat bagian karena sisa harta setelah bagian fardhu dan 1/6 untuk kakek sudah habis.";
+      });
+      if (fCmp(totalF2, F(1)) > 0) {
+        asalAulDari = asalDari(otherKeys.map(function (k) { return fardh[k]; }).concat([F(1, 6)]));
+        aul = true;
+        Object.keys(share).forEach(function (k) {
+          if (!fIsZero(share[k])) {
+            share[k] = fDiv(share[k], totalF2);
+            if (kind[k] === "Fardhu") kind[k] = "Fardhu — aul";
+          }
+        });
+        notes.push({ type: "aul", title: "Terjadi aul",
+          text: "Jumlah bagian fardhu melebihi harta yang dibagi, sehingga asal masalah naik dari " + asalAulDari +
+            " dan setiap bagian fardhu dikurangi secara sebanding. Saudara tidak mendapat bagian karena sisa sudah habis." });
+      }
+    } else {
+      var optSeperenam = F(1, 6);
+      var optSepertiga = otherTotal.n > 0 ? fDiv(R, F(3)) : F(1, 3);
+      var optMuqasamah = fMul(R, F(2, 2 + sibUnits));
+      var gfShare = optSeperenam, gfCara = "seperenam";
+      if (fCmp(optSepertiga, gfShare) > 0) { gfShare = optSepertiga; gfCara = "sepertiga"; }
+      if (fCmp(optMuqasamah, gfShare) >= 0) { gfShare = optMuqasamah; gfCara = "muqasamah"; }
+      share.kakek = gfShare;
+      var caraText = gfCara === "muqasamah"
+        ? "berbagi sisa harta bersama saudara seperti seorang saudara laki-laki (muqasamah), karena cara itu yang paling menguntungkan kakek"
+        : gfCara === "sepertiga"
+          ? (otherTotal.n > 0 ? "mengambil 1/3 dari sisa harta setelah bagian fardhu" : "mengambil 1/3 dari seluruh harta") +
+            ", karena cara itu yang paling menguntungkan kakek"
+          : "mengambil 1/6 dari seluruh harta, karena cara itu yang paling menguntungkan kakek";
+      kind.kakek = gfCara === "muqasamah" ? "Muqasamah dengan saudara" : "Fardhu";
+      reason.kakek = "Kakek bersama saudara kandung/seayah menurut pendapat Zaid bin Tsabit radhiyallahu 'anhu (jumhur ulama): kakek " +
+        caraText + ". Saudara seayah ikut dihitung untuk mengurangi bagian kakek (mu'addah), tetapi bagiannya beralih kepada saudara kandung.";
+
+      var portion = fSub(R, gfShare);
+      function bagiSaudara(keys, total) {
+        var units = 0;
+        keys.forEach(function (k) { units += (k === "sdrL" || k === "sdrLayah" ? 2 : 1) * c[k]; });
+        keys.forEach(function (k) {
+          var u = (k === "sdrL" || k === "sdrLayah" ? 2 : 1) * c[k];
+          share[k] = units > 0 ? fMul(total, F(u, units)) : F(0);
+        });
+      }
+      var adaMuaddah = c.sdrLayah + c.sdrPayah > 0 && c.sdrL + c.sdrP > 0;
+      if (c.sdrL > 0) {
+        bagiSaudara(["sdrL", "sdrP"].filter(function (k) { return c[k] > 0; }), portion);
+        ["sdrLayah", "sdrPayah"].forEach(function (k) {
+          if (c[k] > 0) {
+            share[k] = F(0);
+            kind[k] = "Tidak mendapat sisa (mu'addah)";
+            reason[k] = "Saudara seayah dihitung bersama untuk mengurangi bagian kakek (mu'addah), tetapi bagiannya beralih kepada saudara kandung yang lebih kuat, sehingga saudara seayah tidak mendapat bagian.";
+          }
+        });
+      } else if (c.sdrP > 0) {
+        var cap = c.sdrP === 1 ? F(1, 2) : F(2, 3);
+        var fullSis = fCmp(portion, cap) < 0 ? portion : cap;
+        share.sdrP = fullSis;
+        var rest = fSub(portion, fullSis);
+        if (c.sdrLayah + c.sdrPayah > 0) {
+          bagiSaudara(["sdrLayah", "sdrPayah"].filter(function (k) { return c[k] > 0; }), rest);
+        } else if (!fIsZero(rest)) {
+          share.sdrP = portion;
+        }
+      } else {
+        bagiSaudara(["sdrLayah", "sdrPayah"].filter(function (k) { return c[k] > 0; }), portion);
+      }
+      sibKeys.forEach(function (k) {
+        if (share[k] && !fIsZero(share[k]) && !kind[k]) {
+          kind[k] = "Berbagi bersama kakek";
+          reason[k] = "Berbagi sisa harta bersama kakek menurut pendapat Zaid bin Tsabit radhiyallahu 'anhu (jumhur ulama), dengan perbandingan laki-laki dua kali perempuan" +
+            (adaMuaddah && (k === "sdrL" || k === "sdrP") ? "; bagian saudara seayah yang ikut dihitung (mu'addah) beralih kepada saudara kandung." : ".");
+        } else if (share[k] && fIsZero(share[k]) && !kind[k]) {
+          kind[k] = "Tidak mendapat sisa";
+          reason[k] = "Tidak mendapat bagian karena sisa harta setelah bagian kakek dan saudara yang lebih kuat sudah habis.";
+        }
+      });
+      notes.push({ type: "info", title: "Kakek bersama saudara",
+        text: "Menurut pendapat Zaid bin Tsabit radhiyallahu 'anhu yang diikuti jumhur ulama, kakek berbagi dengan saudara kandung/seayah dan mengambil cara yang paling menguntungkan baginya: muqasamah (seperti saudara laki-laki), 1/3 sisa, atau 1/6 seluruh harta. Saudara seayah ikut dihitung mengurangi bagian kakek (mu'addah) lalu bagiannya beralih ke saudara kandung. Pilihan pendapatnya bisa diubah di bagian Pilihan Pendapat." });
+    }
+  } else if (!musyarakahSelesai) {
+    /* ---------- alur umum: fardhu, ashabah, aul, radd ---------- */
+    Object.keys(fardh).forEach(function (k) { share[k] = fardh[k]; });
+    var fardhTotal = sumFardh();
+
+    var ashabah = null; /* [{key, unit}] */
+    function ash(list) { ashabah = list.filter(function (x) { return c[x.key] > 0; }); }
+    if (c.anakL > 0) ash([{ key: "anakL", unit: 2 }, { key: "anakP", unit: 1 }]);
+    else if (c.cucuL > 0) ash([{ key: "cucuL", unit: 2 }, { key: "cucuP", unit: 1 }]);
+    else if (c.ayah > 0) ash([{ key: "ayah", unit: 1 }]);
+    else if (gfActive) ash([{ key: "kakek", unit: 1 }]);
+    else if (active("sdrL")) ash([{ key: "sdrL", unit: 2 }, { key: "sdrP", unit: 1 }]);
+    else if (fullSisterMaalGhair) ash([{ key: "sdrP", unit: 1 }]);
+    else if (active("sdrLayah")) ash([{ key: "sdrLayah", unit: 2 }, { key: "sdrPayah", unit: 1 }]);
+    else if (halfSisterMaalGhair) ash([{ key: "sdrPayah", unit: 1 }]);
+    else {
+      for (var i = 0; i < chain.length; i++) {
+        if (active(chain[i])) { ash([{ key: chain[i], unit: 1 }]); break; }
+      }
+    }
+
+    var ashabahReason = {
+      anakL: "Anak laki-laki adalah ashabah bin nafsih: mengambil seluruh sisa harta setelah bagian fardhu, berdasarkan hadis \"Berikanlah bagian fardhu kepada yang berhak, sisanya untuk laki-laki yang paling dekat\" (HR. Bukhari dan Muslim).",
+      anakP: "Anak perempuan menjadi ashabah bil ghair bersama anak laki-laki, dengan perbandingan laki-laki dua kali perempuan (QS An-Nisa ayat 11).",
+      cucuL: "Cucu laki-laki dari anak laki-laki adalah ashabah bin nafsih: mengambil sisa harta setelah bagian fardhu karena tidak ada anak laki-laki.",
+      cucuP: "Cucu perempuan dari anak laki-laki menjadi ashabah bil ghair bersama cucu laki-laki, dengan perbandingan laki-laki dua kali perempuan (QS An-Nisa ayat 11).",
+      ayah: "Ayah adalah ashabah bin nafsih: mengambil sisa harta setelah bagian fardhu" +
+        (femaleDesc > 0 ? ", di samping bagian fardhu 1/6 karena keturunan pewaris perempuan (QS An-Nisa ayat 11)." : " karena pewaris tidak meninggalkan keturunan (QS An-Nisa ayat 11)."),
+      kakek: "Kakek menempati kedudukan ayah sebagai ashabah bin nafsih: mengambil sisa harta setelah bagian fardhu" +
+        (femaleDesc > 0 ? ", di samping bagian fardhu 1/6 karena keturunan pewaris perempuan." : " karena pewaris tidak meninggalkan keturunan."),
+      sdrL: "Saudara laki-laki kandung adalah ashabah bin nafsih dalam keadaan kalalah: mengambil sisa harta setelah bagian fardhu (QS An-Nisa ayat 176).",
+      sdrP: fullSisterMaalGhair
+        ? "Saudara perempuan kandung menjadi ashabah ma'al ghair bersama anak/cucu perempuan: mengambil sisa harta setelah bagian fardhu."
+        : "Saudara perempuan kandung menjadi ashabah bil ghair bersama saudara laki-laki kandung, dengan perbandingan laki-laki dua kali perempuan (QS An-Nisa ayat 176).",
+      sdrLayah: "Saudara laki-laki seayah adalah ashabah bin nafsih dalam keadaan kalalah: mengambil sisa harta setelah bagian fardhu karena tidak ada saudara kandung (QS An-Nisa ayat 176).",
+      sdrPayah: halfSisterMaalGhair
+        ? "Saudara perempuan seayah menjadi ashabah ma'al ghair bersama anak/cucu perempuan: mengambil sisa harta setelah bagian fardhu karena tidak ada saudara kandung."
+        : "Saudara perempuan seayah menjadi ashabah bil ghair bersama saudara laki-laki seayah, dengan perbandingan laki-laki dua kali perempuan (QS An-Nisa ayat 176).",
+      keponakanK: "Anak laki-laki saudara laki-laki kandung adalah ashabah bin nafsih: mengambil sisa harta setelah bagian fardhu.",
+      keponakanS: "Anak laki-laki saudara laki-laki seayah adalah ashabah bin nafsih: mengambil sisa harta setelah bagian fardhu.",
+      pamanK: "Paman kandung adalah ashabah bin nafsih: mengambil sisa harta setelah bagian fardhu.",
+      pamanS: "Paman seayah adalah ashabah bin nafsih: mengambil sisa harta setelah bagian fardhu.",
+      sepupuK: "Anak laki-laki paman kandung adalah ashabah bin nafsih: mengambil sisa harta setelah bagian fardhu.",
+      sepupuS: "Anak laki-laki paman seayah adalah ashabah bin nafsih: mengambil sisa harta setelah bagian fardhu."
+    };
+    var ashabahKind = {
+      anakL: "Ashabah bin nafsih", anakP: "Ashabah bil ghair",
+      cucuL: "Ashabah bin nafsih", cucuP: "Ashabah bil ghair",
+      ayah: femaleDesc > 0 ? "Fardhu 1/6 + ashabah" : "Ashabah bin nafsih",
+      kakek: femaleDesc > 0 ? "Fardhu 1/6 + ashabah" : "Ashabah bin nafsih",
+      sdrL: "Ashabah bin nafsih",
+      sdrP: fullSisterMaalGhair ? "Ashabah ma'al ghair" : "Ashabah bil ghair",
+      sdrLayah: "Ashabah bin nafsih",
+      sdrPayah: halfSisterMaalGhair ? "Ashabah ma'al ghair" : "Ashabah bil ghair",
+      keponakanK: "Ashabah bin nafsih", keponakanS: "Ashabah bin nafsih",
+      pamanK: "Ashabah bin nafsih", pamanS: "Ashabah bin nafsih",
+      sepupuK: "Ashabah bin nafsih", sepupuS: "Ashabah bin nafsih"
+    };
+
+    if (fCmp(fardhTotal, F(1)) > 0) {
+      aul = true;
+      asalAulDari = asalDari(Object.keys(fardh).map(function (k) { return fardh[k]; }));
+      Object.keys(share).forEach(function (k) {
+        share[k] = fDiv(share[k], fardhTotal);
+        kind[k] = "Fardhu — aul";
+      });
+      if (ashabah) ashabah.forEach(function (x) {
+        if (!share[x.key]) {
+          share[x.key] = F(0);
+          kind[x.key] = "Tidak mendapat sisa";
+          reason[x.key] = "Tidak mendapat bagian karena jumlah bagian fardhu sudah melebihi harta (aul), sehingga tidak ada sisa untuk ashabah.";
+        }
+      });
+      notes.push({ type: "aul", title: "Terjadi aul",
+        text: "Jumlah bagian fardhu melebihi harta yang dibagi, sehingga asal masalah naik dari " + asalAulDari +
+          " dan setiap bagian fardhu dikurangi secara sebanding. Inilah yang disebut aul, pertama kali diputuskan pada masa Umar bin Khaththab radhiyallahu 'anhu." });
+    } else if (fCmp(fardhTotal, F(1)) === 0) {
+      if (ashabah) ashabah.forEach(function (x) {
+        if (!share[x.key]) {
+          share[x.key] = F(0);
+          kind[x.key] = "Tidak mendapat sisa";
+          reason[x.key] = musyarakah
+            ? "Tidak mendapat bagian menurut pendapat Hanafi dan Hanbali dalam kasus musyarakah, karena bagian fardhu sudah menghabiskan seluruh harta dan tidak ada sisa untuk ashabah."
+            : "Tidak mendapat bagian karena bagian fardhu sudah menghabiskan seluruh harta, sehingga tidak ada sisa untuk ashabah.";
+        }
+      });
+    } else {
+      var residue = fSub(F(1), fardhTotal);
+      if (ashabah && ashabah.length) {
+        var units = 0;
+        ashabah.forEach(function (x) { units += x.unit * c[x.key]; });
+        ashabah.forEach(function (x) {
+          var bagianSisa = fMul(residue, F(x.unit * c[x.key], units));
+          share[x.key] = share[x.key] ? fAdd(share[x.key], bagianSisa) : bagianSisa;
+          kind[x.key] = ashabahKind[x.key];
+          reason[x.key] = ashabahReason[x.key];
+        });
+      } else {
+        var spouseShare = spouseCount > 0 ? (fardh[spouseKey] || F(0)) : F(0);
+        var nonSpouse = fSub(fardhTotal, spouseShare);
+        if (fCmp(nonSpouse, F(0)) > 0) {
+          radd = true;
+          var target = fSub(F(1), spouseShare);
+          Object.keys(share).forEach(function (k) {
+            if (k !== spouseKey) {
+              share[k] = fMul(share[k], fDiv(target, nonSpouse));
+              kind[k] = "Fardhu + radd";
+              reason[k] += " Sisa harta dikembalikan (radd) kepada ahli waris fardhu selain suami/istri secara sebanding, karena tidak ada ashabah.";
+            }
+          });
+          notes.push({ type: "radd", title: "Terjadi radd",
+            text: "Jumlah bagian fardhu kurang dari harta yang dibagi dan tidak ada ashabah, sehingga sisa harta dikembalikan (radd) kepada ahli waris fardhu selain suami/istri secara sebanding menurut jumhur ulama." });
+        } else if (spouseCount > 0) {
+          if (opts.spouseRadd === "spouse") {
+            radd = true;
+            share[spouseKey] = F(1);
+            kind[spouseKey] = "Fardhu + radd";
+            reason[spouseKey] += " Karena hanya ada " + (spouseKey === "suami" ? "suami" : "istri") +
+              " sebagai ahli waris, sisa harta dikembalikan (radd) kepadanya menurut pilihan pendapat yang Bapak/Ibu pakai.";
+            notes.push({ type: "radd", title: "Sisa harta untuk " + (spouseKey === "suami" ? "suami" : "istri"),
+              text: "Hanya ada " + (spouseKey === "suami" ? "suami" : "istri") +
+                " sebagai ahli waris, sehingga sisa harta dikembalikan (radd) kepadanya. Pilihan pendapatnya bisa diubah di bagian Pilihan Pendapat." });
+          } else {
+            share.baitulmal = residue;
+            kind.baitulmal = "Baitul Mal / dzawil arham";
+            reason.baitulmal = "Sisa harta setelah bagian " + (spouseKey === "suami" ? "suami" : "istri") +
+              " diserahkan kepada Baitul Mal atau kerabat dzawil arham menurut pilihan pendapat yang Bapak/Ibu pakai, karena suami/istri tidak mendapat radd.";
+            notes.push({ type: "info", title: "Sisa harta ke Baitul Mal / dzawil arham",
+              text: "Hanya ada " + (spouseKey === "suami" ? "suami" : "istri") +
+                " sebagai ahli waris. Menurut pilihan pendapat yang Bapak/Ibu pakai, sisa harta diserahkan kepada Baitul Mal atau kerabat dzawil arham. Pilihan pendapatnya bisa diubah di bagian Pilihan Pendapat." });
+          }
+        } else {
+          share.baitulmal = F(1);
+          kind.baitulmal = "Baitul Mal / dzawil arham";
+          reason.baitulmal = "Tidak ada ahli waris yang diisi, sehingga seluruh harta yang dibagi diserahkan kepada Baitul Mal atau kerabat dzawil arham. Silakan isi ahli waris yang masih hidup untuk melihat pembagiannya.";
+          notes.push({ type: "info", title: "Belum ada ahli waris yang diisi",
+            text: "Silakan tentukan ahli waris yang masih hidup pada isian di atas. Bila memang tidak ada ahli waris sama sekali, harta diserahkan kepada Baitul Mal atau kerabat dzawil arham." });
+        }
+      }
+    }
+  } else {
+    /* musyarakah selesai: fardhu lain tetap seperti semula */
+    Object.keys(fardh).forEach(function (k) { if (!share[k]) share[k] = fardh[k]; });
+  }
+
+  /* ---------- susun baris hasil ---------- */
+  var rows = [];
+  FR_HEIRS.forEach(function (h) {
+    var count = h.key === spouseKey ? spouseCount : (c[h.key] || 0);
+    if (h.key !== spouseKey && (h.key === "suami" || h.key === "istri")) count = 0;
+    if (count <= 0) return;
+    if (blocked[h.key]) {
+      rows.push({ key: h.key, label: h.label, arab: h.arab, count: count,
+        share: F(0), kind: "Terhalang (mahjub)", reason: blocked[h.key], blocked: true });
+    } else {
+      rows.push({ key: h.key, label: h.label, arab: h.arab, count: count,
+        share: share[h.key] || F(0), kind: kind[h.key] || "Fardhu",
+        reason: reason[h.key] || "", blocked: false });
+    }
+  });
+  if (share.baitulmal && !fIsZero(share.baitulmal)) {
+    rows.push({ key: "baitulmal", label: "Baitul Mal / dzawil arham", arab: "بيت المال",
+      count: 1, share: share.baitulmal, kind: kind.baitulmal,
+      reason: reason.baitulmal, blocked: false });
+  }
+
+  /* asal masalah dan tashih */
+  var asal = 1;
+  rows.forEach(function (r) { if (!fIsZero(r.share)) asal = frLcm(asal, r.share.d); });
+  var factor = 1;
+  rows.forEach(function (r) {
+    if (fIsZero(r.share)) return;
+    var saham = r.share.n * (asal / r.share.d);
+    factor = frLcm(factor, r.count / frGcd(saham, r.count));
+  });
+  asal = asal * factor;
+  rows.forEach(function (r) {
+    r.saham = fIsZero(r.share) ? 0 : r.share.n * (asal / r.share.d);
+    r.sahamPerOrang = r.count > 0 ? r.saham / r.count : 0;
+  });
+
+  return { rows: rows, asal: asal, aul: aul, radd: radd, notes: notes, umariyyah: umariyyah };
+}
+
+
+/* ---------- antarmuka kalkulator faraid ---------- */
+(function () {
+  var GROUPS = [
+    { title: "Pasangan", keys: ["suami", "istri"] },
+    { title: "Orang Tua dan Kakek-Nenek", keys: ["ayah", "ibu", "kakek", "nenekAyah", "nenekIbu"] },
+    { title: "Keturunan", keys: ["anakL", "anakP", "cucuL", "cucuP"] },
+    { title: "Saudara", keys: ["sdrL", "sdrP", "sdrLayah", "sdrPayah", "sdrLIbu", "sdrPIbu"] },
+    { title: "Kerabat Ashabah Lain", keys: ["keponakanK", "keponakanS", "pamanK", "pamanS", "sepupuK", "sepupuS"] }
+  ];
+  var MAX = { suami: 1, istri: 4, ayah: 1, ibu: 1, kakek: 1, nenekAyah: 1, nenekIbu: 1 };
+  var COLORS = ["#7d0d16", "#c99a2c", "#b3121f", "#e3b94e", "#5f7355", "#8a5a44",
+    "#31556e", "#a03d63", "#6b7c2e", "#cf6a2c", "#4a4e7a", "#94702a",
+    "#7a2e2e", "#2e6b62", "#b08a3e", "#5c3a6e", "#96613a", "#3e6e8e",
+    "#8c2f39", "#707a3a", "#c98a2c", "#54426e", "#2f5d50", "#a85b2a"];
+  var PRESETS = [
+    { id: "keluarga", label: "Keluarga umum", gender: "L", total: 120000000,
+      counts: { istri: 1, anakL: 1, anakP: 1 } },
+    { id: "umariyyatain", label: "'Umariyyatain", gender: "P", total: 60000000,
+      counts: { suami: 1, ibu: 1, ayah: 1 } },
+    { id: "minbariyyah", label: "Minbariyyah (aul)", gender: "L", total: 270000000,
+      counts: { istri: 1, anakP: 2, ayah: 1, ibu: 1 } },
+    { id: "radd", label: "Radd", gender: "L", total: 120000000,
+      counts: { ibu: 1, anakP: 1 } },
+    { id: "akdariyyah", label: "Akdariyyah", gender: "P", total: 270000000,
+      counts: { suami: 1, ibu: 1, kakek: 1, sdrP: 1 } },
+    { id: "musyarakah", label: "Musyarakah", gender: "P", total: 180000000,
+      counts: { suami: 1, ibu: 1, sdrLIbu: 1, sdrPIbu: 1, sdrL: 1 } },
+    { id: "muaddah", label: "Kakek dan saudara (mu'addah)", gender: "L", total: 120000000,
+      counts: { kakek: 1, sdrL: 1, sdrLayah: 1 } }
+  ];
+
+  var state = {
+    gender: "L",
+    counts: {},
+    money: { total: 120000000, jenazah: 0, utang: 0, wasiat: 0 },
+    opts: { kakek: "zaid", musyarakah: "syafii", spouseRadd: "spouse" }
+  };
+  FR_HEIRS.forEach(function (h) { state.counts[h.key] = 0; });
+  state.counts.istri = 1; state.counts.anakL = 1; state.counts.anakP = 1;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function rp(n) {
+    return "Rp" + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+  function persen(share) {
+    var p = share.n / share.d * 100;
+    var t = (Math.round(p * 100) / 100).toString().replace(".", ",");
+    return t + "%";
+  }
+  function maxOf(key) { return MAX[key] || 20; }
+
+  /* ----- contoh kasus ----- */
+  var presetBox = $("frPresets");
+  PRESETS.forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "fr-chip";
+    b.textContent = p.label;
+    b.setAttribute("aria-pressed", p.id === "keluarga" ? "true" : "false");
+    b.setAttribute("data-preset", p.id);
+    b.addEventListener("click", function () { applyPreset(p); });
+    presetBox.appendChild(b);
+  });
+  var clearBtn = document.createElement("button");
+  clearBtn.type = "button";
+  clearBtn.className = "fr-chip fr-chip-clear";
+  clearBtn.textContent = "Kosongkan ahli waris";
+  clearBtn.addEventListener("click", function () {
+    FR_HEIRS.forEach(function (h) { state.counts[h.key] = 0; });
+    clearPresetMark();
+    syncHeirRows();
+    render();
+  });
+  presetBox.appendChild(clearBtn);
+
+  function clearPresetMark() {
+    presetBox.querySelectorAll("[data-preset]").forEach(function (b) {
+      b.setAttribute("aria-pressed", "false");
+    });
+  }
+  function applyPreset(p) {
+    state.gender = p.gender;
+    FR_HEIRS.forEach(function (h) { state.counts[h.key] = p.counts[h.key] || 0; });
+    state.money = { total: p.total, jenazah: 0, utang: 0, wasiat: 0 };
+    state.opts = { kakek: "zaid", musyarakah: "syafii", spouseRadd: "spouse" };
+    document.querySelectorAll('input[name="frOptKakek"]').forEach(function (r) { r.checked = r.value === "zaid"; });
+    document.querySelectorAll('input[name="frOptMusyarakah"]').forEach(function (r) { r.checked = r.value === "syafii"; });
+    document.querySelectorAll('input[name="frOptSpouseRadd"]').forEach(function (r) { r.checked = r.value === "spouse"; });
+    presetBox.querySelectorAll("[data-preset]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-preset") === p.id ? "true" : "false");
+    });
+    syncGender();
+    syncMoney();
+    syncHeirRows();
+    render();
+  }
+
+  /* ----- jenis kelamin pewaris ----- */
+  function syncGender() {
+    $("frGenderL").setAttribute("aria-pressed", state.gender === "L" ? "true" : "false");
+    $("frGenderP").setAttribute("aria-pressed", state.gender === "P" ? "true" : "false");
+    var rowSuami = $("frRow-suami"), rowIstri = $("frRow-istri");
+    if (rowSuami) rowSuami.hidden = state.gender !== "P";
+    if (rowIstri) rowIstri.hidden = state.gender !== "L";
+  }
+  $("frGenderL").addEventListener("click", function () {
+    state.gender = "L"; clearPresetMark(); syncGender(); render();
+  });
+  $("frGenderP").addEventListener("click", function () {
+    state.gender = "P"; clearPresetMark(); syncGender(); render();
+  });
+
+  /* ----- isian harta ----- */
+  var moneyInputs = { total: $("frTotal"), jenazah: $("frJenazah"), utang: $("frUtang"), wasiat: $("frWasiat") };
+  function formatInput(input) {
+    var digits = input.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+    input.value = digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "0";
+    return digits ? parseInt(digits, 10) : 0;
+  }
+  function syncMoney() {
+    Object.keys(moneyInputs).forEach(function (k) {
+      moneyInputs[k].value = state.money[k].toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    });
+  }
+  Object.keys(moneyInputs).forEach(function (k) {
+    moneyInputs[k].addEventListener("input", function () {
+      state.money[k] = formatInput(moneyInputs[k]);
+      clearPresetMark();
+      render();
+    });
+    moneyInputs[k].addEventListener("focus", function () { moneyInputs[k].select(); });
+  });
+
+  /* ----- stepper ahli waris ----- */
+  var heirBox = $("frHeirs");
+  var heirMeta = {};
+  FR_HEIRS.forEach(function (h) { heirMeta[h.key] = h; });
+  GROUPS.forEach(function (g) {
+    var wrap = document.createElement("div");
+    wrap.className = "fr-group";
+    var h4 = document.createElement("h4");
+    h4.textContent = g.title;
+    wrap.appendChild(h4);
+    g.keys.forEach(function (key) {
+      var h = heirMeta[key];
+      var row = document.createElement("div");
+      row.className = "fr-row";
+      row.id = "frRow-" + key;
+      row.innerHTML =
+        '<div class="fr-name"><b>' + esc(h.label) + '</b>' +
+        '<span class="fr-arab-label" lang="ar">' + esc(h.arab) + "</span></div>" +
+        '<div class="fr-stepper">' +
+        '<button type="button" data-step="-1" aria-label="Kurangi ' + esc(h.label) + '">−</button>' +
+        '<span class="fr-val" id="frVal-' + key + '" role="status" aria-label="Jumlah ' + esc(h.label) + '">0</span>' +
+        '<button type="button" data-step="1" aria-label="Tambah ' + esc(h.label) + '">+</button>' +
+        "</div>";
+      row.querySelectorAll("button[data-step]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var next = state.counts[key] + parseInt(btn.getAttribute("data-step"), 10);
+          state.counts[key] = Math.max(0, Math.min(maxOf(key), next));
+          clearPresetMark();
+          syncHeirRows();
+          render();
+        });
+      });
+      wrap.appendChild(row);
+    });
+    heirBox.appendChild(wrap);
+  });
+
+  function syncHeirRows() {
+    FR_HEIRS.forEach(function (h) {
+      var val = $("frVal-" + h.key);
+      var row = $("frRow-" + h.key);
+      if (!val || !row) return;
+      var n = state.counts[h.key];
+      val.textContent = maxOf(h.key) === 1 ? (n > 0 ? "Ada" : "Tidak") : String(n);
+      row.classList.toggle("fr-on", n > 0);
+      row.querySelector('[data-step="-1"]').disabled = n <= 0;
+      row.querySelector('[data-step="1"]').disabled = n >= maxOf(h.key);
+    });
+  }
+
+  /* ----- pilihan pendapat ----- */
+  function bindOpts(name, key) {
+    document.querySelectorAll('input[name="' + name + '"]').forEach(function (r) {
+      r.addEventListener("change", function () {
+        if (r.checked) { state.opts[key] = r.value; render(); }
+      });
+    });
+  }
+  bindOpts("frOptKakek", "kakek");
+  bindOpts("frOptMusyarakah", "musyarakah");
+  bindOpts("frOptSpouseRadd", "spouseRadd");
+
+  /* ----- hitung dan tampilkan ----- */
+  var lastCopyText = "";
+  var WARN_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
+
+  function render() {
+    var m = state.money;
+    var sisa = m.total - m.jenazah - m.utang;
+    var warnings = [];
+    var wasiatEff = 0, wasiatCap = 0, net = 0;
+    if (sisa < 0) {
+      warnings.push("Biaya pengurusan jenazah dan utang pewaris (" + rp(m.jenazah + m.utang) +
+        ") melebihi total harta peninggalan (" + rp(m.total) +
+        "), sehingga tidak ada harta yang dibagi kepada ahli waris. Wasiat pun tidak dapat dilaksanakan.");
+      net = 0;
+    } else {
+      wasiatCap = Math.floor(sisa / 3);
+      wasiatEff = Math.min(m.wasiat, wasiatCap);
+      if (m.wasiat > wasiatCap) {
+        warnings.push("Wasiat yang diisi (" + rp(m.wasiat) + ") melebihi batas maksimal 1/3 dari sisa harta (" +
+          rp(wasiatCap) + "), sehingga wasiat otomatis dibatasi menjadi " + rp(wasiatCap) +
+          ". Kelebihannya hanya boleh dilaksanakan bila diridhai semua ahli waris.");
+      }
+      net = sisa - wasiatEff;
+    }
+
+    $("frEstateWarn").innerHTML = warnings.map(function (w) {
+      return '<p class="fr-warn">' + WARN_ICON + "<span>" + esc(w) + "</span></p>";
+    }).join("");
+
+    var result = frCompute(state);
+
+    $("frNet").textContent = rp(net);
+    var breakdown = [
+      ["Total harta peninggalan", rp(m.total)],
+      ["Biaya pengurusan jenazah", "− " + rp(m.jenazah)],
+      ["Utang pewaris", "− " + rp(m.utang)],
+      ["Wasiat" + (m.wasiat > wasiatEff ? " (dibatasi dari " + rp(m.wasiat) + ")" : ""), "− " + rp(wasiatEff)],
+      ["Harta yang dibagi", rp(net)]
+    ];
+    $("frBreakdown").innerHTML = breakdown.map(function (b) {
+      return "<li><span>" + esc(b[0]) + "</span><b>" + esc(b[1]) + "</b></li>";
+    }).join("");
+
+    var positive = result.rows.filter(function (r) { return r.share.n > 0; });
+    $("frBar").innerHTML = positive.map(function (r, i) {
+      var pct = r.share.n / r.share.d * 100;
+      return '<i style="width:' + pct + "%;background:" + COLORS[i % COLORS.length] +
+        '" title="' + esc(r.label) + " " + fText(r.share) + '"></i>';
+    }).join("");
+    $("frLegend").innerHTML = positive.map(function (r, i) {
+      return "<span><i style=\"background:" + COLORS[i % COLORS.length] + '\"></i>' +
+        esc(r.label) + (r.count > 1 ? " (" + r.count + " orang)" : "") +
+        " · " + (r.share.d === 1 ? "seluruhnya" : fText(r.share)) + "</span>";
+    }).join("");
+
+    $("frBanners").innerHTML = result.notes.map(function (n) {
+      var cls = n.type === "aul" ? " fr-banner-aul" : n.type === "radd" ? " fr-banner-radd" : "";
+      return '<div class="fr-banner' + cls + '"><b>' + esc(n.title) + "</b>" + esc(n.text) + "</div>";
+    }).join("");
+
+    $("frAsal").innerHTML = "Asal masalah (setelah tashih): <span class=\"fr-asal-num\">" +
+      result.asal + "</span>" +
+      (result.aul ? " — terjadi aul" : "") + (result.radd ? " — terjadi radd" : "");
+
+    $("frTbody").innerHTML = result.rows.map(function (r) {
+      var jumlah = net * r.share.n / r.share.d;
+      var perOrang = r.count > 0 ? jumlah / r.count : 0;
+      var bagian = r.blocked || r.share.n === 0
+        ? '<span class="fr-bagian">—</span><span class="fr-persen">0%</span>'
+        : '<span class="fr-bagian">' + (r.share.d === 1 ? "Seluruhnya" : fText(r.share)) +
+          '</span><span class="fr-persen">' + persen(r.share) + "</span>";
+      return '<tr' + (r.blocked || r.share.n === 0 ? ' class="fr-blocked"' : "") + ">" +
+        '<td class="fr-heir"><b>' + esc(r.label) + "</b>" +
+        (r.count > 1 ? " (" + r.count + " orang)" : "") +
+        ' <span class="fr-arab-label" lang="ar">' + esc(r.arab) + "</span><br />" +
+        '<span class="fr-kind">' + esc(r.kind) + "</span>" +
+        (r.reason ? '<span class="fr-reason">' + esc(r.reason) + "</span>" : "") +
+        "</td>" +
+        '<td class="fr-num" data-label="Bagian"><span>' + bagian + "</span></td>" +
+        '<td class="fr-num" data-label="Saham">' + r.saham + "</td>" +
+        '<td class="fr-num" data-label="Jumlah">' + rp(jumlah) + "</td>" +
+        '<td class="fr-num" data-label="Per Orang">' + rp(perOrang) + "</td>" +
+        "</tr>";
+    }).join("");
+
+    /* teks untuk disalin */
+    var lines = [];
+    lines.push("HASIL HITUNG WARIS (FARAID) — Radio GSM 98.8 FM Brebes");
+    lines.push("Pewaris: " + (state.gender === "L" ? "laki-laki" : "perempuan"));
+    lines.push("Total harta peninggalan: " + rp(m.total));
+    lines.push("Biaya pengurusan jenazah: − " + rp(m.jenazah));
+    lines.push("Utang pewaris: − " + rp(m.utang));
+    lines.push("Wasiat: − " + rp(wasiatEff) + (m.wasiat > wasiatEff ? " (dibatasi dari " + rp(m.wasiat) + ", maksimal 1/3 sisa)" : ""));
+    lines.push("Harta yang dibagi: " + rp(net));
+    lines.push("Asal masalah (setelah tashih): " + result.asal +
+      (result.aul ? " (terjadi aul)" : "") + (result.radd ? " (terjadi radd)" : ""));
+    lines.push("");
+    result.rows.forEach(function (r) {
+      var jumlah = net * r.share.n / r.share.d;
+      var perOrang = r.count > 0 ? jumlah / r.count : 0;
+      lines.push("- " + r.label + (r.count > 1 ? " (" + r.count + " orang)" : "") +
+        ": bagian " + (r.share.n === 0 ? "0" : r.share.d === 1 ? "seluruhnya" : fText(r.share)) +
+        " (" + persen(r.share) + "), saham " + r.saham + " dari " + result.asal +
+        ", jumlah " + rp(jumlah) + ", per orang " + rp(perOrang) +
+        " [" + r.kind + "]");
+      if (r.reason) lines.push("  " + r.reason);
+    });
+    if (result.notes.length) {
+      lines.push("");
+      result.notes.forEach(function (n) { lines.push(n.title + ": " + n.text); });
+    }
+    lines.push("");
+    lines.push("Catatan: hasil ini alat bantu belajar/simulasi. Untuk perkara waris yang nyata, konsultasikan kepada ahli faraid atau Pengadilan Agama setempat.");
+    lastCopyText = lines.join("\n");
+  }
+
+  $("frCopy").addEventListener("click", function () {
+    var status = $("frCopyStatus");
+    function done() { status.textContent = "Hasil tersalin. Silakan tempel di WhatsApp atau catatan Bapak/Ibu."; }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = lastCopyText;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { status.textContent = "Hasil belum bisa disalin otomatis di browser ini."; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastCopyText).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  syncGender();
+  syncMoney();
+  syncHeirRows();
+  render();
+})();
+
 })();
 </script>
 </body>

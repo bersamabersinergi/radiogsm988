@@ -198,7 +198,8 @@
      (bukan menimpa layar) supaya tidak pernah menutupi menu dua baris,
      iklan bergantung Saling Sapa di pojok kanan atas, pemutar live, mini
      player, maupun tombol WhatsApp, dan tidak menggeser halaman.
-     Tombol × menutupnya selama kunjungan itu (sessionStorage). */
+     Tombol × hanya menyembunyikannya saat itu juga; setiap halaman
+     dibuka atau dimuat ulang, sambutan tampil lagi. */
   .welcome-bubble{
     position:relative;max-width:470px;margin:0 0 30px;padding:20px 58px 20px 24px;
     background:linear-gradient(165deg,#fffaf0,#fdeeda);
@@ -1104,17 +1105,6 @@
         <button class="welcome-close" id="welcomeClose" type="button"
           aria-label="Tutup sambutan">&times;</button>
       </aside>
-      <script>
-        // Sembunyikan sejak awal bila sambutan sudah ditutup pada
-        // kunjungan ini, supaya tidak sempat berkedip saat dimuat ulang.
-        (function () {
-          try {
-            if (window.sessionStorage.getItem("gsm-bubble-sambutan-ditutup") === "1") {
-              document.getElementById("welcomeBubble").hidden = true;
-            }
-          } catch (e) {}
-        })();
-      </script>
       <span class="live-pill"><span class="live-dot" aria-hidden="true"></span> SIARAN DAKWAH · BREBES</span>
       <h1>Radio GSM <span class="freq">98.8 FM</span></h1>
       <p class="motto">Selalu Dinanti, Menentramkan Hati</p>
@@ -1841,19 +1831,9 @@
   </div>
 </aside>
 <script>
-  // Sembunyikan sejak awal bila iklan sudah ditutup pada kunjungan ini,
-  // supaya tidak sempat berkedip muncul saat halaman dimuat ulang.
-  (function () {
-    try {
-      if (window.sessionStorage.getItem("gsm-iklan-bergantung-ditutup") === "1") {
-        document.getElementById("hangAd").hidden = true;
-      } else {
-        document.body.classList.add("ad-open");
-      }
-    } catch (e) {
-      document.body.classList.add("ad-open");
-    }
-  })();
+  // Iklan bergantung selalu tampil setiap halaman dibuka atau dimuat
+  // ulang, seperti iklan gantung web Sinergi.
+  document.body.classList.add("ad-open");
 </script>
 
 <!-- Tampilan besar flyer yang sedang tampil di iklan bergantung;
@@ -1896,6 +1876,31 @@
   var PAUSE = "M7 5h3.6v14H7zM13.4 5H17v14h-3.6z";
   var state = "idle"; // idle | loading | playing | error
   var sleepTimer = null;
+  // Autoplay seperti widget Radio GSM di web Sinergi: streaming dicoba
+  // play otomatis saat halaman dibuka. Bila browser memblokir suara
+  // sebelum ada interaksi, siaran mulai pada sentuhan/klik pertama di
+  // mana saja di halaman. Sekali pendengar menekan jeda sendiri,
+  // siaran tidak pernah menyala lagi dengan sendirinya.
+  var autoplayPending = true;
+  var autoplayAttempt = false;
+  var userInteracted = false;
+
+  function clearAutoplay() {
+    autoplayPending = false;
+    document.removeEventListener("pointerdown", firstInteraction, true);
+    document.removeEventListener("touchstart", firstInteraction, true);
+    document.removeEventListener("click", firstInteraction, true);
+  }
+
+  function firstInteraction(e) {
+    if (!autoplayPending) return;
+    var t = e.target;
+    // Tombol putar/jeda ditangani toggle-nya sendiri, supaya satu
+    // tekanan tidak menyalakan lalu langsung mematikan siaran.
+    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn")) return;
+    userInteracted = true;
+    if (state === "idle" || state === "error") start();
+  }
 
   function setIcon(playing) {
     var d = playing ? PAUSE : PLAY;
@@ -1912,7 +1917,9 @@
     miniStatus.textContent = mini;
   }
 
-  function start() {
+  function start(isAutoplay) {
+    if (!isAutoplay) clearAutoplay();
+    autoplayAttempt = !!isAutoplay;
     state = "loading";
     setIcon(true);
     setStatus("Menyambungkan ke studio… tunggu sebentar.", "Menyambungkan…");
@@ -1920,10 +1927,30 @@
     audio.src = STREAM + "?t=" + Date.now();
     audio.volume = volume.value / 100;
     var p = audio.play();
-    if (p && p.catch) p.catch(function () { onError(); });
+    if (p && p.then) {
+      p.then(function () {
+        autoplayAttempt = false;
+      }, function (err) {
+        autoplayAttempt = false;
+        // Autoplay diblokir browser sebelum ada interaksi: bukan
+        // gangguan streaming. Tunggu sentuhan/klik pertama, kecuali
+        // pendengar sudah sempat menyentuh halaman — coba lagi sekarang.
+        if (isAutoplay && err && err.name === "NotAllowedError") {
+          if (state !== "loading") return;
+          state = "idle";
+          setIcon(false);
+          if (userInteracted) { start(); return; }
+          setStatus("Sentuh atau klik di mana saja untuk mulai mendengarkan, atau tekan tombol putar yang besar.",
+                    "Sentuh untuk live");
+          return;
+        }
+        onError();
+      });
+    }
   }
 
   function stop(message) {
+    clearAutoplay();
     state = "idle";
     audio.pause();
     audio.removeAttribute("src");
@@ -1936,6 +1963,9 @@
 
   function onError() {
     if (state === "idle") return;
+    // Selama percobaan autoplay, hasil akhirnya ditentukan janji
+    // audio.play() di start() — blokir browser bukan gangguan.
+    if (autoplayAttempt) return;
     state = "error";
     setIcon(false);
     setStatus("Maaf, streaming sedang gangguan. Periksa internet Bapak/Ibu, lalu tekan tombol putar lagi — atau dengarkan di <strong>98.8 FM</strong>.",
@@ -1951,6 +1981,7 @@
   miniBtn.addEventListener("click", toggle);
 
   audio.addEventListener("playing", function () {
+    clearAutoplay();
     state = "playing";
     setIcon(true);
     setStatus("<strong>Sedang live.</strong> Selamat mendengarkan Radio GSM 98.8 FM.",
@@ -2002,6 +2033,13 @@
                 "Berhenti dalam " + minutes + " mnt");
     });
   });
+
+  // Berusaha autoplay begitu halaman dibuka; bila diblokir browser,
+  // sentuhan/klik pertama di mana saja yang menyalakannya.
+  document.addEventListener("pointerdown", firstInteraction, true);
+  document.addEventListener("touchstart", firstInteraction, { capture: true, passive: true });
+  document.addEventListener("click", firstInteraction, true);
+  start(true);
 })();
 </script>
 <script>
@@ -2912,9 +2950,11 @@
   // iklan disentuh/difokus, jendela besarnya terbuka, tab tidak aktif,
   // atau pengunjung memilih gerak dikurangi. Panjang tali mengikuti
   // tinggi menu supaya poster tidak menutupi menu; di HP tali memendek
-  // setelah menu tergulir lewat. Tombol × menutup iklan selama kunjungan
-  // ini (sessionStorage), menekan poster membuka flyer yang sedang
-  // tampil secara besar dengan keterangan dan tombol WhatsApp-nya.
+  // setelah menu tergulir lewat. Tombol × hanya menyembunyikan iklan
+  // saat itu juga — setiap halaman dibuka atau dimuat ulang, iklan
+  // tampil lagi seperti iklan gantung web Sinergi. Menekan poster
+  // membuka flyer yang sedang tampil secara besar dengan keterangan
+  // dan tombol WhatsApp-nya.
   var ad = document.getElementById("hangAd");
   var modal = document.getElementById("adModal");
   if (!ad || !modal) return;
@@ -2929,7 +2969,6 @@
   var slides = ad.querySelectorAll(".hang-slide");
   var dots = ad.querySelectorAll(".hang-dot");
   var nav = document.querySelector(".nav");
-  var KEY = "gsm-iklan-bergantung-ditutup";
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var FLYERS = [
@@ -2958,18 +2997,6 @@
     }
   ];
 
-  function sudahDitutup() {
-    try { return window.sessionStorage.getItem(KEY) === "1"; }
-    catch (e) { return false; }
-  }
-  function ingatDitutup() {
-    try { window.sessionStorage.setItem(KEY, "1"); } catch (e) {}
-  }
-
-  if (sudahDitutup()) {
-    ad.hidden = true;
-    return;
-  }
   document.body.classList.add("ad-open");
 
   function aturTali() {
@@ -3030,7 +3057,6 @@
   closeBtn.addEventListener("click", function () {
     ad.hidden = true;
     document.body.classList.remove("ad-open");
-    ingatDitutup();
     jadwalkan();
   });
 
@@ -3068,16 +3094,14 @@
 </script>
 <script>
 (function () {
-  // Bubble flyer sambutan: tombol × menutupnya dan mengingat pilihan
-  // itu selama kunjungan ini (sessionStorage), sama seperti iklan
-  // bergantung. Kunjungan berikutnya sambutan tampil lagi.
+  // Bubble flyer sambutan: tombol × hanya menyembunyikannya saat itu
+  // juga, sama seperti iklan bergantung. Setiap halaman dibuka atau
+  // dimuat ulang, sambutan tampil lagi.
   var bubble = document.getElementById("welcomeBubble");
   var closeBtn = document.getElementById("welcomeClose");
   if (!bubble || !closeBtn) return;
-  var KEY = "gsm-bubble-sambutan-ditutup";
 
   closeBtn.addEventListener("click", function () {
-    try { window.sessionStorage.setItem(KEY, "1"); } catch (e) {}
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) {
       bubble.hidden = true;

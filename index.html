@@ -1319,7 +1319,7 @@
           <h2>Siaran Langsung</h2>
           <span class="onair">ON AIR</span>
         </div>
-        <p class="status" id="status" role="status" aria-live="polite">Tekan tombol putar yang besar untuk mulai mendengarkan.</p>
+        <p class="status" id="status" role="status" aria-live="polite">Sentuh atau klik di mana saja untuk mulai mendengarkan, atau tekan tombol putar yang besar.</p>
         <p class="streaming-24-banner">
           <span class="s24-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
@@ -2169,7 +2169,7 @@
     </button>
     <div class="mini-txt">
       <b><span class="mini-name">Radio GSM 98.8 FM</span><span class="mini-24"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Streaming 23 Jam</span></b>
-      <span id="miniStatus">Tekan untuk live</span>
+      <span id="miniStatus">Sentuh untuk live</span>
     </div>
     <a class="mini-wa" href="https://wa.me/6285385495988" target="_blank" rel="noopener" aria-label="WhatsApp Radio GSM 0853-8549-5988">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>
@@ -2236,7 +2236,7 @@
   </div>
 </div>
 
-<audio id="radio" preload="none" crossorigin="anonymous"></audio>
+<audio id="radio" src="https://icecast.surau.tv/gsmbrebes" preload="auto"></audio>
 
 <script>
 (function () {
@@ -2254,31 +2254,24 @@
   var PAUSE = "M7 5h3.6v14H7zM13.4 5H17v14h-3.6z";
   var state = "idle"; // idle | loading | playing | error
   var sleepTimer = null;
-  // Autoplay seperti widget Radio GSM di web Sinergi: streaming dicoba
-  // play otomatis saat halaman dibuka. Bila browser memblokir suara
-  // sebelum ada interaksi, siaran mulai pada sentuhan/klik pertama di
-  // mana saja di halaman. Sekali pendengar menekan jeda sendiri,
-  // siaran tidak pernah menyala lagi dengan sendirinya.
-  var autoplayPending = true;
-  var autoplayAttempt = false;
-  var userInteracted = false;
-
-  function clearAutoplay() {
-    autoplayPending = false;
-    document.removeEventListener("pointerdown", firstInteraction, true);
-    document.removeEventListener("touchstart", firstInteraction, true);
-    document.removeEventListener("click", firstInteraction, true);
-  }
-
-  function firstInteraction(e) {
-    if (!autoplayPending) return;
-    var t = e.target;
-    // Tombol putar/jeda ditangani toggle-nya sendiri, supaya satu
-    // tekanan tidak menyalakan lalu langsung mematikan siaran.
-    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn")) return;
-    userInteracted = true;
-    if (state === "idle" || state === "error") start();
-  }
+  // Autoplay seperti widget Radio GSM di web Sinergi: alamat stream
+  // sudah terpasang di elemen audio (preload auto) dan siaran dicoba
+  // play otomatis begitu halaman dibuka. Browser umumnya memblokir
+  // suara sebelum pengunjung menyentuh halaman — itu bukan gangguan,
+  // keterangannya "Sentuh untuk live" dan sentuhan/klik pertama di
+  // mana saja langsung memulai siaran. Kata "gangguan" hanya tampil
+  // bila stream benar-benar gagal sesudah pengunjung menyentuh atau
+  // menekan tombol putar dan satu percobaan ulang pun gagal. Sekali
+  // pendengar menekan jeda sendiri, siaran tidak menyala lagi sendiri.
+  var userStopped = false;   // pendengar menekan jeda sendiri
+  var userRequested = false; // pendengar sudah menyentuh/menekan putar
+  var hasPlayed = false;     // siaran pernah benar-benar berbunyi
+  var gestureArmed = true;   // sentuhan pertama boleh menyalakan siaran
+  var retryCount = 0;
+  var attemptSeq = 0;        // membatalkan hasil percobaan lama
+  var watchdog = null;
+  var retryTimer = null;
+  var firstAttempt = true;
 
   function setIcon(playing) {
     var d = playing ? PAUSE : PLAY;
@@ -2295,72 +2288,145 @@
     miniStatus.textContent = mini;
   }
 
-  function start(isAutoplay) {
-    if (!isAutoplay) clearAutoplay();
-    autoplayAttempt = !!isAutoplay;
+  function showTouchToLive() {
+    state = "idle";
+    setIcon(false);
+    gestureArmed = true;
+    setStatus("Sentuh atau klik di mana saja untuk mulai mendengarkan, atau tekan tombol putar yang besar.",
+              "Sentuh untuk live");
+  }
+
+  function clearTimers() {
+    if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+  }
+
+  // Satu percobaan menyambung. fromGesture: percobaan ini dipicu
+  // sentuhan/klik pendengar, jadi kegagalan stream boleh berujung
+  // keterangan gangguan sesudah satu kali percobaan ulang.
+  function attempt(fromGesture) {
+    var seq = ++attemptSeq;
     state = "loading";
-    setIcon(true);
+    setIcon(userRequested || hasPlayed);
     setStatus("Menyambungkan ke studio… tunggu sebentar.", "Menyambungkan…");
-    // Fresh connection each time so listeners join at the live edge.
-    audio.src = STREAM + "?t=" + Date.now();
     audio.volume = volume.value / 100;
-    var p = audio.play();
+    if (firstAttempt) {
+      // Seperti widget Sinergi: stream sudah dimuat dari markup,
+      // percobaan pertama cukup memanggil play().
+      firstAttempt = false;
+    } else {
+      // Sambungan segar supaya pendengar bergabung di ujung live.
+      try { audio.src = STREAM; audio.load(); } catch (e) { /* abaikan */ }
+    }
+    var p;
+    try { p = audio.play(); } catch (e) { p = null; handleFailure(seq, fromGesture, e); return; }
     if (p && p.then) {
       p.then(function () {
-        autoplayAttempt = false;
+        // Berhasil mulai; peristiwa "playing" yang menyusul
+        // memperbarui keterangan menjadi Sedang live.
       }, function (err) {
-        autoplayAttempt = false;
-        // Autoplay diblokir browser sebelum ada interaksi: bukan
-        // gangguan streaming. Tunggu sentuhan/klik pertama, kecuali
-        // pendengar sudah sempat menyentuh halaman — coba lagi sekarang.
-        if (isAutoplay && err && err.name === "NotAllowedError") {
-          if (state !== "loading") return;
-          state = "idle";
-          setIcon(false);
-          if (userInteracted) { start(); return; }
-          setStatus("Sentuh atau klik di mana saja untuk mulai mendengarkan, atau tekan tombol putar yang besar.",
-                    "Sentuh untuk live");
-          return;
-        }
-        onError();
+        handleFailure(seq, fromGesture, err);
       });
     }
+    // Stream yang menggantung tanpa bunyi dan tanpa error pun
+    // dihitung gagal, supaya keterangannya tidak menyambung terus.
+    if (watchdog) clearTimeout(watchdog);
+    watchdog = setTimeout(function () {
+      if (seq === attemptSeq && state === "loading") handleFailure(seq, fromGesture, null);
+    }, 15000);
+  }
+
+  function handleFailure(seq, fromGesture, err) {
+    if (seq !== attemptSeq || userStopped) return;
+    attemptSeq++; // hasil lain dari percobaan ini tidak berlaku lagi
+    clearTimers();
+    // Autoplay diblokir browser (belum ada sentuhan), atau sentuhan
+    // pertama belum dihitung browser sebagai izin suara: bukan
+    // gangguan. Tunggu sentuhan/klik berikutnya.
+    if ((!userRequested && !hasPlayed) || (err && err.name === "NotAllowedError")) {
+      userRequested = false;
+      showTouchToLive();
+      return;
+    }
+    // Sudah disentuh/ditekan pendengar tetapi stream gagal:
+    // coba sambung ulang sekali sebelum menyebut gangguan.
+    if (retryCount < 1) {
+      retryCount++;
+      state = "loading";
+      setIcon(true);
+      setStatus("Menyambungkan lagi ke studio… tunggu sebentar.", "Menyambungkan…");
+      retryTimer = setTimeout(function () {
+        if (!userStopped && state === "loading") attempt(true);
+      }, 900);
+      return;
+    }
+    state = "error";
+    userRequested = false;
+    setIcon(false);
+    gestureArmed = true; // sentuhan berikutnya mencoba lagi
+    setStatus("Maaf, streaming sedang gangguan. Periksa internet Bapak/Ibu, lalu tekan tombol putar lagi — atau dengarkan di <strong>98.8 FM</strong>.",
+              "Streaming gangguan");
+  }
+
+  function start(fromGesture) {
+    if (fromGesture) {
+      userStopped = false;
+      userRequested = true;
+    }
+    retryCount = 0;
+    clearTimers();
+    attempt(!!fromGesture);
   }
 
   function stop(message) {
-    clearAutoplay();
+    attemptSeq++;
+    clearTimers();
+    userStopped = true;
+    userRequested = false;
+    gestureArmed = false;
     state = "idle";
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
+    firstAttempt = false;
     setIcon(false);
     clearSleep();
     setStatus(message || "Siaran berhenti. Tekan tombol putar untuk mendengarkan lagi.",
               "Tekan untuk live");
   }
 
-  function onError() {
-    if (state === "idle") return;
-    // Selama percobaan autoplay, hasil akhirnya ditentukan janji
-    // audio.play() di start() — blokir browser bukan gangguan.
-    if (autoplayAttempt) return;
-    state = "error";
-    setIcon(false);
-    setStatus("Maaf, streaming sedang gangguan. Periksa internet Bapak/Ibu, lalu tekan tombol putar lagi — atau dengarkan di <strong>98.8 FM</strong>.",
-              "Streaming gangguan");
+  function toggle() {
+    if (state === "playing") { stop(); return; }
+    // Sedang menyambung atas permintaan pendengar: tekanan kedua
+    // membatalkan. Sedang menyambung karena autoplay: tekanan pada
+    // tombol putar adalah permintaan mendengarkan, bukan jeda.
+    if (state === "loading" && userRequested) { stop(); return; }
+    start(true);
   }
 
-  function toggle() {
-    if (state === "playing" || state === "loading") stop();
-    else start();
+  function firstInteraction(e) {
+    if (!gestureArmed || userStopped) return;
+    if (state === "playing") return;
+    if (state === "loading" && userRequested) return;
+    var t = e.target;
+    // Tombol putar/jeda ditangani toggle-nya sendiri, supaya satu
+    // tekanan tidak menyalakan lalu langsung mematikan siaran.
+    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn")) return;
+    if (e.type === "keydown" && t &&
+        (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
+         t.tagName === "SELECT" || t.isContentEditable)) return;
+    start(true);
   }
 
   playBtn.addEventListener("click", toggle);
   miniBtn.addEventListener("click", toggle);
 
   audio.addEventListener("playing", function () {
-    clearAutoplay();
+    clearTimers();
     state = "playing";
+    hasPlayed = true;
+    retryCount = 0;
+    gestureArmed = false;
     setIcon(true);
     setStatus("<strong>Sedang live.</strong> Selamat mendengarkan Radio GSM 98.8 FM.",
               "Sedang live · 98.8 FM");
@@ -2371,7 +2437,7 @@
           artist: "Radio GSM Brebes",
           album: "Selalu Dinanti, Menentramkan Hati"
         });
-        navigator.mediaSession.setActionHandler("play", start);
+        navigator.mediaSession.setActionHandler("play", function () { start(true); });
         navigator.mediaSession.setActionHandler("pause", function () { stop(); });
       } catch (e) { /* media session is optional */ }
     }
@@ -2381,7 +2447,13 @@
       setStatus("Sinyal sedang menyesuaikan…", "Memuat siaran…");
     }
   });
-  audio.addEventListener("error", onError);
+  audio.addEventListener("error", function () {
+    if (userStopped || state === "idle" || state === "error") return;
+    // Selama percobaan autoplay sebelum ada sentuhan, hasil akhirnya
+    // ditentukan janji audio.play() — blokir browser bukan gangguan.
+    if (state === "loading" && !userRequested && !hasPlayed) return;
+    handleFailure(attemptSeq, userRequested || hasPlayed, null);
+  });
   audio.addEventListener("stalled", function () {
     if (state === "playing") setStatus("Koneksi melambat, siaran sedang menyesuaikan…", "Memuat siaran…");
   });
@@ -2406,18 +2478,20 @@
       sleepTimer = setTimeout(function () {
         stop("Timer selesai, siaran berhenti sendiri. Selamat beristirahat.");
       }, minutes * 60 * 1000);
-      if (state !== "playing" && state !== "loading") start();
+      if (state !== "playing" && !(state === "loading" && userRequested)) start(true);
       setStatus("<strong>Sedang live.</strong> Siaran akan berhenti sendiri dalam " + minutes + " menit.",
                 "Berhenti dalam " + minutes + " mnt");
     });
   });
 
-  // Berusaha autoplay begitu halaman dibuka; bila diblokir browser,
-  // sentuhan/klik pertama di mana saja yang menyalakannya.
-  document.addEventListener("pointerdown", firstInteraction, true);
+  // Berusaha autoplay begitu halaman dibuka seperti widget Sinergi;
+  // bila diblokir browser, sentuhan/klik pertama di mana saja yang
+  // menyalakannya, dengan keterangan "Sentuh untuk live".
+  document.addEventListener("pointerdown", firstInteraction, { capture: true, passive: true });
   document.addEventListener("touchstart", firstInteraction, { capture: true, passive: true });
   document.addEventListener("click", firstInteraction, true);
-  start(true);
+  document.addEventListener("keydown", firstInteraction, true);
+  start(false);
 })();
 </script>
 <script>

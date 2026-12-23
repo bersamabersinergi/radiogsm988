@@ -283,19 +283,26 @@
   }
   .welcome-close:hover{background:var(--brand)}
   @media (max-width:720px){
-    .welcome-bubble{margin-bottom:26px;padding:16px 52px 16px 18px;border-radius:22px 22px 22px 8px}
+    /* Bubble dirapatkan di HP supaya seluruh isinya, termasuk tombol
+       Coba muat lagi saat jadwal sholat gagal dimuat, tetap terlihat
+       di atas mini-player radio tanpa harus menggulir dulu. */
+    .welcome-bubble{margin-bottom:26px;padding:14px 52px 14px 16px;border-radius:22px 22px 22px 8px}
     .welcome-bubble::after{left:36px}
-    .welcome-brand{font-size:12.5px;gap:7px}
+    .welcome-brand{font-size:12.5px;gap:7px;margin-bottom:5px}
     .welcome-brand .wb-moon{width:26px;height:26px}
     /* Di HP bubble menyempit karena ruang poster gantung di kanan,
        jadi huruf sambutan mengikuti lebar layar supaya kata terpanjang
        ("Assalamualaikum") selalu muat utuh dalam satu baris. */
-    .welcome-salam{font-size:clamp(14.5px,4.6vw,20px);line-height:1.25}
-    .welcome-text{font-size:16px}
-    .welcome-info{margin-right:-36px}
-    .welcome-date{font-size:14px}
-    .wp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .welcome-salam{font-size:clamp(14.5px,4.6vw,20px);line-height:1.2}
+    .welcome-text{font-size:16px;margin-top:4px}
+    .welcome-info{margin:10px -36px 0 0;padding-top:9px}
+    .welcome-date{font-size:14px;line-height:1.35}
+    .wp-head{margin-top:8px}
+    .wp-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px;gap:5px}
+    .wp-grid li{padding:5px 2px 4px}
     .wp-grid .wp-time{font-size:15px}
+    .wp-status{margin-top:6px}
+    .wp-retry{min-height:44px;margin-top:5px}
     .welcome-close{top:9px;right:9px;width:42px;height:42px}
   }
   @media (max-width:400px){
@@ -671,11 +678,73 @@
   }
   .tv-live-row{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:16px}
   .tv-clock{font-weight:700;color:#f2cbc5;font-size:15px}
-  .tv-player-box{
+  /* Tempat pemutar di dalam kartu. Pemutarnya sendiri (#tvFloat) adalah
+     elemen tetap di luar bagian menu supaya video tidak pernah dimuat
+     ulang: saat tempat ini terlihat pemutar menempel tepat di atasnya,
+     dan saat digulir pergi atau pengunjung pindah menu pemutar yang
+     sedang berbunyi menyusut menjadi mini-player melayang di pojok
+     bawah, di atas mini-player radio, tanpa menghentikan video. */
+  .tv-player-slot{
     position:relative;aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;
     border:2px solid rgba(227,185,78,.55);
   }
+  .tv-slot-note{
+    position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;
+    background:radial-gradient(520px 300px at 50% 0%, rgba(227,185,78,.25), transparent 65%),linear-gradient(165deg,var(--deep),var(--deep2));
+    color:#f8d9d3;font-weight:700;
+  }
+  .tv-slot-note p{max-width:34em;margin-bottom:14px}
+  .tv-slot-note button{
+    min-height:48px;padding:12px 22px;border:none;border-radius:999px;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--gold-ink);
+    font-weight:800;font-size:15.5px;
+  }
+  .tv-float{position:fixed;left:0;top:0;width:320px;z-index:35}
+  .tv-player-box{
+    position:relative;width:100%;height:100%;background:#000;border-radius:18px;overflow:hidden;
+    border:2px solid rgba(227,185,78,.55);
+  }
   .tv-player-box iframe,#tvPlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .tv-float-bar{display:none}
+  .tv-float.is-floating{
+    left:auto;top:auto;right:14px;width:min(340px,calc(100vw - 24px));height:auto;z-index:60;
+    bottom:var(--tv-mini-bottom,calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))));
+    border-radius:16px;box-shadow:0 18px 44px rgba(38,3,6,.5);
+    animation:tv-float-in .35s ease both;
+  }
+  @keyframes tv-float-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .tv-float.is-floating .tv-player-box{
+    height:auto;aspect-ratio:16/9;border-radius:16px 16px 0 0;border-bottom:none;
+  }
+  .tv-float.is-floating .tv-float-bar{
+    display:flex;align-items:center;gap:8px;padding:8px 10px;
+    background:linear-gradient(165deg,var(--deep),var(--deep2));color:#fff6f4;
+    border:2px solid rgba(227,185,78,.55);border-top:none;border-radius:0 0 16px 16px;
+  }
+  .tv-float-label{
+    flex:none;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--gold-ink);
+    font-size:12px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:3px 9px;
+  }
+  .tv-float-title{
+    flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-size:13.5px;font-weight:700;line-height:1.3;
+  }
+  .tv-float-btn{
+    flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+    background:rgba(255,255,255,.12);border:1px solid rgba(227,185,78,.55);color:#fff;
+  }
+  .tv-float-btn:hover{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--gold-ink)}
+  .tv-float-btn svg{width:20px;height:20px}
+  /* Tombol Ke Atas naik ke atas mini-player video supaya tidak tertutup. */
+  body.tv-mini-on .back-top{
+    bottom:calc(var(--tv-mini-bottom,120px) + var(--tv-float-h,230px) + 12px);
+  }
+  @media (max-width:720px){
+    .tv-float.is-floating{right:10px;width:min(300px,calc(100vw - 20px))}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .tv-float.is-floating{animation:none}
+  }
   .tv-placeholder{
     position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;
     background:radial-gradient(520px 300px at 50% 0%, rgba(227,185,78,.25), transparent 65%),linear-gradient(165deg,var(--deep),var(--deep2));
@@ -889,7 +958,7 @@
     section.block{padding:48px 0 4px}
     .sec-head{margin-bottom:22px}
     .sec-head p{font-size:16.5px}
-    .hero-in{padding:34px 0 88px;gap:26px}
+    .hero-in{padding:22px 0 88px;gap:26px}
     .live-pill,.ebook-kicker{letter-spacing:.09em;font-size:13px;max-width:100%}
     .hero .lede{font-size:17px}
     .hero-badge{left:10px;bottom:18px;padding:10px 14px}
@@ -2177,12 +2246,11 @@
           <span class="live-pill"><span class="live-dot" aria-hidden="true"></span> PLAYLIST 24 JAM · GSM TV</span>
           <p class="tv-clock" id="tvClock">Jam WIB sekarang: --:--:--</p>
         </div>
-        <div class="tv-player-box">
-          <div id="tvPlayer"></div>
-          <div class="tv-placeholder" id="tvPlaceholder">
+        <div class="tv-player-slot" id="tvPlayerSlot">
+          <div class="tv-slot-note" id="tvSlotNote" hidden>
             <div>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="m8.5 3 3.5 3 3.5-3"/><path d="m10.5 10 4.5 2.7-4.5 2.7z" fill="currentColor" stroke="none"/></svg>
-              <p id="tvPlaceholderText">Memuat playlist GSM TV…</p>
+              <p>Video GSM TV tetap hidup di mini-player pojok bawah layar.</p>
+              <button id="tvSlotReturn" type="button">Kembali ke Video ↑</button>
             </div>
           </div>
         </div>
@@ -2210,7 +2278,10 @@
           pengunjung seperti siaran TV. Bila video belum berbunyi, tekan tombol
           <b>Putar Sekarang</b> di atas. Bila Bapak/Ibu menjeda video, jadwal
           tetap berjalan — tekan Putar Sekarang untuk bergabung lagi di posisi
-          jadwal saat itu.</p>
+          jadwal saat itu. Bila halaman digulir ke bawah atau Bapak/Ibu pindah
+          menu, video tetap hidup sebagai mini-player di pojok bawah layar:
+          tekan tombol perbesar untuk kembali ke sini, atau tombol × untuk
+          menghentikannya.</p>
       </div>
 
       <h3 class="sub-head">Playlist 24 Jam</h3>
@@ -2320,6 +2391,36 @@
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
   Ke Atas
 </button>
+
+<!-- Pemutar video GSM TV. Elemen ini sengaja berada di luar bagian menu
+     dan tidak pernah dipindahkan, supaya iframe YouTube tidak dimuat
+     ulang: saat menu GSM TV terlihat ia menempel tepat di tempatnya di
+     dalam kartu, dan saat halaman digulir ke bawah atau pengunjung
+     pindah menu ia menyusut menjadi mini-player melayang di pojok bawah,
+     di atas mini-player radio, sambil tetap memutar video yang sama. -->
+<div class="tv-float" id="tvFloat" hidden role="region" aria-label="Pemutar video GSM TV">
+  <div class="tv-player-box">
+    <div id="tvPlayer"></div>
+    <div class="tv-placeholder" id="tvPlaceholder">
+      <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="m8.5 3 3.5 3 3.5-3"/><path d="m10.5 10 4.5 2.7-4.5 2.7z" fill="currentColor" stroke="none"/></svg>
+        <p id="tvPlaceholderText">Memuat playlist GSM TV…</p>
+      </div>
+    </div>
+  </div>
+  <div class="tv-float-bar">
+    <span class="tv-float-label">GSM TV</span>
+    <span class="tv-float-title" id="tvFloatTitle"></span>
+    <button class="tv-float-btn" id="tvFloatExpand" type="button"
+      aria-label="Perbesar — kembali ke menu GSM TV">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+    </button>
+    <button class="tv-float-btn" id="tvFloatClose" type="button"
+      aria-label="Tutup mini-player GSM TV dan hentikan video">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</div>
 
 <!-- Sticky mini player -->
 <div class="mini" id="miniBar">
@@ -2563,10 +2664,17 @@
   }
 
   // GSM TV memanggil ini saat videonya benar-benar diputar, supaya
-  // suara radio dan video tidak bertumpuk.
+  // suara radio dan video tidak bertumpuk. Sentuhan pertama juga tidak
+  // lagi menyalakan radio selama video hidup (termasuk saat pengunjung
+  // menggulir atau pindah menu dengan mini-player video), supaya video
+  // tidak mati hanya karena pengunjung menyentuh menu lain.
   window.radioGsmPauseForTv = function () {
+    gestureArmed = false;
     if (state === "playing" || state === "loading") {
       stop("Siaran radio dijeda karena GSM TV sedang diputar. Tekan tombol putar untuk mendengarkan radio lagi.");
+    } else if (state === "idle") {
+      setStatus("Siaran radio dijeda karena GSM TV sedang diputar. Tekan tombol putar untuk mendengarkan radio lagi.",
+                "Tekan untuk live");
     }
   };
 
@@ -2586,7 +2694,7 @@
     var t = e.target;
     // Tombol putar/jeda ditangani toggle-nya sendiri, supaya satu
     // tekanan tidak menyalakan lalu langsung mematikan siaran.
-    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn, #navTv, #gsmtv")) return;
+    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn, #navTv, #gsmtv, #tvFloat")) return;
     if (e.type === "keydown" && t &&
         (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
          t.tagName === "SELECT" || t.isContentEditable)) return;
@@ -2883,8 +2991,9 @@
         }
       }
     }
-    // GSM TV mulai mengikuti jadwal saat menunya dibuka dan videonya
-    // dijeda saat pengunjung pindah ke halaman lain.
+    // GSM TV mulai mengikuti jadwal saat menunya dibuka. Bila videonya
+    // sedang berbunyi dan pengunjung pindah ke halaman lain, video
+    // tetap hidup sebagai mini-player melayang di pojok bawah.
     if (onTv) { if (window.radioGsmTvOpen) window.radioGsmTvOpen(); }
     else if (window.radioGsmTvClose) window.radioGsmTvClose();
   }
@@ -5082,7 +5191,14 @@ function frCompute(state) {
   var listEl = document.getElementById("tvList");
   var playNowBtn = document.getElementById("tvPlayNow");
   var retryBtn = document.getElementById("tvRetry");
-  if (!mainEl || !listEl) return;
+  var slotEl = document.getElementById("tvPlayerSlot");
+  var slotNoteEl = document.getElementById("tvSlotNote");
+  var slotReturnBtn = document.getElementById("tvSlotReturn");
+  var floatEl = document.getElementById("tvFloat");
+  var floatTitleEl = document.getElementById("tvFloatTitle");
+  var floatExpandBtn = document.getElementById("tvFloatExpand");
+  var floatCloseBtn = document.getElementById("tvFloatClose");
+  if (!mainEl || !listEl || !slotEl || !floatEl) return;
 
   var playlist = [];   // {nama, id, dur}
   var starts = [];     // detik mulai tiap video dalam satu putaran
@@ -5102,6 +5218,21 @@ function frCompute(state) {
   var tickTimer = null;
   var blockedTimer = null;
   var lastMinute = -1;
+  // Mini-player melayang: pemutar (#tvFloat) tidak pernah dipindahkan di
+  // DOM, jadi iframe YouTube tidak dimuat ulang. Saat tempatnya di kartu
+  // terlihat, pemutar menempel tepat di atas tempat itu; saat tempat itu
+  // digulir keluar layar atau pengunjung pindah menu sementara video
+  // berbunyi, pemutar menyusut ke pojok bawah di atas mini-player radio
+  // dan tetap memutar video yang sama. miniLatch menahan mini-player
+  // tetap tampil (misalnya video dijeda dari mini-player) sampai
+  // pengunjung kembali ke tempatnya, menutupnya, atau memutar radio.
+  var floating = false;
+  var miniLatch = false;
+  var slotRatio = 0;        // seberapa banyak tempat pemutar terlihat
+  var dockRaf = null;
+  var lastDockKey = "";
+  var suppressFloatUntil = 0;
+  var suppressTimer = null;
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function fmtDur(sec) {
@@ -5144,6 +5275,145 @@ function frCompute(state) {
     });
   }
   function setStatus(text) { statusEl.textContent = text; }
+
+  // ---------- mini-player melayang ----------
+  function isLive() {
+    var st = playerState();
+    return playerReady && (st === 1 || st === 3); // playing / buffering
+  }
+  function sessionActive() { return isOpen || miniLatch; }
+  // Jarak mini-player video dari bawah layar mengikuti tinggi
+  // mini-player radio yang sebenarnya, supaya keduanya tidak bertumpuk.
+  function updateFloatOffset() {
+    var miniBar = document.getElementById("miniBar");
+    if (miniBar) {
+      var h = miniBar.getBoundingClientRect().height;
+      if (h > 0) {
+        document.documentElement.style.setProperty(
+          "--tv-mini-bottom", Math.round(h + 12) + "px");
+      }
+    }
+    if (floating && floatEl.offsetHeight > 0) {
+      document.documentElement.style.setProperty(
+        "--tv-float-h", floatEl.offsetHeight + "px");
+    }
+  }
+  function computeSlotRatio() {
+    var r = slotEl.getBoundingClientRect();
+    if (!r.width || !r.height) return 0;
+    var visH = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+    var visW = Math.min(r.right, window.innerWidth) - Math.max(r.left, 0);
+    if (visH <= 0 || visW <= 0) return 0;
+    return (visH / r.height) * (visW / r.width);
+  }
+  // Tempelkan pemutar tepat di atas tempatnya di dalam kartu.
+  function positionDocked() {
+    if (floating || floatEl.hidden) return;
+    var r = slotEl.getBoundingClientRect();
+    if (r.width < 10) return;
+    var key = [r.left, r.top, r.width, r.height]
+      .map(function (n) { return Math.round(n * 2) / 2; }).join(",");
+    if (key === lastDockKey) return;
+    lastDockKey = key;
+    floatEl.style.left = r.left + "px";
+    floatEl.style.top = r.top + "px";
+    floatEl.style.width = r.width + "px";
+    floatEl.style.height = r.height + "px";
+  }
+  function startDockLoop() {
+    if (dockRaf) return;
+    var step = function () {
+      dockRaf = null;
+      if (floatEl.hidden || floating || !isOpen) return;
+      positionDocked();
+      dockRaf = requestAnimationFrame(step);
+    };
+    dockRaf = requestAnimationFrame(step);
+  }
+  function stopDockLoop() {
+    if (dockRaf) { cancelAnimationFrame(dockRaf); dockRaf = null; }
+  }
+  function setFloating(on) {
+    if (floating === on) {
+      if (on) updateFloatOffset();
+      else if (!isOpen) floatEl.hidden = true;
+      return;
+    }
+    floating = on;
+    floatEl.classList.toggle("is-floating", on);
+    document.body.classList.toggle("tv-mini-on", on);
+    if (slotNoteEl) slotNoteEl.hidden = !on;
+    if (on) {
+      floatEl.hidden = false;
+      floatEl.style.left = "";
+      floatEl.style.top = "";
+      floatEl.style.width = "";
+      floatEl.style.height = "";
+      lastDockKey = "";
+      stopDockLoop();
+      updateFloatOffset();
+      requestAnimationFrame(updateFloatOffset);
+    } else if (isOpen) {
+      floatEl.hidden = false;
+      positionDocked();
+      startDockLoop();
+    } else {
+      floatEl.hidden = true;
+    }
+  }
+  function evaluateFloat() {
+    if (!isOpen) {
+      if (miniLatch) setFloating(true);
+      return;
+    }
+    if (floating) {
+      // Kembali ke tempatnya begitu tempat pemutar terlihat lagi.
+      if (slotRatio > 0.5) {
+        miniLatch = false;
+        setFloating(false);
+      }
+    } else if (slotRatio < 0.25 && (isLive() || miniLatch)) {
+      if (Date.now() < suppressFloatUntil) {
+        // Baru saja diarahkan menggulir ke pemutar (misalnya judul
+        // playlist ditekan): beri waktu gulirannya sampai dulu.
+        if (!suppressTimer) {
+          suppressTimer = setTimeout(function () {
+            suppressTimer = null;
+            slotRatio = computeSlotRatio();
+            evaluateFloat();
+          }, 1400);
+        }
+        return;
+      }
+      miniLatch = true;
+      setFloating(true);
+    }
+  }
+  function goToPlayer() {
+    if (location.hash !== "#tonton-gsmtv" && location.hash !== "#gsmtv") {
+      try { location.hash = "#tonton-gsmtv"; } catch (e) { /* abaikan */ }
+    }
+    setTimeout(function () {
+      document.getElementById("tonton-gsmtv").scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto" : "smooth",
+        block: "start"
+      });
+    }, 60);
+  }
+  // Tombol tutup mini-player dan radio yang diputar manual sama-sama
+  // menghentikan video: mini-player hilang, pemutar kembali ke
+  // tempatnya dalam keadaan dijeda (atau tersembunyi bila pengunjung
+  // sedang di menu lain).
+  function stopMini() {
+    miniLatch = false;
+    if (playerReady) { try { player.pauseVideo(); } catch (e) { /* abaikan */ } }
+    setFloating(false);
+    if (!isOpen) {
+      floatEl.hidden = true;
+      stopTick();
+    }
+  }
 
   // ---------- daftar playlist ----------
   function renderList() {
@@ -5205,6 +5475,8 @@ function frCompute(state) {
     var now = playlist[current];
     var next = playlist[(current + 1) % playlist.length];
     nowTitleEl.textContent = now.nama;
+    floatTitleEl.textContent = now.nama;
+    floatTitleEl.title = now.nama;
     nowMetaEl.textContent = "Video ke-" + (current + 1) + " dari " +
       playlist.length + " · durasi " + fmtDur(now.dur);
     nextTitleEl.textContent = next.nama;
@@ -5276,10 +5548,21 @@ function frCompute(state) {
   function showEmpty() {
     mainEl.hidden = true;
     emptyEl.hidden = false;
+    // Tempat pemutar ikut tersembunyi: jangan biarkan pemutar melayang
+    // di atas keterangan playlist kosong.
+    if (!miniLatch) {
+      floatEl.hidden = true;
+      stopDockLoop();
+    }
   }
   function showMain() {
     emptyEl.hidden = true;
     mainEl.hidden = false;
+    if (isOpen && !floating) {
+      floatEl.hidden = false;
+      positionDocked();
+      startDockLoop();
+    }
   }
 
   // ---------- pemutar YouTube tertanam ----------
@@ -5313,9 +5596,9 @@ function frCompute(state) {
   function armBlockedCheck() {
     if (blockedTimer) clearTimeout(blockedTimer);
     blockedTimer = setTimeout(function () {
-      if (!isOpen || !playerReady) return;
+      if (!sessionActive() || !playerReady) return;
       var st = playerState();
-      if (st !== 1 && st !== 3) { // belum playing dan belum buffering
+      if (st !== 1 && st !== 3 && isOpen) { // belum playing dan belum buffering
         setStatus("Video belum berbunyi. Tekan tombol Putar Sekarang di bawah, " +
           "atau tekan tombol putar pada video, Bapak/Ibu.");
       }
@@ -5336,6 +5619,13 @@ function frCompute(state) {
         onReady: function () {
           playerReady = true;
           placeholderEl.hidden = true;
+          if (!sessionActive()) {
+            // Pengunjung sudah pindah menu sebelum pemutar siap dan
+            // videonya belum sempat berbunyi: jangan bunyikan diam-diam.
+            pending = null;
+            try { player.pauseVideo(); } catch (e) { /* abaikan */ }
+            return;
+          }
           if (pending) {
             var p = pending;
             pending = null;
@@ -5347,29 +5637,37 @@ function frCompute(state) {
         },
         onStateChange: function (e) {
           if (e.data === window.YT.PlayerState.PLAYING) {
+            if (!sessionActive()) {
+              try { player.pauseVideo(); } catch (err) { /* abaikan */ }
+              return;
+            }
             errorStreak = 0;
             placeholderEl.hidden = true;
             if (window.radioGsmPauseForTv) window.radioGsmPauseForTv();
             setStatus(following
               ? "Sedang diputar mengikuti jadwal GSM TV (jam WIB). Video berikutnya lanjut otomatis."
               : "Sedang diputar di luar jadwal. Tekan Putar Sekarang untuk kembali mengikuti jadwal GSM TV.");
+            // Video mulai berbunyi saat tempatnya sudah digulir pergi
+            // atau pengunjung di menu lain: tampilkan mini-playernya.
+            if (isOpen) slotRatio = computeSlotRatio();
+            evaluateFloat();
           } else if (e.data === window.YT.PlayerState.ENDED) {
-            if (!isOpen || !playlist.length) return;
+            if (!sessionActive() || !playlist.length) return;
             playAt((current + 1) % playlist.length, 0, following);
           } else if (e.data === window.YT.PlayerState.PAUSED) {
-            if (!isOpen) return;
+            if (!sessionActive()) return;
             setStatus("Video dijeda. Jadwal GSM TV terus berjalan — tekan " +
               "Putar Sekarang untuk bergabung lagi di posisi jadwal saat ini.");
           }
         },
         onError: function () {
-          if (!isOpen || !playlist.length) return;
+          if (!sessionActive() || !playlist.length) return;
           errorStreak++;
           if (errorStreak <= 5) {
             setStatus("Video ini belum bisa diputar di sini. Melanjut ke video berikutnya…");
             var from = current;
             setTimeout(function () {
-              if (isOpen && current === from) {
+              if (sessionActive() && current === from) {
                 playAt((from + 1) % playlist.length, 0, following);
               }
             }, 1200);
@@ -5402,7 +5700,7 @@ function frCompute(state) {
             "channel YouTube @radiogsm.online9974.");
           return;
         }
-        if (!player && pending) {
+        if (!player && pending && sessionActive()) {
           var p = pending;
           createPlayer(p.index, p.offset);
         }
@@ -5464,34 +5762,104 @@ function frCompute(state) {
 
   // ---------- buka / tutup menu GSM TV ----------
   window.radioGsmTvOpen = function () {
-    if (isOpen) return;
+    var wasOpen = isOpen;
     isOpen = true;
     startTick();
+    floatEl.hidden = false;
+    if (miniLatch || floating) {
+      // Video masih hidup di mini-player: jangan dimuat ulang, cukup
+      // kembalikan ke tempatnya bila tempat itu sudah terlihat.
+      slotRatio = computeSlotRatio();
+      evaluateFloat();
+      if (!floating) { positionDocked(); startDockLoop(); }
+      return;
+    }
+    positionDocked();
+    startDockLoop();
+    if (wasOpen) return;
     // Posisi mengikuti jam WIB saat menu dibuka, seperti radio.
     playSchedule();
   };
   window.radioGsmTvClose = function () {
+    if (miniLatch) {
+      // Sudah jadi mini-player (digulir pergi atau pindah menu):
+      // video tetap hidup di pojok bawah.
+      isOpen = false;
+      setFloating(true);
+      startTick();
+      return;
+    }
     if (!isOpen) return;
     isOpen = false;
-    stopTick();
-    if (playerReady) { try { player.pauseVideo(); } catch (e) { /* abaikan */ } }
-  };
-  // Radio yang diputar manual menghentikan video GSM TV.
-  window.radioGsmTvStop = function () {
-    if (playerReady && playerState() === 1) {
-      try { player.pauseVideo(); } catch (e) { /* abaikan */ }
+    stopDockLoop();
+    if (isLive()) {
+      // Pindah menu sementara video berbunyi: jadikan mini-player,
+      // jangan dijeda.
+      miniLatch = true;
+      setFloating(true);
+      startTick();
+    } else {
+      stopTick();
+      if (playerReady) { try { player.pauseVideo(); } catch (e) { /* abaikan */ } }
+      floatEl.hidden = true;
     }
   };
+  // Radio yang diputar manual menghentikan video GSM TV, termasuk
+  // mini-playernya.
+  window.radioGsmTvStop = function () {
+    if (miniLatch || floating || isLive()) stopMini();
+  };
+
+  // Tombol mini-player: perbesar kembali ke menu GSM TV, tutup
+  // menghentikan video. Tombol di tempat pemutar melakukan hal yang
+  // sama seperti perbesar.
+  floatExpandBtn.addEventListener("click", goToPlayer);
+  if (slotReturnBtn) slotReturnBtn.addEventListener("click", goToPlayer);
+  floatCloseBtn.addEventListener("click", function () {
+    stopMini();
+    setStatus("Video GSM TV dihentikan. Tekan Putar Sekarang untuk menonton lagi.");
+  });
+
+  // Pantau tempat pemutar: keluar layar saat video berbunyi menjadi
+  // mini-player, terlihat lagi kembali ke tempatnya.
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (entries) {
+      slotRatio = entries[0].intersectionRatio;
+      evaluateFloat();
+    }, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] }).observe(slotEl);
+  }
+  window.addEventListener("scroll", function () {
+    if (!isOpen) return;
+    slotRatio = computeSlotRatio();
+    evaluateFloat();
+  }, { passive: true });
+  window.addEventListener("resize", function () {
+    updateFloatOffset();
+    if (isOpen) {
+      slotRatio = computeSlotRatio();
+      positionDocked();
+      evaluateFloat();
+    }
+  });
+  if (window.ResizeObserver) {
+    var miniBarEl = document.getElementById("miniBar");
+    if (miniBarEl) new ResizeObserver(updateFloatOffset).observe(miniBarEl);
+  }
+  updateFloatOffset();
 
   playNowBtn.addEventListener("click", function () {
     isOpen = true;
     startTick();
+    floatEl.hidden = false;
+    if (!floating) { positionDocked(); startDockLoop(); }
     playSchedule();
   });
   retryBtn.addEventListener("click", function () {
     showMain();
     isOpen = true;
     startTick();
+    floatEl.hidden = false;
+    if (!floating) { positionDocked(); startDockLoop(); }
     playSchedule();
   });
   listEl.addEventListener("click", function (e) {
@@ -5499,6 +5867,9 @@ function frCompute(state) {
     if (!btn) return;
     var i = parseInt(btn.getAttribute("data-tv-index"), 10);
     if (isNaN(i) || !playlist[i]) return;
+    // Halaman digulir kembali ke pemutar; jangan jadikan mini-player
+    // di tengah guliran itu.
+    suppressFloatUntil = Date.now() + 1400;
     playAt(i, 0, false);
     document.getElementById("tonton-gsmtv").scrollIntoView({
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",

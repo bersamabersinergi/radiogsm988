@@ -139,7 +139,7 @@
   .nav-links a.active:hover{background:var(--gold2);color:var(--gold-ink)}
   @media (max-width:900px){ .nav-links a{padding:10px 9px;font-size:14.5px} .nav-in{gap:10px} }
   [hidden]{display:none !important}
-  section[id],header[id],.player-zone[id],#daftar-ebook,#daftar-galeri,#daftar-etalase{scroll-margin-top:74px}
+  section[id],header[id],.player-zone[id],#daftar-ebook,#daftar-galeri,#daftar-etalase,#tonton-gsmtv{scroll-margin-top:74px}
 
   /* ---------- hero ---------- */
   .hero{
@@ -659,6 +659,69 @@
   .download-steps{margin-top:16px}
   @media (max-width:540px){ .search{max-width:none} .filter-tab{padding:11px 16px} }
 
+
+  /* ---------- GSM TV: playlist video 24 jam ---------- */
+  .tv-wrap{padding:42px 0 10px}
+  .tv-card{
+    background:
+      radial-gradient(720px 360px at 90% -20%, rgba(227,185,78,.28), transparent 60%),
+      linear-gradient(165deg, var(--deep) 0%, var(--deep2) 82%);
+    color:#fff6f4;border:2px solid rgba(227,185,78,.55);border-radius:26px;
+    padding:22px;box-shadow:var(--shadow);
+  }
+  .tv-live-row{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:16px}
+  .tv-clock{font-weight:700;color:#f2cbc5;font-size:15px}
+  .tv-player-box{
+    position:relative;aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;
+    border:2px solid rgba(227,185,78,.55);
+  }
+  .tv-player-box iframe,#tvPlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .tv-placeholder{
+    position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;
+    background:radial-gradient(520px 300px at 50% 0%, rgba(227,185,78,.25), transparent 65%),linear-gradient(165deg,var(--deep),var(--deep2));
+    color:#f8d9d3;font-weight:700;
+  }
+  .tv-placeholder svg{width:56px;height:56px;color:var(--gold2);margin:0 auto 12px}
+  .tv-status{margin-top:16px;font-weight:700;color:#f8d9d3;min-height:1.6em}
+  .tv-nownext{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+  .tv-nownext>div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 16px;min-width:0}
+  .tv-nownext span{display:block;font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--gold2);margin-bottom:5px}
+  .tv-nownext b{display:block;font-size:17px;line-height:1.35}
+  .tv-nownext small{display:block;color:#f2cbc5;font-weight:600;margin-top:4px}
+  .tv-actions{margin-top:18px}
+  .tv-note{color:#f2cbc5;font-size:15px;margin-top:14px;max-width:46em}
+  .tv-empty{margin-top:6px}
+  .tv-empty .cta-row{justify-content:center}
+  .tv-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .tv-item{
+    width:100%;display:flex;gap:14px;align-items:center;text-align:left;
+    background:var(--surface);border:1.5px solid var(--line);border-radius:16px;
+    padding:14px 16px;color:var(--ink);font:inherit;min-height:64px;
+  }
+  .tv-item:hover{border-color:var(--gold)}
+  .tv-num{
+    flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    background:var(--surface2);color:var(--brand);font-weight:800;font-size:15px;
+  }
+  .tv-item-main{flex:1;min-width:0}
+  .tv-item-main b{display:block;font-size:16px;line-height:1.35}
+  .tv-item-main small{display:block;color:var(--muted);font-weight:600;margin-top:3px}
+  .tv-badge{
+    flex:none;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--gold-ink);
+    font-weight:800;font-size:13px;border-radius:999px;padding:6px 12px;white-space:nowrap;
+  }
+  .tv-item.is-now{background:linear-gradient(160deg,var(--deep),var(--deep2));border-color:var(--gold);color:#fff6f4}
+  .tv-item.is-now .tv-num{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--gold-ink)}
+  .tv-item.is-now .tv-item-main small{color:#f2cbc5}
+  .tv-item.is-next{border-color:var(--gold)}
+  .tv-item.is-next .tv-badge{background:var(--surface2);color:var(--brand);border:1.5px solid var(--gold)}
+  @media (max-width:720px){
+    .tv-wrap{padding:34px 0 8px}
+    .tv-card{padding:16px;border-radius:22px}
+    .tv-nownext{grid-template-columns:minmax(0,1fr)}
+    .tv-item{padding:12px;gap:11px;flex-wrap:wrap}
+    .tv-badge{font-size:12px;padding:5px 10px;margin-left:51px}
+  }
 
   /* ---------- galeri kegiatan (dari Google Sheets) ---------- */
   .galeri{padding:42px 0 10px}
@@ -1237,6 +1300,7 @@
       <a href="#ibba">IBBA</a>
       <a href="#etalase" id="navEtalase" aria-label="Etalase IBBA">Etalase<span class="nav-long"> IBBA</span></a>
       <a href="#waris" id="navWaris" aria-label="Hitung Waris"><span class="nav-long">Hitung </span>Waris</a>
+      <a href="#gsmtv" id="navTv" aria-label="GSM TV — Playlist Video 24 Jam">GSM TV</a>
       <a href="#cara" aria-label="Cara Mendengar">Cara<span class="nav-long"> Mendengar</span></a>
       <a href="#kontak">Kontak</a>
     </div>
@@ -2080,6 +2144,105 @@
   </div>
 </section>
 
+<!-- Menu GSM TV: playlist video 24 jam dari channel YouTube Radio GSM
+     @radiogsm.online9974, sama seperti aplikasi GSM TV. Data playlist
+     dibaca dari tv-playlist.json di root website ini (format playlist
+     berisi nama, youtube_id, durasi_detik), satu putaran diulang sampai
+     24 jam, dan posisi video ditentukan dari jam WIB saat menu dibuka
+     sehingga semua pengunjung menonton titik yang sama seperti siaran TV.
+     Bila tv-playlist.json gagal dimuat, keterangan playlist sedang
+     disiapkan dan tombol ke channel YouTube yang tampil. -->
+<section id="gsmtv" hidden aria-label="Halaman GSM TV — Playlist Video 24 Jam">
+  <div class="ebook-hero">
+    <div class="wrap">
+      <span class="ebook-kicker">GSM TV · RADIO GSM</span>
+      <h2>GSM TV</h2>
+      <p>Playlist video 24 jam dari channel YouTube Radio GSM
+        @radiogsm.online9974, selang-seling video pendek dan panjang seperti
+        radio. Posisi video mengikuti jam WIB saat menu ini dibuka, jadi semua
+        pengunjung menonton titik yang sama seperti siaran TV, dan video
+        berikutnya lanjut otomatis. Siaran radio dijeda otomatis saat video
+        GSM TV diputar.</p>
+      <div class="cta-row">
+        <a class="btn btn-gold" href="#tonton-gsmtv">Tonton Sekarang ↓</a>
+        <a class="btn btn-ghost" href="#atas">← Beranda</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap tv-wrap" id="tonton-gsmtv">
+    <div id="tvMain">
+      <div class="tv-card">
+        <div class="tv-live-row">
+          <span class="live-pill"><span class="live-dot" aria-hidden="true"></span> PLAYLIST 24 JAM · GSM TV</span>
+          <p class="tv-clock" id="tvClock">Jam WIB sekarang: --:--:--</p>
+        </div>
+        <div class="tv-player-box">
+          <div id="tvPlayer"></div>
+          <div class="tv-placeholder" id="tvPlaceholder">
+            <div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="m8.5 3 3.5 3 3.5-3"/><path d="m10.5 10 4.5 2.7-4.5 2.7z" fill="currentColor" stroke="none"/></svg>
+              <p id="tvPlaceholderText">Memuat playlist GSM TV…</p>
+            </div>
+          </div>
+        </div>
+        <p class="tv-status" id="tvStatus" role="status" aria-live="polite">Memuat playlist GSM TV…</p>
+        <div class="tv-nownext">
+          <div>
+            <span>SEDANG DIPUTAR</span>
+            <b id="tvNowTitle">—</b>
+            <small id="tvNowMeta"></small>
+          </div>
+          <div>
+            <span>BERIKUTNYA</span>
+            <b id="tvNextTitle">—</b>
+            <small id="tvNextMeta"></small>
+          </div>
+        </div>
+        <div class="cta-row tv-actions">
+          <button class="btn btn-gold" id="tvPlayNow" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            Putar Sekarang (Ikuti Jadwal)
+          </button>
+          <a class="btn btn-brand" href="https://youtube.com/@radiogsm.online9974" target="_blank" rel="noopener" aria-label="Buka channel YouTube Radio GSM @radiogsm.online9974">Channel YouTube @radiogsm.online9974</a>
+        </div>
+        <p class="tv-note">Posisi video mengikuti jam WIB, sama untuk semua
+          pengunjung seperti siaran TV. Bila video belum berbunyi, tekan tombol
+          <b>Putar Sekarang</b> di atas. Bila Bapak/Ibu menjeda video, jadwal
+          tetap berjalan — tekan Putar Sekarang untuk bergabung lagi di posisi
+          jadwal saat itu.</p>
+      </div>
+
+      <h3 class="sub-head">Playlist 24 Jam</h3>
+      <p class="sub-note" style="margin-bottom:22px">Video pendek dan panjang
+        selang-seling, satu putaran playlist diulang terus sampai 24 jam.
+        Jam pada setiap video adalah jam mulai berikutnya menurut WIB.
+        Tekan judul video untuk memutarnya; tekan Putar Sekarang untuk
+        kembali mengikuti jadwal.</p>
+      <p class="galeri-count" id="tvCount" role="status" aria-live="polite"></p>
+      <ol class="tv-list" id="tvList"></ol>
+      <p class="note">Video-video GSM TV berasal dari channel YouTube Radio GSM
+        <a href="https://youtube.com/@radiogsm.online9974" target="_blank" rel="noopener">@radiogsm.online9974</a>.
+        Silakan berlangganan (subscribe) channel tersebut agar tidak
+        ketinggalan video dakwah terbaru, Bapak/Ibu.</p>
+    </div>
+
+    <div class="galeri-empty tv-empty" id="tvEmpty" hidden>
+      <span class="g-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="m8.5 3 3.5 3 3.5-3"/><path d="m10.5 10 4.5 2.7-4.5 2.7z" fill="currentColor" stroke="none"/></svg>
+      </span>
+      <h3>Playlist sedang disiapkan</h3>
+      <p>Playlist GSM TV sedang disiapkan dan akan ditampilkan di sini.
+        Sementara itu, Bapak/Ibu bisa menonton video-video dakwah Radio GSM
+        langsung di channel YouTube kami.</p>
+      <div class="cta-row">
+        <a class="btn btn-brand" href="https://youtube.com/@radiogsm.online9974" target="_blank" rel="noopener" aria-label="Buka channel YouTube Radio GSM @radiogsm.online9974">Buka Channel YouTube @radiogsm.online9974</a>
+        <button class="btn btn-gold" id="tvRetry" type="button">Coba Muat Lagi</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- Lightbox foto galeri -->
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Foto galeri kegiatan dalam ukuran besar">
   <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Tutup foto besar">✕ Tutup</button>
@@ -2100,6 +2263,7 @@
       <a href="#galeri">Galeri Kegiatan</a>
       <a href="#etalase">Etalase IBBA</a>
       <a href="#waris">Hitung Waris</a>
+      <a href="#gsmtv">GSM TV</a>
       <a href="https://wa.me/?text=Assalamu%27alaikum%2C%20dengarkan%20Radio%20GSM%2098.8%20FM%20Brebes%20secara%20langsung%20di%20sini%3A%20https%3A%2F%2Fbersamabersinergi.github.io%2Fradiogsm988%2F" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>
       <a href="https://wa.me/6285385495988" target="_blank" rel="noopener">WhatsApp Studio 0853-8549-5988</a>
     </p>
@@ -2369,6 +2533,9 @@
   }
 
   function start(fromGesture) {
+    if (fromGesture && window.radioGsmTvStop) {
+      try { window.radioGsmTvStop(); } catch (e) { /* abaikan */ }
+    }
     if (fromGesture) {
       userStopped = false;
       userRequested = true;
@@ -2395,6 +2562,14 @@
               "Tekan untuk live");
   }
 
+  // GSM TV memanggil ini saat videonya benar-benar diputar, supaya
+  // suara radio dan video tidak bertumpuk.
+  window.radioGsmPauseForTv = function () {
+    if (state === "playing" || state === "loading") {
+      stop("Siaran radio dijeda karena GSM TV sedang diputar. Tekan tombol putar untuk mendengarkan radio lagi.");
+    }
+  };
+
   function toggle() {
     if (state === "playing") { stop(); return; }
     // Sedang menyambung atas permintaan pendengar: tekanan kedua
@@ -2411,7 +2586,7 @@
     var t = e.target;
     // Tombol putar/jeda ditangani toggle-nya sendiri, supaya satu
     // tekanan tidak menyalakan lalu langsung mematikan siaran.
-    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn")) return;
+    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn, #navTv, #gsmtv")) return;
     if (e.type === "keydown" && t &&
         (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
          t.tagName === "SELECT" || t.isContentEditable)) return;
@@ -2517,10 +2692,12 @@
   var galeriView = document.getElementById("galeri");
   var etalaseView = document.getElementById("etalase");
   var warisView = document.getElementById("waris");
+  var tvView = document.getElementById("gsmtv");
   var navLink = document.getElementById("navEbook");
   var navGaleri = document.getElementById("navGaleri");
   var navEtalase = document.getElementById("navEtalase");
   var navWaris = document.getElementById("navWaris");
+  var navTv = document.getElementById("navTv");
   var grid = document.getElementById("bookGrid");
   var count = document.getElementById("bookCount");
   var search = document.getElementById("bookSearch");
@@ -2654,17 +2831,20 @@
     var onGaleri = hash === "#galeri" || hash === "#daftar-galeri";
     var onEtalase = hash === "#etalase" || hash === "#daftar-etalase";
     var onWaris = hash === "#waris" || hash === "#kalkulator-waris";
-    var onTab = onEbook || onGaleri || onEtalase || onWaris;
+    var onTv = hash === "#gsmtv" || hash === "#tonton-gsmtv";
+    var onTab = onEbook || onGaleri || onEtalase || onWaris || onTv;
     view.hidden = !onEbook;
     galeriView.hidden = !onGaleri;
     etalaseView.hidden = !onEtalase;
     warisView.hidden = !onWaris;
+    tvView.hidden = !onTv;
     hero.hidden = onTab;
     main.hidden = onTab;
     navLink.classList.toggle("active", onEbook);
     navGaleri.classList.toggle("active", onGaleri);
     navEtalase.classList.toggle("active", onEtalase);
     navWaris.classList.toggle("active", onWaris);
+    navTv.classList.toggle("active", onTv);
     if (onEbook) navLink.setAttribute("aria-current", "page");
     else navLink.removeAttribute("aria-current");
     if (onGaleri) navGaleri.setAttribute("aria-current", "page");
@@ -2673,15 +2853,19 @@
     else navEtalase.removeAttribute("aria-current");
     if (onWaris) navWaris.setAttribute("aria-current", "page");
     else navWaris.removeAttribute("aria-current");
+    if (onTv) navTv.setAttribute("aria-current", "page");
+    else navTv.removeAttribute("aria-current");
     if (onTab) {
-      document.title = onWaris
+      document.title = onTv
+        ? "GSM TV — Radio GSM 98.8 FM Brebes"
+        : onWaris
         ? "Hitung Waris — Radio GSM 98.8 FM Brebes"
         : onEtalase
         ? "Etalase IBBA — Radio GSM 98.8 FM Brebes"
         : onGaleri
           ? "Galeri Kegiatan — Radio GSM 98.8 FM Brebes"
           : "Ebook & Buletin — Radio GSM 98.8 FM Brebes";
-      if (scroll && (hash === "#daftar-ebook" || hash === "#daftar-galeri" || hash === "#daftar-etalase" || hash === "#kalkulator-waris")) {
+      if (scroll && (hash === "#daftar-ebook" || hash === "#daftar-galeri" || hash === "#daftar-etalase" || hash === "#kalkulator-waris" || hash === "#tonton-gsmtv")) {
         document.getElementById(hash.slice(1)).scrollIntoView({
           behavior: reduceMotion ? "auto" : "smooth", block: "start"
         });
@@ -2699,6 +2883,10 @@
         }
       }
     }
+    // GSM TV mulai mengikuti jadwal saat menunya dibuka dan videonya
+    // dijeda saat pengunjung pindah ke halaman lain.
+    if (onTv) { if (window.radioGsmTvOpen) window.radioGsmTvOpen(); }
+    else if (window.radioGsmTvClose) window.radioGsmTvClose();
   }
 
   document.querySelectorAll('a[href^="#"]').forEach(function (link) {
@@ -4861,6 +5049,468 @@ function frCompute(state) {
   render();
 })();
 
+})();
+</script>
+<script>
+(function () {
+  // GSM TV — Playlist 24 Jam, sama seperti aplikasi GSM TV.
+  // Data playlist dibaca dari tv-playlist.json di root website ini
+  // (format playlist berisi nama, youtube_id, durasi_detik). Satu putaran
+  // playlist diulang sampai 24 jam; posisi ditentukan dari jam WIB saat
+  // menu dibuka sehingga semua pengunjung menonton titik yang sama seperti
+  // siaran TV. Video diputar dengan pemutar YouTube tertanam mulai dari
+  // detik yang sesuai jadwal dan otomatis lanjut ke video berikutnya.
+  // Bila tv-playlist.json gagal dimuat, keterangan playlist sedang
+  // disiapkan dan tombol ke channel YouTube @radiogsm.online9974 tampil.
+  var PLAYLIST_URLS = [
+    "tv-playlist.json",
+    // Cadangan alamat resmi yang sama, untuk pratinjau di luar root website.
+    "https://bersamabersinergi.github.io/radiogsm988/tv-playlist.json"
+  ];
+
+  var mainEl = document.getElementById("tvMain");
+  var emptyEl = document.getElementById("tvEmpty");
+  var statusEl = document.getElementById("tvStatus");
+  var clockEl = document.getElementById("tvClock");
+  var placeholderEl = document.getElementById("tvPlaceholder");
+  var placeholderText = document.getElementById("tvPlaceholderText");
+  var nowTitleEl = document.getElementById("tvNowTitle");
+  var nowMetaEl = document.getElementById("tvNowMeta");
+  var nextTitleEl = document.getElementById("tvNextTitle");
+  var nextMetaEl = document.getElementById("tvNextMeta");
+  var countEl = document.getElementById("tvCount");
+  var listEl = document.getElementById("tvList");
+  var playNowBtn = document.getElementById("tvPlayNow");
+  var retryBtn = document.getElementById("tvRetry");
+  if (!mainEl || !listEl) return;
+
+  var playlist = [];   // {nama, id, dur}
+  var starts = [];     // detik mulai tiap video dalam satu putaran
+  var total = 0;       // total detik satu putaran
+  var current = -1;    // indeks video yang sedang diputar/dijadwalkan
+  var following = true; // true = mengikuti jadwal jam WIB
+  var loaded = false;
+  var loading = false;
+  var isOpen = false;
+  var player = null;
+  var playerReady = false;
+  var apiState = "idle"; // idle | loading | ready | failed
+  var apiWaiters = [];
+  var playlistWaiters = [];
+  var pending = null;    // {index, offset} menunggu pemutar siap
+  var errorStreak = 0;
+  var tickTimer = null;
+  var blockedTimer = null;
+  var lastMinute = -1;
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtDur(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), d = sec % 60;
+    return h > 0 ? h + ":" + pad(m) + ":" + pad(d) : m + ":" + pad(d);
+  }
+  function fmtDurHuman(sec) {
+    sec = Math.round(sec);
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), d = sec % 60;
+    var parts = [];
+    if (h) parts.push(h + " jam");
+    if (m) parts.push(m + " menit");
+    if (d || !parts.length) parts.push(d + " detik");
+    return parts.join(" ");
+  }
+  function fmtClock(secOfDay, withSeconds) {
+    secOfDay = ((Math.floor(secOfDay) % 86400) + 86400) % 86400;
+    var h = Math.floor(secOfDay / 3600), m = Math.floor((secOfDay % 3600) / 60), d = secOfDay % 60;
+    return pad(h) + ":" + pad(m) + (withSeconds ? ":" + pad(d) : "");
+  }
+  // Detik sejak tengah malam WIB (UTC+7, tanpa perubahan musim).
+  function wibSeconds() {
+    var w = new Date(Date.now() + 7 * 3600000);
+    return w.getUTCHours() * 3600 + w.getUTCMinutes() * 60 +
+      w.getUTCSeconds() + w.getUTCMilliseconds() / 1000;
+  }
+  // Posisi jadwal saat ini: video ke berapa dan sudah berjalan berapa detik.
+  function scheduleNow() {
+    var pos = wibSeconds() % total;
+    var i = playlist.length - 1;
+    for (var k = 0; k < playlist.length; k++) {
+      if (pos < starts[k] + playlist[k].dur) { i = k; break; }
+    }
+    return { index: i, offset: pos - starts[i], pos: pos };
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function setStatus(text) { statusEl.textContent = text; }
+
+  // ---------- daftar playlist ----------
+  function renderList() {
+    listEl.innerHTML = playlist.map(function (v, i) {
+      return '<li><button class="tv-item" type="button" data-tv-index="' + i +
+        '" aria-label="Putar video ' + escapeHtml(v.nama) + '">' +
+        '<span class="tv-num" aria-hidden="true">' + (i + 1) + "</span>" +
+        '<span class="tv-item-main"><b>' + escapeHtml(v.nama) + "</b>" +
+        '<small class="tv-item-meta"></small></span>' +
+        '<span class="tv-badge" hidden></span>' +
+        "</button></li>";
+    }).join("");
+    countEl.textContent = playlist.length + " video · satu putaran " +
+      fmtDurHuman(total) + " · diulang terus sampai 24 jam.";
+    updateStartTimes(true);
+    updateMarkers();
+  }
+  // Jam mulai berikutnya (WIB) untuk setiap video menurut jadwal.
+  function updateStartTimes(force) {
+    if (!loaded) return;
+    var minute = Math.floor(wibSeconds() / 60);
+    if (!force && minute === lastMinute) return;
+    lastMinute = minute;
+    var wib = wibSeconds();
+    var pos = wib % total;
+    var rows = listEl.querySelectorAll(".tv-item");
+    playlist.forEach(function (v, i) {
+      var meta = rows[i] && rows[i].querySelector(".tv-item-meta");
+      if (!meta) return;
+      var delta = (starts[i] - pos + total) % total;
+      meta.textContent = "Durasi " + fmtDur(v.dur) + " · mulai berikutnya " +
+        fmtClock(wib + delta, false) + " WIB";
+    });
+  }
+  function updateMarkers() {
+    var rows = listEl.querySelectorAll(".tv-item");
+    var next = current >= 0 && playlist.length ? (current + 1) % playlist.length : -1;
+    rows.forEach(function (row, i) {
+      var badge = row.querySelector(".tv-badge");
+      row.classList.toggle("is-now", i === current);
+      row.classList.toggle("is-next", i === next);
+      if (i === current) {
+        badge.hidden = false;
+        badge.textContent = "● Sedang Diputar";
+        row.setAttribute("aria-current", "true");
+      } else if (i === next) {
+        badge.hidden = false;
+        badge.textContent = "Berikutnya";
+        row.removeAttribute("aria-current");
+      } else {
+        badge.hidden = true;
+        badge.textContent = "";
+        row.removeAttribute("aria-current");
+      }
+    });
+  }
+  function updateNowNext() {
+    if (current < 0 || !playlist.length) return;
+    var now = playlist[current];
+    var next = playlist[(current + 1) % playlist.length];
+    nowTitleEl.textContent = now.nama;
+    nowMetaEl.textContent = "Video ke-" + (current + 1) + " dari " +
+      playlist.length + " · durasi " + fmtDur(now.dur);
+    nextTitleEl.textContent = next.nama;
+    nextMetaEl.textContent = "Durasi " + fmtDur(next.dur) +
+      " · lanjut otomatis sesudah video ini selesai";
+  }
+
+  // ---------- memuat tv-playlist.json ----------
+  function fetchOne(url) {
+    var opts = { cache: "no-cache" };
+    var timer = null;
+    if (window.AbortController) {
+      var ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () { ctrl.abort(); }, 12000);
+    }
+    return fetch(url, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+  function loadPlaylist(done) {
+    if (loaded) { done(true); return; }
+    if (loading) { playlistWaiters.push(done); return; }
+    loading = true;
+    var attempt = function (i) {
+      if (i >= PLAYLIST_URLS.length) {
+        loading = false;
+        var gagal = playlistWaiters;
+        playlistWaiters = [];
+        gagal.forEach(function (fn) { fn(false); });
+        done(false);
+        return;
+      }
+      fetchOne(PLAYLIST_URLS[i]).then(function (data) {
+        var items = data && Array.isArray(data.playlist) ? data.playlist : [];
+        var clean = [];
+        items.forEach(function (v) {
+          var id = String((v && v.youtube_id) || "").trim();
+          var dur = Math.round(Number(v && v.durasi_detik));
+          if (/^[A-Za-z0-9_-]{6,20}$/.test(id) && dur > 0 && dur <= 21600) {
+            clean.push({
+              nama: String((v && v.nama) || "Video Radio GSM").trim() || "Video Radio GSM",
+              id: id,
+              dur: dur
+            });
+          }
+        });
+        if (!clean.length) { attempt(i + 1); return; }
+        playlist = clean;
+        starts = [];
+        total = 0;
+        playlist.forEach(function (v) { starts.push(total); total += v.dur; });
+        loaded = true;
+        loading = false;
+        renderList();
+        var menunggu = playlistWaiters;
+        playlistWaiters = [];
+        menunggu.forEach(function (fn) { fn(true); });
+        done(true);
+      }, function () { attempt(i + 1); });
+    };
+    attempt(0);
+  }
+  function showEmpty() {
+    mainEl.hidden = true;
+    emptyEl.hidden = false;
+  }
+  function showMain() {
+    emptyEl.hidden = true;
+    mainEl.hidden = false;
+  }
+
+  // ---------- pemutar YouTube tertanam ----------
+  function loadApi(done) {
+    if (window.YT && window.YT.Player) { apiState = "ready"; done(true); return; }
+    apiWaiters.push(done);
+    if (apiState === "loading") return;
+    apiState = "loading";
+    var previous = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      if (previous) { try { previous(); } catch (e) { /* abaikan */ } }
+      apiState = "ready";
+      var waiters = apiWaiters;
+      apiWaiters = [];
+      waiters.forEach(function (fn) { fn(true); });
+    };
+    var tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    tag.onerror = function () {
+      apiState = "failed";
+      var waiters = apiWaiters;
+      apiWaiters = [];
+      waiters.forEach(function (fn) { fn(false); });
+    };
+    document.head.appendChild(tag);
+  }
+  function playerState() {
+    try { return player && player.getPlayerState ? player.getPlayerState() : -1; }
+    catch (e) { return -1; }
+  }
+  function armBlockedCheck() {
+    if (blockedTimer) clearTimeout(blockedTimer);
+    blockedTimer = setTimeout(function () {
+      if (!isOpen || !playerReady) return;
+      var st = playerState();
+      if (st !== 1 && st !== 3) { // belum playing dan belum buffering
+        setStatus("Video belum berbunyi. Tekan tombol Putar Sekarang di bawah, " +
+          "atau tekan tombol putar pada video, Bapak/Ibu.");
+      }
+    }, 4500);
+  }
+  function createPlayer(index, offset) {
+    placeholderText.textContent = "Menyiapkan pemutar GSM TV…";
+    player = new window.YT.Player("tvPlayer", {
+      videoId: playlist[index].id,
+      playerVars: {
+        autoplay: 1,
+        start: Math.floor(offset),
+        rel: 0,
+        playsinline: 1,
+        modestbranding: 1
+      },
+      events: {
+        onReady: function () {
+          playerReady = true;
+          placeholderEl.hidden = true;
+          if (pending) {
+            var p = pending;
+            pending = null;
+            playAt(p.index, p.offset, p.following);
+            return;
+          }
+          try { player.playVideo(); } catch (e) { /* abaikan */ }
+          armBlockedCheck();
+        },
+        onStateChange: function (e) {
+          if (e.data === window.YT.PlayerState.PLAYING) {
+            errorStreak = 0;
+            placeholderEl.hidden = true;
+            if (window.radioGsmPauseForTv) window.radioGsmPauseForTv();
+            setStatus(following
+              ? "Sedang diputar mengikuti jadwal GSM TV (jam WIB). Video berikutnya lanjut otomatis."
+              : "Sedang diputar di luar jadwal. Tekan Putar Sekarang untuk kembali mengikuti jadwal GSM TV.");
+          } else if (e.data === window.YT.PlayerState.ENDED) {
+            if (!isOpen || !playlist.length) return;
+            playAt((current + 1) % playlist.length, 0, following);
+          } else if (e.data === window.YT.PlayerState.PAUSED) {
+            if (!isOpen) return;
+            setStatus("Video dijeda. Jadwal GSM TV terus berjalan — tekan " +
+              "Putar Sekarang untuk bergabung lagi di posisi jadwal saat ini.");
+          }
+        },
+        onError: function () {
+          if (!isOpen || !playlist.length) return;
+          errorStreak++;
+          if (errorStreak <= 5) {
+            setStatus("Video ini belum bisa diputar di sini. Melanjut ke video berikutnya…");
+            var from = current;
+            setTimeout(function () {
+              if (isOpen && current === from) {
+                playAt((from + 1) % playlist.length, 0, following);
+              }
+            }, 1200);
+          } else {
+            setStatus("Beberapa video belum bisa diputar di sini. Bapak/Ibu bisa " +
+              "menonton langsung di channel YouTube @radiogsm.online9974.");
+          }
+        }
+      }
+    });
+  }
+  function playAt(index, offset, followSchedule) {
+    if (!loaded || !playlist.length) return;
+    current = index;
+    following = !!followSchedule;
+    updateMarkers();
+    updateNowNext();
+    var v = playlist[index];
+    setStatus(following && offset > 2
+      ? "Bergabung mengikuti jadwal GSM TV: " + v.nama +
+        " (sudah berjalan " + fmtDur(offset) + " menurut jam WIB)."
+      : "Memutar: " + v.nama);
+    if (!player) {
+      pending = { index: index, offset: offset, following: following };
+      loadApi(function (ok) {
+        if (!ok) {
+          placeholderText.textContent = "Pemutar YouTube belum bisa dimuat.";
+          setStatus("Pemutar YouTube belum bisa dimuat. Periksa internet " +
+            "Bapak/Ibu, lalu tekan Putar Sekarang — atau tonton langsung di " +
+            "channel YouTube @radiogsm.online9974.");
+          return;
+        }
+        if (!player && pending) {
+          var p = pending;
+          createPlayer(p.index, p.offset);
+        }
+      });
+      return;
+    }
+    if (!playerReady) {
+      pending = { index: index, offset: offset, following: following };
+      return;
+    }
+    try {
+      player.loadVideoById({ videoId: v.id, startSeconds: Math.floor(offset) });
+      player.playVideo();
+    } catch (e) { /* pemutar belum siap; status di atas tetap memandu */ }
+    armBlockedCheck();
+  }
+  function playSchedule() {
+    if (!loaded) {
+      setStatus("Memuat playlist GSM TV…");
+      placeholderEl.hidden = false;
+      placeholderText.textContent = "Memuat playlist GSM TV…";
+      loadPlaylist(function (ok) {
+        if (!ok) { showEmpty(); return; }
+        showMain();
+        if (!isOpen) return;
+        var s = scheduleNow();
+        playAt(s.index, s.offset, true);
+      });
+      return;
+    }
+    showMain();
+    var s = scheduleNow();
+    playAt(s.index, s.offset, true);
+  }
+
+  // ---------- jam WIB dan kemajuan video ----------
+  function tick() {
+    var wib = wibSeconds();
+    clockEl.textContent = "Jam WIB sekarang: " + fmtClock(wib, true) + " WIB";
+    updateStartTimes(false);
+    if (playerReady && current >= 0 && playerState() === 1) {
+      try {
+        var t = player.getCurrentTime() || 0;
+        var dur = playlist[current].dur;
+        nowMetaEl.textContent = "Video ke-" + (current + 1) + " dari " +
+          playlist.length + " · berjalan " + fmtDur(t) + " dari " +
+          fmtDur(dur) + " · sisa " + fmtDur(Math.max(0, dur - t));
+      } catch (e) { /* abaikan */ }
+    }
+  }
+  function startTick() {
+    tick();
+    if (!tickTimer) tickTimer = setInterval(tick, 1000);
+  }
+  function stopTick() {
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+    if (blockedTimer) { clearTimeout(blockedTimer); blockedTimer = null; }
+  }
+
+  // ---------- buka / tutup menu GSM TV ----------
+  window.radioGsmTvOpen = function () {
+    if (isOpen) return;
+    isOpen = true;
+    startTick();
+    // Posisi mengikuti jam WIB saat menu dibuka, seperti radio.
+    playSchedule();
+  };
+  window.radioGsmTvClose = function () {
+    if (!isOpen) return;
+    isOpen = false;
+    stopTick();
+    if (playerReady) { try { player.pauseVideo(); } catch (e) { /* abaikan */ } }
+  };
+  // Radio yang diputar manual menghentikan video GSM TV.
+  window.radioGsmTvStop = function () {
+    if (playerReady && playerState() === 1) {
+      try { player.pauseVideo(); } catch (e) { /* abaikan */ }
+    }
+  };
+
+  playNowBtn.addEventListener("click", function () {
+    isOpen = true;
+    startTick();
+    playSchedule();
+  });
+  retryBtn.addEventListener("click", function () {
+    showMain();
+    isOpen = true;
+    startTick();
+    playSchedule();
+  });
+  listEl.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("[data-tv-index]") : null;
+    if (!btn) return;
+    var i = parseInt(btn.getAttribute("data-tv-index"), 10);
+    if (isNaN(i) || !playlist[i]) return;
+    playAt(i, 0, false);
+    document.getElementById("tonton-gsmtv").scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start"
+    });
+  });
+
+  // Dibuka langsung lewat alamat #gsmtv: routing sudah menampilkan
+  // halamannya sebelum skrip ini berjalan.
+  if (location.hash === "#gsmtv" || location.hash === "#tonton-gsmtv") {
+    window.radioGsmTvOpen();
+  }
 })();
 </script>
 </body>

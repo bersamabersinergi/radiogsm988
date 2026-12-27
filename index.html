@@ -2380,7 +2380,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
 <div class="ebook-hero"><div class="wrap"><span class="ebook-kicker">KITAB HISNUL MUSLIM</span><h2>Doa</h2><p>Doa dan zikir pilihan dari Kitab Hisnul Muslim. Ketik kata yang Bapak/Ibu cari, misalnya "ampunan", "rezeki", atau "perlindungan", daftarnya langsung menyaring. Tekan judul doa untuk membuka bacaan lengkapnya.</p><div class="cta-row"><a class="btn btn-ghost" href="#atas">← Beranda</a></div></div></div>
 <div class="wrap library">
   <label for="doaSearch" style="font-weight:800">Cari doa</label>
-  <div class="big-search"><input type="search" id="doaSearch" placeholder="Ketik kata kunci doa…" aria-label="Cari doa Hisnul Muslim" autocomplete="off"></div>
+  <form class="big-search" id="doaForm"><input type="search" id="doaSearch" placeholder="Ketik kata kunci doa…" aria-label="Cari doa Hisnul Muslim" autocomplete="off"><button type="submit">Cari Doa</button></form>
   <div class="filter-tabs" role="group" aria-label="Saring doa menurut waktu">
     <button class="filter-tab" type="button" data-doa-cat="semua" aria-pressed="true">Semua</button>
     <button class="filter-tab" type="button" data-doa-cat="pagi" aria-pressed="false">Pagi</button>
@@ -2419,7 +2419,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
 <div class="ebook-hero"><div class="wrap"><span class="ebook-kicker">PENYEMANGAT HATI</span><h2>Motivasi</h2><p>Perkataan penyemangat dari Al-Quran, hadis sahih, dan para ulama, lengkap dengan sumbernya. Ketik kata kunci untuk menyaring, atau cari bacaan motivasi lanjutan di Pimtar.id.</p><div class="cta-row"><a class="btn btn-ghost" href="#atas">← Beranda</a></div></div></div>
 <div class="wrap library">
   <label for="motivasiSearch" style="font-weight:800">Cari motivasi di halaman ini</label>
-  <div class="big-search"><input type="search" id="motivasiSearch" placeholder="Contoh: sabar, syukur, rezeki…" aria-label="Cari motivasi" autocomplete="off"></div>
+  <form class="big-search" id="motivasiForm"><input type="search" id="motivasiSearch" placeholder="Contoh: sabar, syukur, rezeki…" aria-label="Cari motivasi" autocomplete="off"><button type="submit">Cari Motivasi</button></form>
   <p class="menu-count" id="motivasiCount" role="status" aria-live="polite"></p>
   <div class="menu-grid" id="motivasiGrid"></div>
   <h3 class="sub-head">Bacaan Lanjutan di Pimtar.id</h3>
@@ -6130,6 +6130,7 @@ function frCompute(state) {
     }).join("");
   }
   document.getElementById("doaSearch").addEventListener("input",renderDoa);
+  document.getElementById("doaForm").addEventListener("submit",function(e){e.preventDefault();renderDoa();document.getElementById("doaCount").scrollIntoView({behavior:"smooth",block:"start"});});
   document.querySelectorAll("[data-doa-cat]").forEach(function(b){
     b.addEventListener("click",function(){
       doaCat=b.getAttribute("data-doa-cat");
@@ -6152,6 +6153,7 @@ function frCompute(state) {
     }).join("");
   }
   document.getElementById("motivasiSearch").addEventListener("input",renderMotivasi);
+  document.getElementById("motivasiForm").addEventListener("submit",function(e){e.preventDefault();renderMotivasi();document.getElementById("motivasiCount").scrollIntoView({behavior:"smooth",block:"start"});});
   renderMotivasi();
 
   function openSearch(formId,inputId,build){

@@ -1353,9 +1353,14 @@
   }
 
 /* ---------- menu Doa, Japri, Motivasi, Resep ---------- */
-.nav-links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.nav-links::-webkit-scrollbar{display:none}
+/* Navigasi seperti biasa: semua menu langsung terlihat membungkus ke
+   baris berikutnya, tanpa mode geser mendatar (koreksi Nur 28 Des 2026). */
+.nav-in{flex-wrap:wrap}
+.nav-links{flex:1 1 auto;min-width:0;flex-wrap:wrap;overflow:visible;justify-content:flex-end}
 .nav-links a{white-space:nowrap}
+@media(max-width:720px){
+  .nav-links{flex:1 1 100%;justify-content:flex-start;overflow:visible}
+}
 .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:18px 0 8px}
 .menu-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
 .menu-card h3{margin:0 0 8px;font-size:19px;line-height:1.35}

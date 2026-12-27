@@ -1378,13 +1378,7 @@
 .menu-count{font-weight:700;color:var(--muted)}
 @media (max-width:640px){.menu-grid{grid-template-columns:1fr}.big-search button{flex:1 1 100%}}
 </style>
-<style>
-/* Planner Meraih Takwa tertanam */
-#planner{background:var(--deep2)}
-.planner-frame-wrap{width:min(1180px,100%);margin:0 auto;padding:0 0 96px}
-.planner-frame{display:block;width:100%;height:calc(100dvh - 64px);min-height:560px;border:0;background:#17100f}
-@media(max-width:720px){.planner-frame{height:calc(100dvh - 118px);min-height:520px}.planner-frame-wrap{padding-bottom:104px}}
-</style>
+
 <style>
 /* ---------- mode Terang / Gelap ---------- */
 .theme-toggle{flex:none;margin-left:6px;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:9px 15px;border-radius:999px;border:1.5px solid rgba(227,185,78,.65);background:rgba(255,255,255,.08);color:#fdf0ee;font-weight:800;font-size:14.5px}
@@ -1398,8 +1392,6 @@ html[data-theme="light"] .nav-links a{color:var(--ink)}
 html[data-theme="light"] .nav-links a:hover{background:var(--surface2);color:var(--deep)}
 html[data-theme="light"] .nav-links a.active{background:var(--gold);color:var(--gold-ink)}
 html[data-theme="light"] .theme-toggle{background:var(--surface2);color:var(--deep);border-color:var(--gold)}
-html[data-theme="light"] #planner{background:#fdf4f3}
-html[data-theme="light"] .planner-frame{background:#fffaf6}
 @media(max-width:720px){.theme-toggle{padding:9px 12px}.theme-toggle .theme-label{display:none}}
 body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.steps article,.social a,.faq details,.book-card,.galeri-card,.tv-item,footer{transition:background-color .25s ease,color .25s ease,border-color .25s ease}
 @media (prefers-reduced-motion: reduce){body,.nav,.player{transition:none}}
@@ -1420,7 +1412,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
       <a href="#etalase" id="navEtalase" aria-label="Etalase IBBA">Etalase<span class="nav-long"> IBBA</span></a>
       <a href="#waris" id="navWaris" aria-label="Hitung Waris"><span class="nav-long">Hitung </span>Waris</a>
       <a href="#gsmtv" id="navTv" aria-label="GSM TV — Playlist Video 24 Jam">GSM TV</a>
-      <a href="#planner" id="navPlanner" aria-label="Planner Meraih Takwa">Planner</a>
+      
       <a href="#doa" id="navDoa" aria-label="Doa Hisnul Muslim">Doa</a>
       <a href="#japri" id="navJapri" aria-label="Japri Tanya Jawab Islam">Japri</a>
       <a href="#motivasi" id="navMotivasi" aria-label="Motivasi">Motivasi</a>
@@ -2373,23 +2365,16 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
 </section>
 
 <!-- Lightbox foto galeri -->
-<section id="planner" hidden aria-label="Planner Meraih Takwa">
-  <div class="planner-frame-wrap">
-    <iframe class="planner-frame" id="plannerFrame" title="Planner Meraih Takwa" data-src="planner.html?embed=radio" loading="lazy" allow="autoplay"></iframe>
-  </div>
-</section>
-
-
 <!-- Menu Doa: doa-doa Kitab Hisnul Muslim berkategori -->
 <section id="doa" hidden aria-label="Halaman Doa Kitab Hisnul Muslim">
-<div class="ebook-hero"><div class="wrap"><span class="ebook-kicker">KITAB HISNUL MUSLIM</span><h2>Doa Hisnul Muslim</h2><p>159 doa dan dzikir dari Kitab Hisnul Muslim berkategori: doa sehari-hari, salat, perjalanan, sakit dan musibah, haji dan umrah, dzikir pagi, dzikir petang, dan dzikir sesudah salat. Ketik kata yang Bapak/Ibu cari atau tekan kategori, daftarnya langsung menyaring di halaman ini. Tekan judul doa untuk membuka bacaan lengkapnya. Dzikir pagi, petang, dan sesudah salat juga ada berhitung ketuk di menu Planner.</p><div class="cta-row"><a class="btn btn-ghost" href="#atas">← Beranda</a></div></div></div>
+<div class="ebook-hero"><div class="wrap"><span class="ebook-kicker">KITAB HISNUL MUSLIM</span><h2>Doa Hisnul Muslim</h2><p>159 doa dan dzikir dari Kitab Hisnul Muslim berkategori: doa sehari-hari, salat, perjalanan, sakit dan musibah, haji dan umrah, dzikir pagi, dzikir petang, dan dzikir sesudah salat. Ketik kata yang Bapak/Ibu cari atau tekan kategori, daftarnya langsung menyaring di halaman ini. Tekan judul doa untuk membuka bacaan lengkapnya.</p><div class="cta-row"><a class="btn btn-ghost" href="#atas">← Beranda</a></div></div></div>
 <div class="wrap library">
   <label for="doaSearch" style="font-weight:800">Cari doa Hisnul Muslim</label>
   <form class="big-search" id="doaForm"><input type="search" id="doaSearch" placeholder="Contoh: tidur, makan, hujan, sakit, istikharah…" aria-label="Cari doa Hisnul Muslim" autocomplete="off"><button type="submit">Cari Doa</button></form>
   <div class="filter-tabs" id="doaCats" role="group" aria-label="Kategori doa" style="margin:12px 0"></div>
   <p class="menu-count" id="doaCount" role="status" aria-live="polite"></p>
   <div class="menu-grid" id="doaGrid"></div>
-  <p class="note">Sumber bacaan: Kitab Hisnul Muslim (Syaikh Sa'id bin Ali bin Wahf Al-Qahtani). Tiap doa disertai sumber hadisnya. Dzikir pagi, petang, dan sesudah salat di halaman ini sama dengan menu Planner Meraih Takwa; di Planner ada tombol hitung ketuknya. Bila ragu cara mengamalkannya, tanyakan pada ustadz terpercaya atau kirim pertanyaan ke program JAPRI Radio GSM.</p>
+  <p class="note">Sumber bacaan: Kitab Hisnul Muslim (Syaikh Sa'id bin Ali bin Wahf Al-Qahtani). Tiap doa disertai sumber hadisnya. Dzikir pagi, petang, dan sesudah salat termasuk dalam kategori menu Doa ini. Bila ragu cara mengamalkannya, tanyakan pada ustadz terpercaya atau kirim pertanyaan ke program JAPRI Radio GSM.</p>
 </div>
 </section>
 
@@ -2422,7 +2407,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
   <p class="menu-count" id="motivasiCount" role="status" aria-live="polite"></p>
   <div class="menu-grid" id="bukuGrid"></div>
   <h3 class="sub-head">Perkataan Penyemangat Bersumber</h3>
-  <p class="sub-note">Dari Al-Qur'an, hadis sahih, dan para ulama, sama dengan menu Motivasi di Planner Meraih Takwa.</p>
+  <p class="sub-note">Dari Al-Qur'an, hadis sahih, dan para ulama.</p>
   <div class="menu-grid" id="motivasiGrid"></div>
   <p class="note">Ringkasan buku di atas ditulis ulang dengan bahasa sederhana; sumber rangkuman lanjutan: <a href="https://pimtar.id/" target="_blank" rel="noopener">Pimtar.id</a>, layanan rangkuman buku dan video termasuk kategori motivasi dan pengembangan diri. Tiap kartu buku mencantumkan tautan mencari rangkumannya di Pimtar.id.</p>
 </div>
@@ -2463,7 +2448,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
       <a href="#etalase">Etalase IBBA</a>
       <a href="#waris">Hitung Waris</a>
       <a href="#gsmtv">GSM TV</a>
-      <a href="#planner">Planner</a>
+      
       <a href="#doa">Doa</a>
       <a href="#japri">Japri</a>
       <a href="#motivasi">Motivasi</a>
@@ -2829,7 +2814,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
     var t = e.target;
     // Tombol putar/jeda ditangani toggle-nya sendiri, supaya satu
     // tekanan tidak menyalakan lalu langsung mematikan siaran.
-    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn, #navTv, #gsmtv, #tvFloat, #navPlanner, #planner, #navDoa, #doa, #navJapri, #japri, #navMotivasi, #motivasi, #navResep, #resep")) return;
+    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn, #navTv, #gsmtv, #tvFloat, #navDoa, #doa, #navJapri, #japri, #navMotivasi, #motivasi, #navResep, #resep")) return;
     if (e.type === "keydown" && t &&
         (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
          t.tagName === "SELECT" || t.isContentEditable)) return;
@@ -2936,18 +2921,15 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
   var etalaseView = document.getElementById("etalase");
   var warisView = document.getElementById("waris");
   var tvView = document.getElementById("gsmtv");
-  var plannerView = document.getElementById("planner");
   var doaView = document.getElementById("doa");
   var japriView = document.getElementById("japri");
   var motivasiView = document.getElementById("motivasi");
   var resepView = document.getElementById("resep");
-  var plannerFrame = document.getElementById("plannerFrame");
   var navLink = document.getElementById("navEbook");
   var navGaleri = document.getElementById("navGaleri");
   var navEtalase = document.getElementById("navEtalase");
   var navWaris = document.getElementById("navWaris");
   var navTv = document.getElementById("navTv");
-  var navPlanner = document.getElementById("navPlanner");
   var navDoa = document.getElementById("navDoa");
   var navJapri = document.getElementById("navJapri");
   var navMotivasi = document.getElementById("navMotivasi");
@@ -3086,23 +3068,23 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
     var onEtalase = hash === "#etalase" || hash === "#daftar-etalase";
     var onWaris = hash === "#waris" || hash === "#kalkulator-waris";
     var onTv = hash === "#gsmtv" || hash === "#tonton-gsmtv";
-    var onPlanner = hash === "#planner";
+
     var onDoa = hash === "#doa";
     var onJapri = hash === "#japri";
     var onMotivasi = hash === "#motivasi";
     var onResep = hash === "#resep";
-    var onTab = onEbook || onGaleri || onEtalase || onWaris || onTv || onPlanner || onDoa || onJapri || onMotivasi || onResep;
+    var onTab = onEbook || onGaleri || onEtalase || onWaris || onTv || onDoa || onJapri || onMotivasi || onResep;
     view.hidden = !onEbook;
     galeriView.hidden = !onGaleri;
     etalaseView.hidden = !onEtalase;
     warisView.hidden = !onWaris;
     tvView.hidden = !onTv;
-    plannerView.hidden = !onPlanner;
+
     doaView.hidden = !onDoa;
     japriView.hidden = !onJapri;
     motivasiView.hidden = !onMotivasi;
     resepView.hidden = !onResep;
-    if (onPlanner && plannerFrame && !plannerFrame.getAttribute("src")) plannerFrame.setAttribute("src", plannerFrame.getAttribute("data-src"));
+
     hero.hidden = onTab;
     main.hidden = onTab;
     navLink.classList.toggle("active", onEbook);
@@ -3110,7 +3092,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
     navEtalase.classList.toggle("active", onEtalase);
     navWaris.classList.toggle("active", onWaris);
     navTv.classList.toggle("active", onTv);
-    navPlanner.classList.toggle("active", onPlanner);
+
     navDoa.classList.toggle("active", onDoa);
     navJapri.classList.toggle("active", onJapri);
     navMotivasi.classList.toggle("active", onMotivasi);
@@ -3125,8 +3107,6 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
     else navWaris.removeAttribute("aria-current");
     if (onTv) navTv.setAttribute("aria-current", "page");
     else navTv.removeAttribute("aria-current");
-    if (onPlanner) navPlanner.setAttribute("aria-current", "page");
-    else navPlanner.removeAttribute("aria-current");
     if (onDoa) navDoa.setAttribute("aria-current", "page");
     else navDoa.removeAttribute("aria-current");
     if (onJapri) navJapri.setAttribute("aria-current", "page");
@@ -3144,8 +3124,6 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
         ? "Motivasi — Radio GSM 98.8 FM Brebes"
         : onResep
         ? "Resep Masakan — Radio GSM 98.8 FM Brebes"
-        : onPlanner
-        ? "Planner Meraih Takwa — Radio GSM 98.8 FM Brebes"
         : onTv
         ? "GSM TV — Radio GSM 98.8 FM Brebes"
         : onWaris
@@ -6069,14 +6047,10 @@ function frCompute(state) {
 })();
 </script>
 <script>
-/* Tombol Mode Terang/Gelap: tersimpan di perangkat, Planner ikut disamakan */
+/* Tombol Mode Terang/Gelap: tersimpan di perangkat */
 (function(){
   var btn=document.getElementById("themeToggle"), lbl=document.getElementById("themeLabel");
   function current(){return document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";}
-  function syncPlanner(mode){
-    var f=document.getElementById("plannerFrame");
-    if(f&&f.contentWindow){try{f.contentWindow.postMessage({type:"radiogsm-mode",appearance:mode},"*");}catch(e){}}
-  }
   function apply(mode,save){
     document.documentElement.setAttribute("data-theme",mode);
     var meta=document.querySelector('meta[name="theme-color"]');
@@ -6084,12 +6058,9 @@ function frCompute(state) {
     if(btn){btn.setAttribute("aria-label",mode==="light"?"Ganti ke mode gelap":"Ganti ke mode terang");btn.setAttribute("aria-pressed",mode==="light"?"true":"false");}
     if(lbl)lbl.textContent=mode==="light"?"Gelap":"Terang";
     if(save){try{localStorage.setItem("radiogsm-mode",mode);}catch(e){}}
-    syncPlanner(mode);
   }
   apply(current(),false);
   if(btn)btn.addEventListener("click",function(){apply(current()==="light"?"dark":"light",true);});
-  var f=document.getElementById("plannerFrame");
-  if(f)f.addEventListener("load",function(){syncPlanner(current());});
 })();
 </script>
 

@@ -1352,6 +1352,13 @@
     .fr-copy-row .btn{flex:1 1 100%;justify-content:center}
   }
 </style>
+<style>
+/* Planner Meraih Takwa tertanam */
+#planner{background:var(--deep2)}
+.planner-frame-wrap{width:min(1180px,100%);margin:0 auto;padding:0 0 96px}
+.planner-frame{display:block;width:100%;height:calc(100dvh - 64px);min-height:560px;border:0;background:#17100f}
+@media(max-width:720px){.planner-frame{height:calc(100dvh - 118px);min-height:520px}.planner-frame-wrap{padding-bottom:104px}}
+</style>
 </head>
 <body>
 
@@ -1362,14 +1369,13 @@
       <span><span class="brand-radio">Radio </span>GSM<small>BREBES · FM</small></span>
     </a>
     <div class="nav-links">
-      <a href="#program">Program</a>
       <a href="#ebook" id="navEbook" aria-label="Ebook dan Buletin">Ebook<span class="nav-long"> &amp; Buletin</span></a>
       <a href="#galeri" id="navGaleri" aria-label="Galeri Kegiatan">Galeri<span class="nav-long"> Kegiatan</span></a>
       <a href="#ibba">IBBA</a>
       <a href="#etalase" id="navEtalase" aria-label="Etalase IBBA">Etalase<span class="nav-long"> IBBA</span></a>
       <a href="#waris" id="navWaris" aria-label="Hitung Waris"><span class="nav-long">Hitung </span>Waris</a>
       <a href="#gsmtv" id="navTv" aria-label="GSM TV — Playlist Video 24 Jam">GSM TV</a>
-      <a href="#kontak">Kontak</a>
+      <a href="#planner" id="navPlanner" aria-label="Planner Meraih Takwa">Planner</a>
     </div>
   </div>
 </nav>
@@ -2313,6 +2319,12 @@
 </section>
 
 <!-- Lightbox foto galeri -->
+<section id="planner" hidden aria-label="Planner Meraih Takwa">
+  <div class="planner-frame-wrap">
+    <iframe class="planner-frame" id="plannerFrame" title="Planner Meraih Takwa" data-src="planner.html?embed=radio" loading="lazy" allow="autoplay"></iframe>
+  </div>
+</section>
+
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Foto galeri kegiatan dalam ukuran besar">
   <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Tutup foto besar">✕ Tutup</button>
   <figure>
@@ -2333,6 +2345,7 @@
       <a href="#etalase">Etalase IBBA</a>
       <a href="#waris">Hitung Waris</a>
       <a href="#gsmtv">GSM TV</a>
+      <a href="#planner">Planner</a>
       <a href="https://wa.me/?text=Assalamu%27alaikum%2C%20dengarkan%20Radio%20GSM%2098.8%20FM%20Brebes%20secara%20langsung%20di%20sini%3A%20https%3A%2F%2Fbersamabersinergi.github.io%2Fradiogsm988%2F" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>
       <a href="https://wa.me/6285385495988" target="_blank" rel="noopener">WhatsApp Studio 0853-8549-5988</a>
     </p>
@@ -2694,7 +2707,7 @@
     var t = e.target;
     // Tombol putar/jeda ditangani toggle-nya sendiri, supaya satu
     // tekanan tidak menyalakan lalu langsung mematikan siaran.
-    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn, #navTv, #gsmtv, #tvFloat")) return;
+    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn, #navTv, #gsmtv, #tvFloat, #navPlanner, #planner")) return;
     if (e.type === "keydown" && t &&
         (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
          t.tagName === "SELECT" || t.isContentEditable)) return;
@@ -2801,11 +2814,14 @@
   var etalaseView = document.getElementById("etalase");
   var warisView = document.getElementById("waris");
   var tvView = document.getElementById("gsmtv");
+  var plannerView = document.getElementById("planner");
+  var plannerFrame = document.getElementById("plannerFrame");
   var navLink = document.getElementById("navEbook");
   var navGaleri = document.getElementById("navGaleri");
   var navEtalase = document.getElementById("navEtalase");
   var navWaris = document.getElementById("navWaris");
   var navTv = document.getElementById("navTv");
+  var navPlanner = document.getElementById("navPlanner");
   var grid = document.getElementById("bookGrid");
   var count = document.getElementById("bookCount");
   var search = document.getElementById("bookSearch");
@@ -2940,12 +2956,15 @@
     var onEtalase = hash === "#etalase" || hash === "#daftar-etalase";
     var onWaris = hash === "#waris" || hash === "#kalkulator-waris";
     var onTv = hash === "#gsmtv" || hash === "#tonton-gsmtv";
-    var onTab = onEbook || onGaleri || onEtalase || onWaris || onTv;
+    var onPlanner = hash === "#planner";
+    var onTab = onEbook || onGaleri || onEtalase || onWaris || onTv || onPlanner;
     view.hidden = !onEbook;
     galeriView.hidden = !onGaleri;
     etalaseView.hidden = !onEtalase;
     warisView.hidden = !onWaris;
     tvView.hidden = !onTv;
+    plannerView.hidden = !onPlanner;
+    if (onPlanner && plannerFrame && !plannerFrame.getAttribute("src")) plannerFrame.setAttribute("src", plannerFrame.getAttribute("data-src"));
     hero.hidden = onTab;
     main.hidden = onTab;
     navLink.classList.toggle("active", onEbook);
@@ -2953,6 +2972,7 @@
     navEtalase.classList.toggle("active", onEtalase);
     navWaris.classList.toggle("active", onWaris);
     navTv.classList.toggle("active", onTv);
+    navPlanner.classList.toggle("active", onPlanner);
     if (onEbook) navLink.setAttribute("aria-current", "page");
     else navLink.removeAttribute("aria-current");
     if (onGaleri) navGaleri.setAttribute("aria-current", "page");
@@ -2963,8 +2983,12 @@
     else navWaris.removeAttribute("aria-current");
     if (onTv) navTv.setAttribute("aria-current", "page");
     else navTv.removeAttribute("aria-current");
+    if (onPlanner) navPlanner.setAttribute("aria-current", "page");
+    else navPlanner.removeAttribute("aria-current");
     if (onTab) {
-      document.title = onTv
+      document.title = onPlanner
+        ? "Planner Meraih Takwa — Radio GSM 98.8 FM Brebes"
+        : onTv
         ? "GSM TV — Radio GSM 98.8 FM Brebes"
         : onWaris
         ? "Hitung Waris — Radio GSM 98.8 FM Brebes"

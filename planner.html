@@ -3878,5 +3878,14 @@ setInterval(function(){refreshGreeting();renderPrayCards();},60000);
 })();
 })();
 </script>
+<script>
+/* Samakan mode terang/gelap dengan website Radio GSM saat tertanam */
+window.addEventListener("message",function(e){
+  var d=e&&e.data;
+  if(d&&d.type==="radiogsm-mode"&&(d.appearance==="light"||d.appearance==="dark")&&typeof setAppearance==="function"){
+    setAppearance(d.appearance); if(typeof saveState==="function")saveState();
+  }
+});
+</script>
 </body>
 </html>

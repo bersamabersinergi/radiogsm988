@@ -2874,7 +2874,7 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
       // elemen audio halaman, supaya tidak mati saat layar mati.
       // Keadaannya kembali lewat radioGsmNativeState.
       try {
-        nativeBridge.play(volume.value / 100);
+        nativeBridge.play(volume.value / 100, fromGesture ? 1 : 0);
         if (watchdog) clearTimeout(watchdog);
         watchdog = setTimeout(function () {
           if (seq === attemptSeq && state === "loading") handleFailure(seq, true, null);

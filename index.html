@@ -2777,6 +2777,61 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
   var watchdog = null;
   var retryTimer = null;
   var firstAttempt = true;
+  // Di aplikasi Radio GSM versi baru, pemutaran diserahkan ke layanan
+  // latar Android (foreground service) lewat jembatan ini, supaya
+  // siaran tetap hidup saat layar HP mati dan bisa dijeda dari
+  // notifikasi. Di browser biasa jembatan tidak ada dan elemen audio
+  // halaman yang memutar, dibantu Media Session untuk lockscreen.
+  var nativeBridge = window.RadioGsmNative || null;
+
+  function setMediaSession(playing) {
+    if (!("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: "Siaran Langsung Radio GSM 98.8 FM",
+        artist: "Radio GSM Brebes",
+        album: "Selalu Dinanti, Menentramkan Hati",
+        artwork: [{ src: "https://bersamabersinergi.github.io/radiogsm988/assets/hero-studio.webp", type: "image/webp" }]
+      });
+      navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+      navigator.mediaSession.setActionHandler("play", function () { start(true); });
+      navigator.mediaSession.setActionHandler("pause", function () { stop(); });
+      navigator.mediaSession.setActionHandler("stop", function () { stop(); });
+    } catch (e) { /* media session opsional */ }
+  }
+
+  // Keadaan dari layanan latar aplikasi: loading | playing | paused |
+  // stopped | error. Jeda dari notifikasi dihitung jeda sendiri,
+  // jadi siaran tidak menyala lagi sendiri.
+  window.radioGsmNativeState = function (st) {
+    if (st === "playing") {
+      clearTimers();
+      state = "playing";
+      hasPlayed = true;
+      retryCount = 0;
+      gestureArmed = false;
+      userStopped = false;
+      setIcon(true);
+      setStatus("<strong>Sedang live.</strong> Selamat mendengarkan Radio GSM 98.8 FM. Siaran tetap hidup walau layar HP dimatikan.",
+                "Sedang live · 98.8 FM");
+      setMediaSession(true);
+    } else if (st === "loading") {
+      if (!userStopped) { state = "loading"; setIcon(true); }
+    } else if (st === "paused" || st === "stopped") {
+      attemptSeq++;
+      clearTimers();
+      userStopped = true;
+      userRequested = false;
+      gestureArmed = false;
+      state = "idle";
+      setIcon(false);
+      setStatus("Siaran berhenti. Tekan tombol putar untuk mendengarkan lagi.",
+                "Tekan untuk live");
+      setMediaSession(false);
+    } else if (st === "error") {
+      if (!userStopped) handleFailure(attemptSeq, true, null);
+    }
+  };
 
   function setIcon(playing) {
     var d = playing ? PAUSE : PLAY;
@@ -2814,6 +2869,19 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
     state = "loading";
     setIcon(userRequested || hasPlayed);
     setStatus("Menyambungkan ke studio… tunggu sebentar.", "Menyambungkan…");
+    if (nativeBridge && nativeBridge.play) {
+      // Aplikasi: layanan latar Android yang memutar stream, bukan
+      // elemen audio halaman, supaya tidak mati saat layar mati.
+      // Keadaannya kembali lewat radioGsmNativeState.
+      try {
+        nativeBridge.play(volume.value / 100);
+        if (watchdog) clearTimeout(watchdog);
+        watchdog = setTimeout(function () {
+          if (seq === attemptSeq && state === "loading") handleFailure(seq, true, null);
+        }, 20000);
+        return;
+      } catch (e) { /* jembatan gagal: lanjut elemen audio */ }
+    }
     audio.volume = volume.value / 100;
     if (firstAttempt) {
       // Seperti widget Sinergi: stream sudah dimuat dari markup,
@@ -2893,6 +2961,9 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
     userRequested = false;
     gestureArmed = false;
     state = "idle";
+    if (nativeBridge && nativeBridge.stop) {
+      try { nativeBridge.stop(); } catch (e) { /* abaikan */ }
+    }
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
@@ -2953,16 +3024,30 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
     setIcon(true);
     setStatus("<strong>Sedang live.</strong> Selamat mendengarkan Radio GSM 98.8 FM.",
               "Sedang live · 98.8 FM");
-    if ("mediaSession" in navigator) {
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: "Siaran Langsung Radio GSM 98.8 FM",
-          artist: "Radio GSM Brebes",
-          album: "Selalu Dinanti, Menentramkan Hati"
-        });
-        navigator.mediaSession.setActionHandler("play", function () { start(true); });
-        navigator.mediaSession.setActionHandler("pause", function () { stop(); });
-      } catch (e) { /* media session is optional */ }
+    setMediaSession(true);
+  });
+  audio.addEventListener("pause", function () {
+    // Jeda dari lockscreen/notifikasi browser: perlakukan sebagai
+    // jeda sendiri supaya tidak menyala lagi sendiri. Bila browser
+    // menjeda karena layar mati, keadaan tetap "playing" dan
+    // visibilitychange di bawah yang menyambung lagi saat terlihat.
+    if (!userStopped && state === "playing" && !document.hidden) {
+      setMediaSession(false);
+    }
+  });
+  // Layar mati / pindah aplikasi: jangan pernah mematikan stream yang
+  // sedang diputar. Media Session membuat browser mempertahankan
+  // pemutaran latar dan menampilkan kontrol di lockscreen. Bila
+  // browser tetap menjedanya, sambung lagi begitu halaman terlihat,
+  // kecuali pendengar memang menekan jeda sendiri.
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      if (state === "playing") setMediaSession(true);
+      return;
+    }
+    if (!nativeBridge && !userStopped && state === "playing" && audio.paused) {
+      userRequested = true;
+      attempt(true);
     }
   });
   audio.addEventListener("waiting", function () {
@@ -2983,6 +3068,9 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
 
   volume.addEventListener("input", function () {
     audio.volume = volume.value / 100;
+    if (nativeBridge && nativeBridge.setVolume) {
+      try { nativeBridge.setVolume(volume.value / 100); } catch (e) { /* abaikan */ }
+    }
   });
 
   // Sleep timer chips

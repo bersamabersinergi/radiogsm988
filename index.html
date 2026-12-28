@@ -1396,6 +1396,50 @@ html[data-theme="light"] .theme-toggle{background:var(--surface2);color:var(--de
 body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.steps article,.social a,.faq details,.book-card,.galeri-card,.tv-item,footer{transition:background-color .25s ease,color .25s ease,border-color .25s ease}
 @media (prefers-reduced-motion: reduce){body,.nav,.player{transition:none}}
 </style>
+
+<style>
+/* ---------- menu Donasi (campaign operasional, pola LAZSIP) ---------- */
+.donasi-wrap{padding:34px 0 10px}
+.donasi-card{background:var(--surface);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}
+.donasi-card>img{width:100%;aspect-ratio:16/7;object-fit:cover}
+.donasi-body{padding:30px}
+.donasi-body h3{font-size:clamp(26px,4vw,36px);margin-bottom:12px}
+.donasi-body p{color:var(--muted);margin-bottom:14px}
+.donasi-body .dalil{border-left:5px solid var(--gold);background:var(--surface2);border-radius:0 16px 16px 0;padding:16px 20px;color:var(--ink);font-weight:600}
+.donasi-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.donasi-stat{background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:18px}
+.donasi-stat small{display:block;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-size:13px;margin-bottom:4px}
+.donasi-stat b{font-size:clamp(24px,4vw,34px);color:var(--deep);font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .donasi-stat b{color:var(--gold2)}
+.donasi-form{margin-top:8px}
+.donasi-form fieldset{border:0;padding:0;margin:0 0 22px}
+.donasi-form legend{font-weight:800;font-size:19px;margin-bottom:12px;padding:0}
+.nominal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.nominal-grid label,.metode-grid label{display:block;cursor:pointer}
+.nominal-grid input,.metode-grid input{position:absolute;opacity:0;pointer-events:none}
+.nominal-grid span,.metode-grid span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:58px;padding:12px;border:2px solid var(--line);border-radius:16px;background:var(--surface);font-weight:800;font-size:17px}
+.nominal-grid input:checked+span,.metode-grid input:checked+span{background:var(--brand);border-color:var(--brand);color:#fff}
+.nominal-grid input:focus-visible+span,.metode-grid input:focus-visible+span{outline:3px solid var(--gold2);outline-offset:2px}
+.metode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.donasi-field{margin-bottom:16px}
+.donasi-field label{display:block;font-weight:800;margin-bottom:8px}
+.donasi-field input,.donasi-field textarea{width:100%;min-height:56px;font:inherit;font-size:17px;padding:14px 18px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.donasi-field textarea{min-height:96px;resize:vertical}
+.metode-panel{border:1px solid var(--line);background:var(--surface2);border-radius:18px;padding:20px;margin-bottom:20px}
+.metode-panel h4{margin:0 0 10px;font-size:19px}
+.metode-panel p{margin-bottom:12px}
+.donasi-rek{font-size:clamp(26px,5vw,36px);font-weight:800;letter-spacing:.04em;color:var(--deep);font-variant-numeric:tabular-nums;word-break:break-all}
+html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
+.qris-img{width:min(420px,100%);margin:0 auto 16px;border-radius:14px;background:#fff}
+.donasi-submit{width:100%;justify-content:center;min-height:62px;font-size:18px;border:none}
+.donasi-status{min-height:1.6em;margin-top:14px;font-weight:700;text-align:center}
+.donasi-doa{margin-top:30px}
+.doa-donatur-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px}
+.doa-donatur{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.doa-donatur b{display:block;margin-bottom:6px}
+.doa-donatur p{color:var(--muted)}
+@media(max-width:640px){.donasi-body{padding:22px 18px}.donasi-stats{grid-template-columns:1fr}.donasi-card>img{aspect-ratio:4/3}}
+</style>
 </head>
 <body>
 
@@ -1416,6 +1460,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
       <a href="#japri" id="navJapri" aria-label="Japri Tanya Jawab Islam">Japri</a>
       <a href="#motivasi" id="navMotivasi" aria-label="Motivasi">Motivasi</a>
       <a href="#resep" id="navResep" aria-label="Resep Masakan">Resep</a>
+      <a href="#donasi" id="navDonasi" aria-label="Donasi Operasional Dakwah Radio GSM">Donasi</a>
     </div>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ganti ke mode terang" aria-pressed="false" title="Mode Terang / Gelap">
       <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>
@@ -1736,7 +1781,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
   </section>
 
   <!-- Donasi operasional -->
-  <section class="block" id="donasi">
+  <section class="block" id="donasi-operasional">
     <div class="wrap">
       <div class="donate">
         <div>
@@ -1744,6 +1789,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
           <p>Dukungan Bapak/Ibu membantu Radio GSM tetap mengudara dan terus berkembang
             menyebarkan dakwah. Salurkan bantuan melalui rekening berikut ini.
             Jazakumullah khairan wa barakallah fiikum.</p>
+          <p style="margin-top:18px"><a class="btn btn-gold" href="#donasi">Donasi Sekarang</a></p>
           <p class="follow">Ikuti kami di media sosial
             <a href="https://www.instagram.com/_u/radiogsm.online" target="_blank" rel="noopener">@radiogsm.online</a></p>
         </div>
@@ -2427,6 +2473,86 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
 </div>
 </section>
 
+
+<!-- Menu Donasi: campaign operasional dakwah, pola LAZSIP.
+     Struktur siap ditambah campaign menjelang Ramadan lewat DONASI_CAMPAIGNS
+     di skrip bawah. Backend iPaymu donasi belum terpasang: selama
+     DONASI_BACKEND_URL kosong, formulir mengantar konfirmasi WhatsApp. -->
+<section id="donasi" hidden aria-label="Halaman Donasi Operasional Dakwah Radio GSM">
+<div class="ebook-hero"><div class="wrap"><span class="ebook-kicker">DONASI DAKWAH</span><h2>Donasi</h2><p>Bantu Radio GSM 98.8 FM Brebes tetap mengudara menyebarkan dakwah. Pilih nominal, isi nama dan nomor WhatsApp, lalu bayar lewat iPaymu, transfer rekening, atau QRIS.</p><div class="cta-row"><a class="btn btn-ghost" href="#atas">← Beranda</a></div></div></div>
+<div class="wrap donasi-wrap">
+  <article class="donasi-card" data-campaign="operasional">
+    <img src="assets/hero-studio.webp" alt="Studio siaran Radio GSM 98.8 FM Brebes" loading="lazy">
+    <div class="donasi-body">
+      <h3>Donasi Operasional Dakwah Radio GSM</h3>
+      <p>Radio GSM mengudara setiap hari pukul 04.00–22.00 WIB membawa kajian, tahsin, bahasa Arab, dan nasehat untuk pendengar di Brebes, Tegal, Slawi, dan sekitarnya. Di balik siaran itu ada biaya listrik, internet streaming, perawatan pemancar dan perangkat studio, serta operasional tim yang menjaga dakwah ini tetap terdengar.</p>
+      <p class="dalil">“Perumpamaan orang yang menafkahkan hartanya di jalan Allah seperti sebutir biji yang menumbuhkan tujuh tangkai, pada tiap-tiap tangkai seratus biji. Allah melipatgandakan ganjaran bagi siapa yang Dia kehendaki.” (QS. Al-Baqarah: 261)</p>
+      <p>Sedikit dari Antum sangat berarti. Donasi mulai Rp5.000 membantu radio ini tetap mengudara, dan setiap pendengar yang mendapat manfaat dari siarannya, insyaAllah pahalanya mengalir untuk para donatur. Jazakumullah khairan wa barakallah fiikum.</p>
+      <div class="donasi-stats" aria-label="Jumlah donasi terkumpul dan donatur">
+        <div class="donasi-stat"><small>Terkumpul</small><b id="donasiTerkumpul">Rp0</b></div>
+        <div class="donasi-stat"><small>Donatur</small><b id="donasiDonatur">0 donatur</b></div>
+      </div>
+      <form class="donasi-form" id="donasiForm" novalidate>
+        <fieldset>
+          <legend>1. Pilih nominal donasi</legend>
+          <div class="nominal-grid" id="nominalGrid">
+            <label><input type="radio" name="nominal" value="5000"><span>Rp5.000</span></label>
+            <label><input type="radio" name="nominal" value="10000" checked><span>Rp10.000</span></label>
+            <label><input type="radio" name="nominal" value="20000"><span>Rp20.000</span></label>
+            <label><input type="radio" name="nominal" value="50000"><span>Rp50.000</span></label>
+            <label><input type="radio" name="nominal" value="100000"><span>Rp100.000</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>2. Isi nama dan nomor WhatsApp</legend>
+          <div class="donasi-field"><label for="donasiNama">Nama</label><input id="donasiNama" name="nama" type="text" autocomplete="name" placeholder="Nama Antum" required></div>
+          <div class="donasi-field"><label for="donasiWa">Nomor WhatsApp</label><input id="donasiWa" name="wa" type="tel" autocomplete="tel" inputmode="tel" placeholder="Contoh: 0812-3456-7890" required></div>
+          <div class="donasi-field"><label for="donasiDoa">Doa atau pesan (boleh dikosongkan)</label><textarea id="donasiDoa" name="doa" placeholder="Tulis doa Antum, nanti ditampilkan di halaman ini untuk diaminkan pendengar lain"></textarea></div>
+        </fieldset>
+        <fieldset>
+          <legend>3. Pilih cara bayar</legend>
+          <div class="metode-grid" id="metodeGrid">
+            <label><input type="radio" name="metode" value="ipaymu" checked><span>Bayar Online iPaymu</span></label>
+            <label><input type="radio" name="metode" value="rekening"><span>Transfer Rekening</span></label>
+            <label><input type="radio" name="metode" value="qris"><span>QRIS</span></label>
+          </div>
+        </fieldset>
+        <div class="metode-panel" id="panelIpaymu">
+          <h4>Bayar Online lewat iPaymu</h4>
+          <p id="ipaymuNote">Pembayaran online iPaymu sedang disiapkan. Untuk sementara, tekan tombol di bawah ini, rincian donasi Antum akan terkirim ke WhatsApp radio dan admin akan memandu pembayarannya. Donasi Antum tetap tercatat.</p>
+        </div>
+        <div class="metode-panel" id="panelRekening" hidden>
+          <h4>Transfer ke Rekening Radio GSM</h4>
+          <p>BSI (451) · Nomor rekening</p>
+          <p class="donasi-rek" id="donasiRekeningNumber">6992228690</p>
+          <p>a.n. Radio Gema Sritanjung</p>
+          <button class="btn btn-gold" type="button" id="copyRekeningDonasi">Salin Nomor Rekening</button>
+          <p class="donasi-status" id="copyStatusDonasi" role="status" aria-live="polite"></p>
+          <p>Sesudah transfer, tekan tombol konfirmasi di bawah ini supaya donasi Antum tercatat.</p>
+        </div>
+        <div class="metode-panel" id="panelQris" hidden>
+          <h4>Bayar dengan QRIS</h4>
+          <p>Pindai kode QRIS Radio GSM Brebes ini dengan aplikasi bank atau e-wallet Antum, lalu isi nominal sesuai pilihan di atas.</p>
+          <img class="qris-img" src="assets/qris-radio-gsm.svg" alt="Kode QRIS Radio GSM Brebes, NMID ID1021132740254" loading="lazy">
+          <p style="text-align:center"><a class="btn btn-gold" href="assets/qris-radio-gsm.svg" download="QRIS-Radio-GSM-Brebes.svg">Unduh Gambar QRIS</a></p>
+          <p>Kalau membuka dari HP yang sama, unduh gambarnya dulu, lalu buka aplikasi bank atau e-wallet dan pilih bayar dari galeri. Sesudah bayar, tekan tombol konfirmasi di bawah ini supaya donasi Antum tercatat.</p>
+        </div>
+        <button class="btn btn-gold donasi-submit" type="submit" id="donasiSubmit">Donasi Rp10.000 via iPaymu</button>
+        <p class="donasi-status" id="donasiStatus" role="status" aria-live="polite"></p>
+        <p style="text-align:center;color:var(--muted)">Ada kendala? WhatsApp radio <a href="https://wa.me/6285385495988" target="_blank" rel="noopener"><b>0853-8549-5988</b></a></p>
+      </form>
+    </div>
+  </article>
+  <div class="donasi-doa">
+    <h3 style="font-size:26px">Doa Para Donatur</h3>
+    <p style="color:var(--muted);margin-top:8px">Mari aminkan doa saudara-saudara kita yang sudah berdonasi.</p>
+    <div class="doa-donatur-grid" id="doaDonaturGrid">
+      <div class="doa-donatur"><b>Belum ada doa yang tampil</b><p>Doa dari donatur akan tampil di sini. Jadilah yang pertama berdonasi dan menitipkan doa.</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Foto galeri kegiatan dalam ukuran besar">
   <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Tutup foto besar">✕ Tutup</button>
   <figure>
@@ -2452,6 +2578,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
       <a href="#japri">Japri</a>
       <a href="#motivasi">Motivasi</a>
       <a href="#resep">Resep</a>
+      <a href="#donasi">Donasi</a>
       <a href="https://wa.me/?text=Assalamu%27alaikum%2C%20dengarkan%20Radio%20GSM%2098.8%20FM%20Brebes%20secara%20langsung%20di%20sini%3A%20https%3A%2F%2Fbersamabersinergi.github.io%2Fradiogsm988%2F" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>
       <a href="https://wa.me/6285385495988" target="_blank" rel="noopener">WhatsApp Studio 0853-8549-5988</a>
     </p>
@@ -2924,6 +3051,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
   var japriView = document.getElementById("japri");
   var motivasiView = document.getElementById("motivasi");
   var resepView = document.getElementById("resep");
+  var donasiView = document.getElementById("donasi");
   var navLink = document.getElementById("navEbook");
   var navGaleri = document.getElementById("navGaleri");
   var navEtalase = document.getElementById("navEtalase");
@@ -2933,6 +3061,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
   var navJapri = document.getElementById("navJapri");
   var navMotivasi = document.getElementById("navMotivasi");
   var navResep = document.getElementById("navResep");
+  var navDonasi = document.getElementById("navDonasi");
   var grid = document.getElementById("bookGrid");
   var count = document.getElementById("bookCount");
   var search = document.getElementById("bookSearch");
@@ -3072,7 +3201,8 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
     var onJapri = hash === "#japri";
     var onMotivasi = hash === "#motivasi";
     var onResep = hash === "#resep";
-    var onTab = onEbook || onGaleri || onEtalase || onWaris || onTv || onDoa || onJapri || onMotivasi || onResep;
+    var onDonasi = hash === "#donasi";
+    var onTab = onEbook || onGaleri || onEtalase || onWaris || onTv || onDoa || onJapri || onMotivasi || onResep || onDonasi;
     view.hidden = !onEbook;
     galeriView.hidden = !onGaleri;
     etalaseView.hidden = !onEtalase;
@@ -3083,6 +3213,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
     japriView.hidden = !onJapri;
     motivasiView.hidden = !onMotivasi;
     resepView.hidden = !onResep;
+    donasiView.hidden = !onDonasi;
 
     hero.hidden = onTab;
     main.hidden = onTab;
@@ -3096,6 +3227,7 @@ body,.nav,.player,.sched-card,.days article,.legacy article,.rubrik article,.ste
     navJapri.classList.toggle("active", onJapri);
     navMotivasi.classList.toggle("active", onMotivasi);
     navResep.classList.toggle("active", onResep);
+    navDonasi.classList.toggle("active", onDonasi);
     if (onEbook) navLink.setAttribute("aria-current", "page");
     else navLink.removeAttribute("aria-current");
     if (onGaleri) navGaleri.setAttribute("aria-current", "page");
@@ -6160,6 +6292,146 @@ function frCompute(state) {
   document.getElementById("resepSearch").addEventListener("input",renderResep);
   document.getElementById("resepForm").addEventListener("submit",function(e){e.preventDefault();renderResep();document.getElementById("resepCount").scrollIntoView({behavior:"smooth",block:"start"});});
   renderResep();
+})();
+</script>
+
+<script>
+/* ---------- menu Donasi: campaign operasional Radio GSM ----------
+   Backend iPaymu donasi belum terpasang. Sesudah Nur memasang backend
+   (lihat ~/workspace/donasi-radio-gsm/PANDUAN-BACKEND-DONASI-IPAYMU.md)
+   dan mengirim URL Web app /exec, isi DONASI_BACKEND_URL di bawah ini:
+   formulir lalu terkirim ke backend, donatur diarahkan ke halaman
+   pembayaran iPaymu, dan terkumpul/donatur/doa dibaca dari backend.
+   Selama kosong, donasi diarahkan konfirmasi WhatsApp radio. */
+(function () {
+  var DONASI_BACKEND_URL = "";
+  var DONASI_CAMPAIGNS = [
+    { id: "operasional", judul: "Donasi Operasional Dakwah Radio GSM" }
+    /* Menjelang Ramadan tambahkan campaign di sini, misalnya:
+       { id: "ramadan", judul: "Donasi Ramadan Radio GSM" } */
+  ];
+  var WA_RADIO = "6285385495988";
+  var form = document.getElementById("donasiForm");
+  if (!form) return;
+  var submitBtn = document.getElementById("donasiSubmit");
+  var status = document.getElementById("donasiStatus");
+  var panels = {
+    ipaymu: document.getElementById("panelIpaymu"),
+    rekening: document.getElementById("panelRekening"),
+    qris: document.getElementById("panelQris")
+  };
+  var metodeLabel = { ipaymu: "iPaymu", rekening: "Transfer Rekening", qris: "QRIS" };
+  function rupiah(n) { return "Rp" + Number(n || 0).toLocaleString("id-ID"); }
+  function dipilih(name) {
+    var el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+  function segarkan() {
+    var nominal = Number(dipilih("nominal") || 0);
+    var metode = dipilih("metode") || "ipaymu";
+    Object.keys(panels).forEach(function (k) { panels[k].hidden = k !== metode; });
+    submitBtn.textContent = metode === "ipaymu" && DONASI_BACKEND_URL
+      ? "Bayar Donasi " + rupiah(nominal) + " via iPaymu"
+      : "Konfirmasi Donasi " + rupiah(nominal) + " via WhatsApp";
+  }
+  form.addEventListener("change", segarkan);
+  segarkan();
+
+  var copyBtn = document.getElementById("copyRekeningDonasi");
+  if (copyBtn) copyBtn.addEventListener("click", function () {
+    var number = document.getElementById("donasiRekeningNumber").textContent.trim();
+    var st = document.getElementById("copyStatusDonasi");
+    function done() { st.textContent = "Nomor rekening tersalin. Silakan tempel di aplikasi bank Antum."; }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = number; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { if (document.execCommand("copy")) done(); else st.textContent = "Belum bisa menyalin otomatis, silakan salin manual: " + number; }
+      catch (e) { st.textContent = "Belum bisa menyalin otomatis, silakan salin manual: " + number; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(number).then(done, fallback);
+    } else fallback();
+  });
+
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function tampilRingkasan(data) {
+    if (!data) return;
+    if (typeof data.terkumpul !== "undefined") {
+      document.getElementById("donasiTerkumpul").textContent = rupiah(data.terkumpul);
+    }
+    if (typeof data.donatur !== "undefined") {
+      document.getElementById("donasiDonatur").textContent = Number(data.donatur || 0).toLocaleString("id-ID") + " donatur";
+    }
+    if (Array.isArray(data.doa) && data.doa.length) {
+      document.getElementById("doaDonaturGrid").innerHTML = data.doa.map(function (d) {
+        return '<div class="doa-donatur"><b>' + esc(d.nama || "Hamba Allah") + "</b><p>" + esc(d.doa || "") + "</p></div>";
+      }).join("");
+    }
+  }
+  if (DONASI_BACKEND_URL) {
+    document.getElementById("ipaymuNote").textContent =
+      "Tekan tombol di bawah, Antum akan diarahkan ke halaman pembayaran iPaymu. Sesudah bayar, donasi tercatat otomatis.";
+    fetch(DONASI_BACKEND_URL + "?action=ringkasan&campaign=" + encodeURIComponent(DONASI_CAMPAIGNS[0].id))
+      .then(function (r) { return r.json(); })
+      .then(tampilRingkasan)
+      .catch(function () { /* angka bawaan Rp0 tetap tampil apa adanya */ });
+  }
+  if (/[?&]donasi=sukses/.test(location.search)) {
+    status.textContent = "Jazakumullah khairan. Pembayaran donasi Antum sedang kami periksa, semoga Allah membalas dengan kebaikan yang berlipat.";
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var nama = document.getElementById("donasiNama").value.trim();
+    var wa = document.getElementById("donasiWa").value.trim();
+    var doa = document.getElementById("donasiDoa").value.trim();
+    var nominal = Number(dipilih("nominal") || 0);
+    var metode = dipilih("metode") || "ipaymu";
+    if (!nominal) { status.textContent = "Silakan pilih nominal donasi dulu."; return; }
+    if (!nama) { status.textContent = "Silakan isi nama Antum dulu."; document.getElementById("donasiNama").focus(); return; }
+    if (wa.replace(/\D/g, "").length < 9) { status.textContent = "Silakan isi nomor WhatsApp yang benar."; document.getElementById("donasiWa").focus(); return; }
+    var payload = {
+      action: "donasi", campaign: DONASI_CAMPAIGNS[0].id,
+      nama: nama, wa: wa, doa: doa, nominal: nominal, metode: metode
+    };
+    function keWhatsApp(kode) {
+      var teks = "Assalamu'alaikum Radio GSM, saya mau berdonasi untuk Operasional Dakwah Radio GSM.\n" +
+        "Nama: " + nama + "\nNominal: " + rupiah(nominal) +
+        "\nCara bayar: " + metodeLabel[metode] +
+        (kode ? "\nKode donasi: " + kode : "") +
+        (doa ? "\nDoa/pesan: " + doa : "") +
+        "\nMohon dipandu pembayarannya. Jazakumullah khairan.";
+      window.open("https://wa.me/" + WA_RADIO + "?text=" + encodeURIComponent(teks), "_blank", "noopener");
+      status.textContent = "Terima kasih. Rincian donasi Antum dibuka di WhatsApp, silakan tekan kirim di sana.";
+    }
+    if (!DONASI_BACKEND_URL) { keWhatsApp(""); return; }
+    submitBtn.disabled = true;
+    status.textContent = "Mengirim donasi Antum…";
+    fetch(DONASI_BACKEND_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      submitBtn.disabled = false;
+      if (data && data.ok && data.payment_url) { location.href = data.payment_url; return; }
+      if (data && data.ok) {
+        status.textContent = "Donasi Antum tercatat" + (data.kode ? " dengan kode " + data.kode : "") + ". Jazakumullah khairan.";
+        if (metode !== "ipaymu") keWhatsApp(data.kode || "");
+        return;
+      }
+      keWhatsApp("");
+    }).catch(function () {
+      submitBtn.disabled = false;
+      keWhatsApp("");
+    });
+  });
 })();
 </script>
 </body>

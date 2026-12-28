@@ -2816,7 +2816,17 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
                 "Sedang live · 98.8 FM");
       setMediaSession(true);
     } else if (st === "loading") {
-      if (!userStopped) { state = "loading"; setIcon(true); }
+      if (!userStopped) {
+        state = "loading"; setIcon(true);
+        setStatus("Menyambungkan ke studio… tunggu sebentar.", "Menyambungkan…");
+        // Layanan latar aplikasi mencoba sambung ulang sendiri dan
+        // melaporkan "loading" tiap percobaan; beri waktu lagi supaya
+        // keterangan tidak berubah jadi gangguan di tengah percobaan.
+        if (watchdog) clearTimeout(watchdog);
+        watchdog = setTimeout(function () {
+          if (state === "loading") handleFailure(attemptSeq, true, null);
+        }, 25000);
+      }
     } else if (st === "paused" || st === "stopped") {
       attemptSeq++;
       clearTimers();

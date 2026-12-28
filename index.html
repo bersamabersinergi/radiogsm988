@@ -2475,11 +2475,10 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
 
 
 <!-- Menu Donasi: campaign operasional dakwah, pola LAZSIP.
-     Struktur siap ditambah campaign menjelang Ramadan lewat DONASI_CAMPAIGNS
-     di skrip bawah. Backend iPaymu donasi belum terpasang: selama
-     DONASI_BACKEND_URL kosong, formulir mengantar konfirmasi WhatsApp. -->
+     Metode bayar salin rekening dan QRIS, konfirmasi WhatsApp radio.
+     Struktur siap ditambah campaign menjelang Ramadan. -->
 <section id="donasi" hidden aria-label="Halaman Donasi Operasional Dakwah Radio GSM">
-<div class="ebook-hero"><div class="wrap"><span class="ebook-kicker">DONASI DAKWAH</span><h2>Donasi</h2><p>Bantu Radio GSM 98.8 FM Brebes tetap mengudara menyebarkan dakwah. Pilih nominal, isi nama dan nomor WhatsApp, lalu bayar lewat iPaymu, transfer rekening, atau QRIS.</p><div class="cta-row"><a class="btn btn-ghost" href="#atas">← Beranda</a></div></div></div>
+<div class="ebook-hero"><div class="wrap"><span class="ebook-kicker">DONASI DAKWAH</span><h2>Donasi</h2><p>Bantu Radio GSM 98.8 FM Brebes tetap mengudara menyebarkan dakwah. Pilih nominal, isi nama dan nomor WhatsApp, lalu bayar lewat transfer rekening atau QRIS.</p><div class="cta-row"><a class="btn btn-ghost" href="#atas">← Beranda</a></div></div></div>
 <div class="wrap donasi-wrap">
   <article class="donasi-card" data-campaign="operasional">
     <img src="assets/hero-studio.webp" alt="Studio siaran Radio GSM 98.8 FM Brebes" loading="lazy">
@@ -2512,16 +2511,11 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
         <fieldset>
           <legend>3. Pilih cara bayar</legend>
           <div class="metode-grid" id="metodeGrid">
-            <label><input type="radio" name="metode" value="ipaymu" checked><span>Bayar Online iPaymu</span></label>
-            <label><input type="radio" name="metode" value="rekening"><span>Transfer Rekening</span></label>
+            <label><input type="radio" name="metode" value="rekening" checked><span>Transfer Rekening</span></label>
             <label><input type="radio" name="metode" value="qris"><span>QRIS</span></label>
           </div>
         </fieldset>
-        <div class="metode-panel" id="panelIpaymu">
-          <h4>Bayar Online lewat iPaymu</h4>
-          <p id="ipaymuNote">Pembayaran online iPaymu sedang disiapkan. Untuk sementara, tekan tombol di bawah ini, rincian donasi Antum akan terkirim ke WhatsApp radio dan admin akan memandu pembayarannya. Donasi Antum tetap tercatat.</p>
-        </div>
-        <div class="metode-panel" id="panelRekening" hidden>
+        <div class="metode-panel" id="panelRekening">
           <h4>Transfer ke Rekening Radio GSM</h4>
           <p>BSI (451) · Nomor rekening</p>
           <p class="donasi-rek" id="donasiRekeningNumber">6992228690</p>
@@ -2537,7 +2531,7 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
           <p style="text-align:center"><a class="btn btn-gold" href="assets/qris-radio-gsm.svg" download="QRIS-Radio-GSM-Brebes.svg">Unduh Gambar QRIS</a></p>
           <p>Kalau membuka dari HP yang sama, unduh gambarnya dulu, lalu buka aplikasi bank atau e-wallet dan pilih bayar dari galeri. Sesudah bayar, tekan tombol konfirmasi di bawah ini supaya donasi Antum tercatat.</p>
         </div>
-        <button class="btn btn-gold donasi-submit" type="submit" id="donasiSubmit">Donasi Rp10.000 via iPaymu</button>
+        <button class="btn btn-gold donasi-submit" type="submit" id="donasiSubmit">Konfirmasi Donasi Rp10.000 via WhatsApp</button>
         <p class="donasi-status" id="donasiStatus" role="status" aria-live="polite"></p>
         <p style="text-align:center;color:var(--muted)">Ada kendala? WhatsApp radio <a href="https://wa.me/6285385495988" target="_blank" rel="noopener"><b>0853-8549-5988</b></a></p>
       </form>
@@ -6297,14 +6291,9 @@ function frCompute(state) {
 
 <script>
 /* ---------- menu Donasi: campaign operasional Radio GSM ----------
-   Backend iPaymu donasi belum terpasang. Sesudah Nur memasang backend
-   (lihat ~/workspace/donasi-radio-gsm/PANDUAN-BACKEND-DONASI-IPAYMU.md)
-   dan mengirim URL Web app /exec, isi DONASI_BACKEND_URL di bawah ini:
-   formulir lalu terkirim ke backend, donatur diarahkan ke halaman
-   pembayaran iPaymu, dan terkumpul/donatur/doa dibaca dari backend.
-   Selama kosong, donasi diarahkan konfirmasi WhatsApp radio. */
+   Metode bayar: salin rekening dan QRIS, konfirmasi WhatsApp radio.
+   Struktur campaign siap ditambah menjelang Ramadan. */
 (function () {
-  var DONASI_BACKEND_URL = "";
   var DONASI_CAMPAIGNS = [
     { id: "operasional", judul: "Donasi Operasional Dakwah Radio GSM" }
     /* Menjelang Ramadan tambahkan campaign di sini, misalnya:
@@ -6316,11 +6305,10 @@ function frCompute(state) {
   var submitBtn = document.getElementById("donasiSubmit");
   var status = document.getElementById("donasiStatus");
   var panels = {
-    ipaymu: document.getElementById("panelIpaymu"),
     rekening: document.getElementById("panelRekening"),
     qris: document.getElementById("panelQris")
   };
-  var metodeLabel = { ipaymu: "iPaymu", rekening: "Transfer Rekening", qris: "QRIS" };
+  var metodeLabel = { rekening: "Transfer Rekening", qris: "QRIS" };
   function rupiah(n) { return "Rp" + Number(n || 0).toLocaleString("id-ID"); }
   function dipilih(name) {
     var el = form.querySelector('input[name="' + name + '"]:checked');
@@ -6328,11 +6316,9 @@ function frCompute(state) {
   }
   function segarkan() {
     var nominal = Number(dipilih("nominal") || 0);
-    var metode = dipilih("metode") || "ipaymu";
+    var metode = dipilih("metode") || "rekening";
     Object.keys(panels).forEach(function (k) { panels[k].hidden = k !== metode; });
-    submitBtn.textContent = metode === "ipaymu" && DONASI_BACKEND_URL
-      ? "Bayar Donasi " + rupiah(nominal) + " via iPaymu"
-      : "Konfirmasi Donasi " + rupiah(nominal) + " via WhatsApp";
+    submitBtn.textContent = "Konfirmasi Donasi " + rupiah(nominal) + " via WhatsApp";
   }
   form.addEventListener("change", segarkan);
   segarkan();
@@ -6356,81 +6342,24 @@ function frCompute(state) {
     } else fallback();
   });
 
-  function esc(t) {
-    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-  function tampilRingkasan(data) {
-    if (!data) return;
-    if (typeof data.terkumpul !== "undefined") {
-      document.getElementById("donasiTerkumpul").textContent = rupiah(data.terkumpul);
-    }
-    if (typeof data.donatur !== "undefined") {
-      document.getElementById("donasiDonatur").textContent = Number(data.donatur || 0).toLocaleString("id-ID") + " donatur";
-    }
-    if (Array.isArray(data.doa) && data.doa.length) {
-      document.getElementById("doaDonaturGrid").innerHTML = data.doa.map(function (d) {
-        return '<div class="doa-donatur"><b>' + esc(d.nama || "Hamba Allah") + "</b><p>" + esc(d.doa || "") + "</p></div>";
-      }).join("");
-    }
-  }
-  if (DONASI_BACKEND_URL) {
-    document.getElementById("ipaymuNote").textContent =
-      "Tekan tombol di bawah, Antum akan diarahkan ke halaman pembayaran iPaymu. Sesudah bayar, donasi tercatat otomatis.";
-    fetch(DONASI_BACKEND_URL + "?action=ringkasan&campaign=" + encodeURIComponent(DONASI_CAMPAIGNS[0].id))
-      .then(function (r) { return r.json(); })
-      .then(tampilRingkasan)
-      .catch(function () { /* angka bawaan Rp0 tetap tampil apa adanya */ });
-  }
-  if (/[?&]donasi=sukses/.test(location.search)) {
-    status.textContent = "Jazakumullah khairan. Pembayaran donasi Antum sedang kami periksa, semoga Allah membalas dengan kebaikan yang berlipat.";
-  }
-
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var nama = document.getElementById("donasiNama").value.trim();
     var wa = document.getElementById("donasiWa").value.trim();
     var doa = document.getElementById("donasiDoa").value.trim();
     var nominal = Number(dipilih("nominal") || 0);
-    var metode = dipilih("metode") || "ipaymu";
+    var metode = dipilih("metode") || "rekening";
     if (!nominal) { status.textContent = "Silakan pilih nominal donasi dulu."; return; }
     if (!nama) { status.textContent = "Silakan isi nama Antum dulu."; document.getElementById("donasiNama").focus(); return; }
     if (wa.replace(/\D/g, "").length < 9) { status.textContent = "Silakan isi nomor WhatsApp yang benar."; document.getElementById("donasiWa").focus(); return; }
-    var payload = {
-      action: "donasi", campaign: DONASI_CAMPAIGNS[0].id,
-      nama: nama, wa: wa, doa: doa, nominal: nominal, metode: metode
-    };
-    function keWhatsApp(kode) {
-      var teks = "Assalamu'alaikum Radio GSM, saya mau berdonasi untuk Operasional Dakwah Radio GSM.\n" +
-        "Nama: " + nama + "\nNominal: " + rupiah(nominal) +
-        "\nCara bayar: " + metodeLabel[metode] +
-        (kode ? "\nKode donasi: " + kode : "") +
-        (doa ? "\nDoa/pesan: " + doa : "") +
-        "\nMohon dipandu pembayarannya. Jazakumullah khairan.";
-      window.open("https://wa.me/" + WA_RADIO + "?text=" + encodeURIComponent(teks), "_blank", "noopener");
-      status.textContent = "Terima kasih. Rincian donasi Antum dibuka di WhatsApp, silakan tekan kirim di sana.";
-    }
-    if (!DONASI_BACKEND_URL) { keWhatsApp(""); return; }
-    submitBtn.disabled = true;
-    status.textContent = "Mengirim donasi Antum…";
-    fetch(DONASI_BACKEND_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    }).then(function (r) { return r.json(); }).then(function (data) {
-      submitBtn.disabled = false;
-      if (data && data.ok && data.payment_url) { location.href = data.payment_url; return; }
-      if (data && data.ok) {
-        status.textContent = "Donasi Antum tercatat" + (data.kode ? " dengan kode " + data.kode : "") + ". Jazakumullah khairan.";
-        if (metode !== "ipaymu") keWhatsApp(data.kode || "");
-        return;
-      }
-      keWhatsApp("");
-    }).catch(function () {
-      submitBtn.disabled = false;
-      keWhatsApp("");
-    });
+    var teks = "Assalamu'alaikum Radio GSM, saya mau berdonasi untuk " + DONASI_CAMPAIGNS[0].judul + ".\n" +
+      "Nama: " + nama + "\nNomor WhatsApp: " + wa +
+      "\nNominal: " + rupiah(nominal) +
+      "\nCara bayar: " + metodeLabel[metode] +
+      (doa ? "\nDoa/pesan: " + doa : "") +
+      "\nSaya sudah/siap membayar dengan cara di atas. Mohon dikonfirmasi. Jazakumullah khairan.";
+    window.open("https://wa.me/" + WA_RADIO + "?text=" + encodeURIComponent(teks), "_blank", "noopener");
+    status.textContent = "Terima kasih. Rincian donasi Antum dibuka di WhatsApp, silakan tekan kirim di sana.";
   });
 })();
 </script>

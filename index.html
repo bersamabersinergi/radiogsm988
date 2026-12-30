@@ -1377,6 +1377,17 @@
 .topic-chips a:hover{border-color:var(--gold)}
 .menu-count{font-weight:700;color:var(--muted)}
 @media (max-width:640px){.menu-grid{grid-template-columns:1fr}.big-search button{flex:1 1 100%}}
+
+  .kajian-examples{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .kajian-examples button{min-height:44px;border:1px solid var(--line,#d8c9a3);background:var(--card,#fff8ec);color:inherit;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+  .kajian-player{position:sticky;top:64px;z-index:5;background:#000;border-radius:16px;overflow:hidden;margin:14px 0;aspect-ratio:16/9}
+  .kajian-player iframe{width:100%;height:100%;border:0;display:block}
+  .kajian-card{text-align:left}
+  .kajian-card .k-ustadz{font-weight:800;color:var(--brand,#7a0c14)}
+  .kajian-card .k-time{display:inline-block;background:var(--gold,#c9a227);color:#231a00;border-radius:999px;padding:2px 10px;font-weight:800;margin:6px 0}
+  .kajian-card .k-text{opacity:.92}
+  .kajian-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .kajian-filter{width:100%;min-height:48px;border-radius:12px;padding:10px 12px;font-size:16px;margin-top:10px}
 </style>
 
 <style>
@@ -1455,6 +1466,7 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
       <a href="#etalase" id="navEtalase" aria-label="Etalase IBBA">Etalase IBBA</a>
       <a href="#waris" id="navWaris" aria-label="Hitung Waris"><span class="nav-long">Hitung </span>Waris</a>
       <a href="#gsmtv" id="navTv" aria-label="GSM TV — Playlist Video 24 Jam">GSM TV</a>
+      <a href="#carikajian" id="navKajian" aria-label="Cari Kajian lewat makna">Cari Kajian</a>
       
       <a href="#doa" id="navDoa" aria-label="Doa Hisnul Muslim">Doa</a>
       <a href="#japri" id="navJapri" aria-label="Japri Tanya Jawab Islam">Japri</a>
@@ -2410,6 +2422,28 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
 </section>
 
 <!-- Lightbox foto galeri -->
+
+<!-- Menu Cari Kajian: pencarian makna segmen transkrip kajian channel resmi -->
+<section id="carikajian" hidden aria-label="Halaman Cari Kajian lewat makna">
+<div class="ebook-hero"><div class="wrap"><span class="ebook-kicker">CARI KAJIAN · LEWAT MAKNA</span><h2>Cari Kajian</h2><p>Tulis pertanyaan dengan bahasa Bapak/Ibu sendiri, misalnya &quot;hukum musik&quot; atau &quot;cara sabar menghadapi ujian&quot;. Website mencari bagian kajian yang membahasnya, lalu video bisa diputar langsung mulai menit bagian itu.</p><div class="cta-row"><a class="btn btn-ghost" href="#atas">← Beranda</a></div></div></div>
+<div class="wrap library">
+  <label for="kajianSearch" style="font-weight:800">Pertanyaan Bapak/Ibu</label>
+  <form class="big-search" id="kajianForm"><input type="search" id="kajianSearch" placeholder="Contoh: hukum musik, sabar menghadapi ujian…" aria-label="Cari kajian lewat makna" autocomplete="off"><button type="submit">Cari Kajian</button></form>
+  <div class="kajian-examples" aria-label="Contoh pertanyaan">
+    <button type="button" data-kajian-q="hukum musik">Hukum musik</button>
+    <button type="button" data-kajian-q="cara sabar menghadapi ujian">Cara sabar menghadapi ujian</button>
+    <button type="button" data-kajian-q="keutamaan shalat malam">Keutamaan shalat malam</button>
+    <button type="button" data-kajian-q="berbakti kepada orang tua">Berbakti kepada orang tua</button>
+  </div>
+  <label for="kajianUstadz" style="font-weight:800">Pilih ustadz</label>
+  <select class="kajian-filter" id="kajianUstadz" aria-label="Saring hasil menurut ustadz"><option value="">Semua ustadz</option></select>
+  <div class="kajian-player" id="kajianPlayerWrap" hidden><div id="kajianPlayer"></div></div>
+  <p class="menu-count" id="kajianCount" role="status" aria-live="polite">Tekan contoh pertanyaan atau tulis pertanyaan Bapak/Ibu, lalu tekan Cari Kajian.</p>
+  <div class="menu-grid" id="kajianGrid"></div>
+  <p class="note">Gelombang pertama: 146 video dan 8.380 bagian transkrip dari 29 ustadz channel resmi; katalog penuh menyusul gelombang berikutnya, dan kajian Ustadz Fakhruddin Nu'man belum terindeks. Teks bagian adalah transkrip otomatis YouTube, bisa salah dengar istilah Arab. Urutan hasil memakai indeks ringkas di HP, jadi bisa sedikit berbeda dari model penuh. Siaran radio dijeda saat video kajian diputar. Di website, pemutaran saat layar HP mati dibantu kendali layar kunci, tetapi YouTube dan browser HP bisa tetap menjedanya; itu batas dari YouTube/browser, bukan dari website ini.</p>
+</div>
+</section>
+
 <!-- Menu Doa: doa-doa Kitab Hisnul Muslim berkategori -->
 <section id="doa" hidden aria-label="Halaman Doa Kitab Hisnul Muslim">
 <div class="ebook-hero"><div class="wrap"><span class="ebook-kicker">KITAB HISNUL MUSLIM</span><h2>Doa Hisnul Muslim</h2><p>159 doa dan dzikir dari Kitab Hisnul Muslim berkategori: doa sehari-hari, salat, perjalanan, sakit dan musibah, haji dan umrah, dzikir pagi, dzikir petang, dan dzikir sesudah salat. Ketik kata yang Bapak/Ibu cari atau tekan kategori, daftarnya langsung menyaring di halaman ini. Tekan judul doa untuk membuka bacaan lengkapnya.</p><div class="cta-row"><a class="btn btn-ghost" href="#atas">← Beranda</a></div></div></div>
@@ -2572,6 +2606,7 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
       <a href="#japri">Japri</a>
       <a href="#motivasi">Motivasi</a>
       <a href="#resep">Resep</a>
+      <a href="#carikajian">Cari Kajian</a>
       <a href="#donasi">Donasi</a>
       <a href="https://wa.me/?text=Assalamu%27alaikum%2C%20dengarkan%20Radio%20GSM%2098.8%20FM%20Brebes%20secara%20langsung%20di%20sini%3A%20https%3A%2F%2Fbersamabersinergi.github.io%2Fradiogsm988%2F" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>
       <a href="https://wa.me/6285385495988" target="_blank" rel="noopener">WhatsApp Studio 0853-8549-5988</a>
@@ -3015,7 +3050,7 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
     var t = e.target;
     // Tombol putar/jeda ditangani toggle-nya sendiri, supaya satu
     // tekanan tidak menyalakan lalu langsung mematikan siaran.
-    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn, #navTv, #gsmtv, #tvFloat, #navDoa, #doa, #navJapri, #japri, #navMotivasi, #motivasi, #navResep, #resep")) return;
+    if (t && t.closest && t.closest("#playBtn, #miniPlayBtn, #navTv, #gsmtv, #tvFloat, #navKajian, #carikajian, #navDoa, #doa, #navJapri, #japri, #navMotivasi, #motivasi, #navResep, #resep")) return;
     if (e.type === "keydown" && t &&
         (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
          t.tagName === "SELECT" || t.isContentEditable)) return;
@@ -3144,6 +3179,7 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
   var motivasiView = document.getElementById("motivasi");
   var resepView = document.getElementById("resep");
   var donasiView = document.getElementById("donasi");
+  var kajianView = document.getElementById("carikajian");
   var navLink = document.getElementById("navEbook");
   var navGaleri = document.getElementById("navGaleri");
   var navEtalase = document.getElementById("navEtalase");
@@ -3154,6 +3190,7 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
   var navMotivasi = document.getElementById("navMotivasi");
   var navResep = document.getElementById("navResep");
   var navDonasi = document.getElementById("navDonasi");
+  var navKajian = document.getElementById("navKajian");
   var grid = document.getElementById("bookGrid");
   var count = document.getElementById("bookCount");
   var search = document.getElementById("bookSearch");
@@ -3294,7 +3331,8 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
     var onMotivasi = hash === "#motivasi";
     var onResep = hash === "#resep";
     var onDonasi = hash === "#donasi";
-    var onTab = onEbook || onGaleri || onEtalase || onWaris || onTv || onDoa || onJapri || onMotivasi || onResep || onDonasi;
+    var onKajian = hash === "#carikajian";
+    var onTab = onEbook || onGaleri || onEtalase || onWaris || onTv || onDoa || onJapri || onMotivasi || onResep || onDonasi || onKajian;
     view.hidden = !onEbook;
     galeriView.hidden = !onGaleri;
     etalaseView.hidden = !onEtalase;
@@ -3306,6 +3344,7 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
     motivasiView.hidden = !onMotivasi;
     resepView.hidden = !onResep;
     donasiView.hidden = !onDonasi;
+    kajianView.hidden = !onKajian;
 
     hero.hidden = onTab;
     main.hidden = onTab;
@@ -3320,6 +3359,7 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
     navMotivasi.classList.toggle("active", onMotivasi);
     navResep.classList.toggle("active", onResep);
     navDonasi.classList.toggle("active", onDonasi);
+    navKajian.classList.toggle("active", onKajian);
     if (onEbook) navLink.setAttribute("aria-current", "page");
     else navLink.removeAttribute("aria-current");
     if (onGaleri) navGaleri.setAttribute("aria-current", "page");
@@ -3338,8 +3378,12 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
     else navMotivasi.removeAttribute("aria-current");
     if (onResep) navResep.setAttribute("aria-current", "page");
     else navResep.removeAttribute("aria-current");
+    if (onKajian) navKajian.setAttribute("aria-current", "page");
+    else navKajian.removeAttribute("aria-current");
     if (onTab) {
-      document.title = onDoa
+      document.title = onKajian
+        ? "Cari Kajian — Radio GSM 98.8 FM Brebes"
+        : onDoa
         ? "Doa Hisnul Muslim — Radio GSM 98.8 FM Brebes"
         : onJapri
         ? "Japri Tanya Jawab Islam — Radio GSM 98.8 FM Brebes"
@@ -3378,6 +3422,7 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
     // sedang berbunyi dan pengunjung pindah ke halaman lain, video
     // tetap hidup sebagai mini-player melayang di pojok bawah.
     if (onTv) { if (window.radioGsmTvOpen) window.radioGsmTvOpen(); }
+    if (onKajian) { if (window.radioGsmKajianOpen) window.radioGsmKajianOpen(); }
     else if (window.radioGsmTvClose) window.radioGsmTvClose();
   }
 
@@ -6459,6 +6504,148 @@ function frCompute(state) {
     window.open("https://wa.me/" + WA_RADIO + "?text=" + encodeURIComponent(teks), "_blank", "noopener");
     status.textContent = "Terima kasih. Rincian donasi Antum dibuka di WhatsApp, silakan tekan kirim di sana.";
   });
+})();
+</script>
+<script>
+(function () {
+  var form = document.getElementById("kajianForm");
+  var input = document.getElementById("kajianSearch");
+  var select = document.getElementById("kajianUstadz");
+  var grid = document.getElementById("kajianGrid");
+  var count = document.getElementById("kajianCount");
+  var wrap = document.getElementById("kajianPlayerWrap");
+  if (!form || !input || !grid) return;
+  var data = null, loading = null, player = null, apiReady = false, pendingPlay = null;
+  var STOP = {"yang":1,"dan":1,"di":1,"ke":1,"dari":1,"untuk":1,"dengan":1,"adalah":1,"itu":1,"ini":1,"tidak":1,"ada":1,"akan":1,"pada":1,"juga":1,"atau":1,"karena":1,"dalam":1,"sebagai":1,"telah":1,"oleh":1,"saat":1,"sudah":1,"bisa":1,"lebih":1,"sangat":1,"para":1,"kita":1,"mereka":1,"dia":1,"ia":1,"pun":1,"lah":1,"kah":1,"nya":1};
+  function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function fmt(sec){sec=Math.max(0,Math.floor(sec||0));var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
+  function b64int8(b64){var bin=atob(b64),a=new Int8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i)<<24>>24;return a;}
+  function loadData(){
+    if (data) return Promise.resolve(data);
+    if (loading) return loading;
+    count.textContent = "Menyiapkan indeks kajian, tunggu sebentar…";
+    loading = Promise.all([1,2,3,4].map(function(n){
+      return fetch("assets/kajian-index-"+n+".json").then(function(r){
+        if (!r.ok) throw new Error("indeks tidak termuat");
+        return r.json();
+      });
+    })).then(function(parts){
+      var d = parts[0]; d.seg = parts[1].seg.concat(parts[2].seg, parts[3].seg); d.vec = parts[3].vec;
+      return d;
+    }).then(function(d){
+      d.vecArr = b64int8(d.vec); d.wvecArr = b64int8(d.wvec);
+      d.vocabIndex = {}; d.vocab.forEach(function(w,i){d.vocabIndex[w]=i;});
+      d.segLower = d.seg.map(function(s){return (s[2]+" "+d.videos[s[0]][2]).toLowerCase();});
+      data = d;
+      d.ustadz.forEach(function(u){var o=document.createElement("option");o.value=u;o.textContent=u;select.appendChild(o);});
+      return d;
+    }).catch(function(e){ loading=null; count.textContent="Indeks kajian belum bisa dimuat. Periksa internet Bapak/Ibu, lalu coba lagi."; throw e; });
+    return loading;
+  }
+  window.radioGsmKajianOpen = function(){ loadData().then(function(){
+    if (!input.value) count.textContent = "Indeks siap: 146 video, 8.380 bagian kajian, 29 ustadz. Tulis pertanyaan Bapak/Ibu lalu tekan Cari Kajian.";
+  }).catch(function(){}); };
+  function search(q){
+    return loadData().then(function(d){
+      var kata = (q.toLowerCase().match(/[a-z']+/g)||[]).filter(function(w){return w.length>2 && !STOP[w];});
+      var dims = d.meta.dims, qv = new Float64Array(dims), known = 0;
+      kata.forEach(function(w){
+        var j = d.vocabIndex[w]; if (j === undefined) return; known++;
+        var weight = d.idf[j]*d.idf[j];
+        for (var k=0;k<dims;k++) qv[k] += d.wvecArr[j*dims+k]*weight;
+      });
+      var norm = 0; for (var k=0;k<dims;k++) norm += qv[k]*qv[k]; norm = Math.sqrt(norm)||1;
+      for (k=0;k<dims;k++) qv[k]/=norm;
+      var ustadz = select.value, scored = [];
+      for (var i=0;i<d.seg.length;i++){
+        var v = d.videos[d.seg[i][0]];
+        if (ustadz && v[0] !== ustadz) continue;
+        var dot = 0, base = i*dims;
+        for (k=0;k<dims;k++) dot += d.vecArr[base+k]*qv[k];
+        var bonus = 0;
+        kata.forEach(function(w){ if (d.segLower[i].indexOf(w) >= 0) bonus += 0.06; });
+        scored.push([dot/127 + bonus, i]);
+      }
+      scored.sort(function(a,b){return b[0]-a[0];});
+      var perVideo = {}, out = [];
+      for (var n=0;n<scored.length && out.length<12;n++){
+        var idx = scored[n][1], vid = d.seg[idx][0];
+        perVideo[vid] = (perVideo[vid]||0)+1;
+        if (perVideo[vid] > 2) continue;
+        out.push(idx);
+      }
+      render(d, out, q, known);
+    });
+  }
+  function render(d, idxs, q, known){
+    if (!idxs.length){ grid.innerHTML=""; count.textContent="Belum ada bagian kajian yang cocok. Coba kata lain, Bapak/Ibu."; return; }
+    count.textContent = "Hasil untuk \u201C"+q+"\u201D — tekan Putar, video mulai dari menit bagian yang membahasnya.";
+    grid.innerHTML = idxs.map(function(i){
+      var s=d.seg[i], v=d.videos[s[0]];
+      return '<article class="menu-card kajian-card"><div class="k-ustadz">'+esc(v[0])+'</div>'+
+        '<h3>'+esc(v[2])+'</h3><span class="k-time">Mulai '+fmt(s[1])+'</span>'+
+        '<p class="k-text">…'+esc(s[2].slice(0,300))+'…</p>'+
+        '<div class="kajian-actions"><button type="button" class="btn btn-gold" data-kajian-play="'+i+'">▶ Putar mulai '+fmt(s[1])+'</button>'+
+        '<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://youtu.be/'+encodeURIComponent(v[3])+'?t='+s[1]+'">Buka di YouTube</a></div></article>';
+    }).join("");
+    grid.querySelectorAll("[data-kajian-play]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var i = Number(btn.getAttribute("data-kajian-play")), s=d.seg[i], v=d.videos[s[0]];
+        play(v, s[1]);
+      });
+    });
+  }
+  function setMediaSession(v){
+    if (!("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({title:v[2], artist:v[0], album:"Cari Kajian Radio GSM"});
+      navigator.mediaSession.playbackState = "playing";
+      navigator.mediaSession.setActionHandler("play", function(){ if(player&&player.playVideo)player.playVideo(); });
+      navigator.mediaSession.setActionHandler("pause", function(){ if(player&&player.pauseVideo)player.pauseVideo(); });
+      navigator.mediaSession.setActionHandler("stop", function(){ if(player&&player.stopVideo)player.stopVideo(); });
+    } catch(e){}
+  }
+  function play(v, start){
+    if (window.radioGsmPauseForTv) { try{window.radioGsmPauseForTv();}catch(e){} }
+    if (window.radioGsmTvStop) { try{window.radioGsmTvStop();}catch(e){} }
+    wrap.hidden = false;
+    wrap.scrollIntoView({behavior:"smooth", block:"start"});
+    setMediaSession(v);
+    pendingPlay = {videoId:v[3], start:start};
+    if (apiReady && player && player.loadVideoById) {
+      player.loadVideoById({videoId:v[3], startSeconds:start});
+      return;
+    }
+    if (!window.YT || !window.YT.Player) {
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function(){ if(prev)try{prev();}catch(e){} apiReady=true; makePlayer(); };
+      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+        var tag=document.createElement("script"); tag.src="https://www.youtube.com/iframe_api"; document.head.appendChild(tag);
+      }
+    } else { apiReady=true; makePlayer(); }
+  }
+  function makePlayer(){
+    if (player || !pendingPlay) { if(player&&pendingPlay)player.loadVideoById({videoId:pendingPlay.videoId,startSeconds:pendingPlay.start}); return; }
+    player = new YT.Player("kajianPlayer", {
+      videoId: pendingPlay.videoId,
+      playerVars: {autoplay:1, start:pendingPlay.start, playsinline:1, rel:0},
+      events: { onReady:function(e){ e.target.playVideo(); } }
+    });
+  }
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var q = input.value.trim(); if (!q) return;
+    count.textContent = "Mencari bagian kajian…";
+    search(q).catch(function(){});
+  });
+  document.querySelectorAll("[data-kajian-q]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      input.value = btn.getAttribute("data-kajian-q");
+      count.textContent = "Mencari bagian kajian…";
+      search(input.value).catch(function(){});
+    });
+  });
+  select.addEventListener("change", function(){ if (input.value.trim()) search(input.value.trim()).catch(function(){}); });
 })();
 </script>
 </body>

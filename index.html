@@ -1478,6 +1478,19 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
 .donasi-submit{width:100%;justify-content:center;min-height:62px;font-size:18px;border:none}
 .donasi-status{min-height:1.6em;margin-top:14px;font-weight:700;text-align:center}
 .donasi-doa{margin-top:30px}
+.program-aktif{margin-top:34px}
+.program-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px}
+.program-card{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:20px;padding:20px;box-shadow:var(--shadow);color:var(--ink)}
+.program-card:hover{border-color:var(--gold2)}
+.program-kode{display:inline-block;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--gold-ink);font-weight:800;font-size:12.5px;border-radius:999px;padding:3px 12px}
+.program-card h4{margin:12px 0 6px;font-size:20px;line-height:1.25}
+.program-desc{color:var(--muted);font-size:15px}
+.program-bar{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin:14px 0 8px}
+.program-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),var(--gold2));border-radius:999px}
+.program-angka{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;color:var(--muted)}
+.program-angka b{color:var(--ink)}
+.program-wa{margin-top:14px;font-weight:800;color:var(--gold2)}
+html[data-theme="light"] .program-wa{color:#8a6408}
 .doa-donatur-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px}
 .doa-donatur{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
 .doa-donatur b{display:block;margin-bottom:6px}
@@ -2609,6 +2622,11 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
       </form>
     </div>
   </article>
+  <div class="program-aktif" id="programAktif" hidden>
+    <h3 style="font-size:26px">Program Penggalangan Dana Aktif</h3>
+    <p style="color:var(--muted);margin-top:8px">Program yang sedang berjalan. Tekan kartunya untuk berdonasi lewat WhatsApp radio.</p>
+    <div class="program-grid" id="programGrid"></div>
+  </div>
   <div class="donasi-doa">
     <h3 style="font-size:26px">Doa Para Donatur</h3>
     <p style="color:var(--muted);margin-top:8px">Mari aminkan doa saudara-saudara kita yang sudah berdonasi.</p>
@@ -6740,6 +6758,33 @@ function frCompute(state) {
        { id: "ramadan", judul: "Donasi Ramadan Radio GSM" } */
   ];
   var WA_RADIO = "6285385495988";
+  /* Program aktif dari CRM Donatur: tampil otomatis, tekan kartu ke WhatsApp.
+     Bila CRM tidak terjangkau, campaign operasional tetap tampil apa adanya. */
+  function escHtml(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function muatProgramAktif(){
+    fetch("https://crm-donatur-production.up.railway.app/api/public/programs",{headers:{"Accept":"application/json"}})
+      .then(function(r){if(!r.ok)throw new Error("crm");return r.json();})
+      .then(function(data){
+        var list=(data&&data.programs)||[];
+        if(!list.length)return;
+        var grid=document.getElementById("programGrid");
+        grid.innerHTML=list.map(function(p){
+          var persen=Math.max(0,Math.min(100,Number(p.percent||0)));
+          var teks="Assalamu'alaikum Radio GSM, saya mau berdonasi untuk program "+p.name+" ("+p.code+").";
+          return '<a class="program-card" href="https://wa.me/'+WA_RADIO+'?text='+encodeURIComponent(teks)+'" target="_blank" rel="noopener" aria-label="Donasi program '+escHtml(p.name)+' via WhatsApp">'
+            +'<span class="program-kode">'+escHtml(p.code)+'</span>'
+            +'<h4>'+escHtml(p.name)+'</h4>'
+            +(p.description?'<p class="program-desc">'+escHtml(p.description)+'</p>':'')
+            +'<div class="program-bar"><i style="width:'+persen+'%"></i></div>'
+            +'<div class="program-angka"><span>Terkumpul <b>'+rupiah(p.collected_amount)+'</b></span><span>'+persen+'% dari '+rupiah(p.target_amount)+'</span></div>'
+            +'<p class="program-wa">Donasi via WhatsApp →</p></a>';
+        }).join("");
+        document.getElementById("programAktif").hidden=false;
+      })
+      .catch(function(){/* CRM tidak terjangkau: diam saja, campaign lama tetap tampil */});
+  }
+  muatProgramAktif();
+
   var form = document.getElementById("donasiForm");
   if (!form) return;
   var submitBtn = document.getElementById("donasiSubmit");

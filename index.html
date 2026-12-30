@@ -1379,15 +1379,20 @@
 @media (max-width:640px){.menu-grid{grid-template-columns:1fr}.big-search button{flex:1 1 100%}}
 
   .kajian-examples{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-  .kajian-examples button{min-height:44px;border:1px solid var(--line,#d8c9a3);background:var(--card,#fff8ec);color:inherit;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+  .kajian-examples button{min-height:44px;border:1.5px solid var(--gold);background:var(--surface2);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}
+  .kajian-examples button:hover,.kajian-examples button:focus-visible{background:var(--surface);color:var(--ink);outline:2px solid var(--gold2);outline-offset:2px}
+  #carikajian .big-search input::placeholder{color:var(--muted);opacity:1;font-weight:600}
   .kajian-player{position:sticky;top:64px;z-index:5;background:#000;border-radius:16px;overflow:hidden;margin:14px 0;aspect-ratio:16/9}
   .kajian-player iframe{width:100%;height:100%;border:0;display:block}
-  .kajian-card{text-align:left}
-  .kajian-card .k-ustadz{font-weight:800;color:var(--brand,#7a0c14)}
-  .kajian-card .k-time{display:inline-block;background:var(--gold,#c9a227);color:#231a00;border-radius:999px;padding:2px 10px;font-weight:800;margin:6px 0}
-  .kajian-card .k-text{opacity:.92}
+  .kajian-card{text-align:left;color:var(--ink)}
+  .kajian-card .k-ustadz{font-weight:800;color:var(--brand)}
+  .kajian-card .k-time{display:inline-block;background:var(--gold);color:var(--gold-ink);border-radius:999px;padding:2px 10px;font-weight:800;margin:6px 0}
+  .kajian-card .k-text{color:var(--ink);opacity:.94}
   .kajian-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .kajian-filter{width:100%;min-height:48px;border-radius:12px;padding:10px 12px;font-size:16px;margin-top:10px}
+  .kajian-actions .btn-ghost{background:var(--surface2);color:var(--ink);border-color:var(--gold)}
+  .kajian-actions .btn-ghost:hover{background:var(--surface);color:var(--ink)}
+  .kajian-filter{width:100%;min-height:48px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:16px;margin-top:10px}
+  .kajian-filter option{background:var(--surface);color:var(--ink)}
 </style>
 
 <style>

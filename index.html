@@ -1401,6 +1401,26 @@
   .pip-btn:hover,.pip-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .pip-hint{font-weight:700;color:var(--muted);flex:1 1 220px}
   .tv-float-pip{width:auto;padding:0 12px;font-weight:900;font-size:13px}
+  /* Mode jendela kecil (PiP) aplikasi: hanya pemutar video yang tampil
+     memenuhi jendela 16:9, seluruh halaman lain disembunyikan sementara.
+     Kelas dipasang native lewat radioGsmPipMode(true/false). */
+  html.pip-mode,html.pip-mode body{background:#000 !important;padding:0 !important;overflow:hidden !important}
+  html.pip-mode body *{visibility:hidden !important}
+  html.pip-kajian #kajianPlayerWrap,html.pip-kajian #kajianPlayerWrap *,
+  html.pip-gsmtv #tvFloat,html.pip-gsmtv #tvFloat *{visibility:visible !important}
+  html.pip-kajian #kajianPlayerWrap{
+    display:block !important;position:fixed !important;inset:0 !important;
+    width:100vw !important;height:100vh !important;aspect-ratio:auto !important;
+    margin:0 !important;border-radius:0 !important;z-index:9999 !important;background:#000;
+  }
+  html.pip-kajian #kajianPlayerWrap iframe{width:100vw !important;height:100vh !important}
+  html.pip-gsmtv #tvFloat{
+    display:block !important;position:fixed !important;inset:0 !important;
+    left:0 !important;top:0 !important;right:auto !important;bottom:auto !important;
+    width:100vw !important;height:100vh !important;z-index:9999 !important;animation:none !important;
+  }
+  html.pip-gsmtv .tv-player-box{width:100vw !important;height:100vh !important;aspect-ratio:auto !important;border:0 !important;border-radius:0 !important}
+  html.pip-gsmtv .tv-float-bar{display:none !important}
 </style>
 
 <style>
@@ -5785,8 +5805,36 @@ function frCompute(state) {
       }
     });
   });
+  // Dipanggil aplikasi native saat masuk/keluar jendela kecil PiP:
+  // tampilkan hanya pemutar yang sedang memutar, memenuhi jendela,
+  // supaya video tetap kelihatan (bukan potongan bawah halaman).
+  function setPipMode(active){
+    var root = document.documentElement;
+    if (!active) {
+      root.classList.remove("pip-mode", "pip-kajian", "pip-gsmtv");
+      return;
+    }
+    var name = null;
+    Object.keys(players).forEach(function(k){
+      var playing = false;
+      try { playing = !!players[k].isPlaying(); } catch(e){}
+      if (playing) name = k;
+    });
+    if (!name) {
+      var kw = document.getElementById("kajianPlayerWrap");
+      var tf = document.getElementById("tvFloat");
+      if (kw && !kw.hidden && kw.querySelector("iframe")) name = "kajian";
+      else if (tf && !tf.hidden && tf.querySelector("iframe")) name = "gsmtv";
+      else name = "kajian";
+    }
+    root.classList.remove("pip-kajian", "pip-gsmtv");
+    root.classList.add("pip-mode", "pip-" + name);
+    try { window.scrollTo(0, 0); } catch(e){}
+  }
+  window.radioGsmPipMode = setPipMode;
   window.radioGsmVideoPip = {
     register: function(name, cfg){ players[name] = cfg; },
+    setMode: setPipMode,
     request: request,
     allow: allowPip,
     notify: function(playing, title){

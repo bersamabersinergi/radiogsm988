@@ -1388,6 +1388,7 @@
   .kajian-card .k-ustadz{font-weight:800;color:var(--brand)}
   .kajian-card .k-time{display:inline-block;background:var(--gold);color:var(--gold-ink);border-radius:999px;padding:2px 10px;font-weight:800;margin:6px 0}
   .kajian-card .k-text{color:var(--ink);opacity:.94}
+  .kajian-card mark.k-hit{background:linear-gradient(180deg,#ffe58a,var(--gold2));color:var(--gold-ink);font-weight:900;padding:0 .14em;border-radius:.28em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
   .kajian-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .kajian-actions .btn-ghost{background:var(--surface2);color:var(--ink);border-color:var(--gold)}
   .kajian-actions .btn-ghost:hover{background:var(--surface);color:var(--ink)}
@@ -6524,6 +6525,79 @@ function frCompute(state) {
   var STOP = {"yang":1,"dan":1,"di":1,"ke":1,"dari":1,"untuk":1,"dengan":1,"adalah":1,"itu":1,"ini":1,"tidak":1,"ada":1,"akan":1,"pada":1,"juga":1,"atau":1,"karena":1,"dalam":1,"sebagai":1,"telah":1,"oleh":1,"saat":1,"sudah":1,"bisa":1,"lebih":1,"sangat":1,"para":1,"kita":1,"mereka":1,"dia":1,"ia":1,"pun":1,"lah":1,"kah":1,"nya":1};
   function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function fmt(sec){sec=Math.max(0,Math.floor(sec||0));var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
+  var HIGHLIGHT_STOP = {"yang":1,"dan":1,"di":1,"ke":1,"dari":1,"untuk":1,"dengan":1,"adalah":1,"itu":1,"ini":1,"tidak":1,"ada":1,"akan":1,"pada":1,"juga":1,"atau":1,"karena":1,"dalam":1,"sebagai":1,"telah":1,"oleh":1,"saat":1,"sudah":1,"bisa":1,"lebih":1,"sangat":1,"para":1,"kita":1,"mereka":1,"dia":1,"ia":1,"pun":1,"lah":1,"kah":1,"nya":1,"cara":1,"bagaimana":1,"kepada":1,"apa":1,"apakah":1,"kenapa":1,"mengapa":1,"siapa":1,"kapan":1,"dimana":1,"boleh":1,"harus":1,"ingin":1,"mau":1,"tentang":1,"seperti":1,"agar":1,"supaya":1,"jika":1,"kalau":1,"maka":1,"namun":1,"tetapi":1,"serta":1,"bagi":1,"antara":1,"sebelum":1,"sesudah":1,"ketika":1,"lagi":1,"saja":1,"hanya":1};
+  function highlightPlan(q){
+    var tokens = String(q||"").toLowerCase().match(/[a-zà-öø-ÿ0-9']+/g) || [];
+    var terms = [], seen = {}, phrases = [], run = [];
+    function flushRun(){ if (run.length > 1) phrases.push(run.slice()); run = []; }
+    tokens.forEach(function(w){
+      w = w.replace(/^'+|'+$/g, "");
+      if (w.length < 3 || HIGHLIGHT_STOP[w]) { flushRun(); return; }
+      run.push(w);
+      if (!seen[w]) { seen[w] = 1; terms.push(w); }
+    });
+    flushRun();
+    phrases.sort(function(a,b){ return b.length - a.length; });
+    return {terms:terms, phrases:phrases};
+  }
+  function textTokens(text){
+    var out = [], re = /[A-Za-zÀ-ÖØ-öø-ÿ0-9']+/g, m;
+    text = String(text||"");
+    while ((m = re.exec(text)) !== null) {
+      var prevEnd = out.length ? out[out.length-1].end : 0;
+      out.push({word:m[0].toLowerCase().replace(/^'+|'+$/g, ""), start:m.index, end:m.index + m[0].length, gap:text.slice(prevEnd, m.index)});
+    }
+    return out;
+  }
+  function tokenMatches(word, term){
+    if (!word || !term) return false;
+    if (word === term) return true;
+    var suffixes = ["nya","lah","kah","pun","ku","mu"];
+    for (var i=0;i<suffixes.length;i++) if (word === term + suffixes[i]) return true;
+    return term.length >= 5 && word.length > term.length && word.slice(word.length - term.length) === term;
+  }
+  function matchLengthAt(tokens, pos, plan){
+    for (var p=0;p<plan.phrases.length;p++) {
+      var phrase = plan.phrases[p], ok = true;
+      if (pos + phrase.length > tokens.length) continue;
+      for (var j=0;j<phrase.length;j++) {
+        if (!tokenMatches(tokens[pos+j].word, phrase[j])) { ok = false; break; }
+        if (j > 0 && !/^[\s-]+$/.test(tokens[pos+j].gap || "")) { ok = false; break; }
+      }
+      if (ok) return phrase.length;
+    }
+    for (var t=0;t<plan.terms.length;t++) if (tokenMatches(tokens[pos].word, plan.terms[t])) return 1;
+    return 0;
+  }
+  function highlightText(text, q){
+    text = String(text||"");
+    var plan = highlightPlan(q);
+    if (!plan.terms.length) return esc(text);
+    var tokens = textTokens(text), out = "", cursor = 0;
+    for (var i=0;i<tokens.length;i++) {
+      var len = matchLengthAt(tokens, i, plan);
+      if (!len) continue;
+      var start = tokens[i].start, end = tokens[i+len-1].end;
+      out += esc(text.slice(cursor, start));
+      out += '<mark class="k-hit">' + esc(text.slice(start, end)) + '</mark>';
+      cursor = end;
+      i += len - 1;
+    }
+    return out + esc(text.slice(cursor));
+  }
+  function kajianExcerpt(text, q){
+    text = String(text||"");
+    if (text.length <= 300) return text;
+    var plan = highlightPlan(q), tokens = textTokens(text), at = -1;
+    for (var i=0;i<tokens.length;i++) {
+      if (matchLengthAt(tokens, i, plan)) { at = tokens[i].start; break; }
+    }
+    if (at < 120) return text.slice(0, 300);
+    var start = Math.max(0, at - 110);
+    var space = text.indexOf(" ", start);
+    if (space >= 0 && space < at) start = space + 1;
+    return text.slice(start, start + 300);
+  }
   function b64int8(b64){var bin=atob(b64),a=new Int8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i)<<24>>24;return a;}
   function loadData(){
     if (data) return Promise.resolve(data);
@@ -6584,12 +6658,12 @@ function frCompute(state) {
   }
   function render(d, idxs, q, known){
     if (!idxs.length){ grid.innerHTML=""; count.textContent="Belum ada bagian kajian yang cocok. Coba kata lain, Bapak/Ibu."; return; }
-    count.textContent = "Hasil untuk \u201C"+q+"\u201D — tekan Putar, video mulai dari menit bagian yang membahasnya.";
+    count.textContent = "Hasil untuk \u201C"+q+"\u201D — kata yang sesuai pencarian ditandai emas. Tekan Putar, video mulai dari menit bagian yang membahasnya.";
     grid.innerHTML = idxs.map(function(i){
       var s=d.seg[i], v=d.videos[s[0]];
       return '<article class="menu-card kajian-card"><div class="k-ustadz">'+esc(v[0])+'</div>'+
-        '<h3>'+esc(v[2])+'</h3><span class="k-time">Mulai '+fmt(s[1])+'</span>'+
-        '<p class="k-text">…'+esc(s[2].slice(0,300))+'…</p>'+
+        '<h3>'+highlightText(v[2], q)+'</h3><span class="k-time">Mulai '+fmt(s[1])+'</span>'+
+        '<p class="k-text">…'+highlightText(kajianExcerpt(s[2], q), q)+'…</p>'+
         '<div class="kajian-actions"><button type="button" class="btn btn-gold" data-kajian-play="'+i+'">▶ Putar mulai '+fmt(s[1])+'</button>'+
         '<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://youtu.be/'+encodeURIComponent(v[3])+'?t='+s[1]+'">Buka di YouTube</a></div></article>';
     }).join("");

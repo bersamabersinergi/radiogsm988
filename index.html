@@ -1394,6 +1394,11 @@
   .kajian-actions .btn-ghost:hover{background:var(--surface);color:var(--ink)}
   .kajian-filter{width:100%;min-height:48px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:16px;margin-top:10px}
   .kajian-filter option{background:var(--surface);color:var(--ink)}
+  .pip-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+  .pip-btn{min-height:52px;padding:12px 20px;border-radius:999px;border:2px solid var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--gold-ink);font-weight:900;font-size:15.5px;cursor:pointer}
+  .pip-btn:hover,.pip-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .pip-hint{font-weight:700;color:var(--muted);flex:1 1 220px}
+  .tv-float-pip{width:auto;padding:0 12px;font-weight:900;font-size:13px}
 </style>
 
 <style>
@@ -2444,9 +2449,10 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
   <label for="kajianUstadz" style="font-weight:800">Pilih ustadz</label>
   <select class="kajian-filter" id="kajianUstadz" aria-label="Saring hasil menurut ustadz"><option value="">Semua ustadz</option></select>
   <div class="kajian-player" id="kajianPlayerWrap" hidden><div id="kajianPlayer"></div></div>
+  <div class="pip-bar" id="kajianPipBar" hidden><button type="button" class="pip-btn" id="kajianPipBtn">⧉ Layar Kecil — tetap memutar saat pindah aplikasi</button><span class="pip-hint" id="kajianPipHint">Tekan tombol ini, lalu pindah ke WhatsApp atau aplikasi lain; kajian tetap tampil di jendela kecil.</span></div>
   <p class="menu-count" id="kajianCount" role="status" aria-live="polite">Tekan contoh pertanyaan atau tulis pertanyaan Bapak/Ibu, lalu tekan Cari Kajian.</p>
   <div class="menu-grid" id="kajianGrid"></div>
-  <p class="note">Gelombang pertama: 146 video dan 8.380 bagian transkrip dari 29 ustadz channel resmi; katalog penuh menyusul gelombang berikutnya, dan kajian Ustadz Fakhruddin Nu'man belum terindeks. Teks bagian adalah transkrip otomatis YouTube, bisa salah dengar istilah Arab. Urutan hasil memakai indeks ringkas di HP, jadi bisa sedikit berbeda dari model penuh. Siaran radio dijeda saat video kajian diputar. Di website, pemutaran saat layar HP mati dibantu kendali layar kunci, tetapi YouTube dan browser HP bisa tetap menjedanya; itu batas dari YouTube/browser, bukan dari website ini.</p>
+  <p class="note">Gelombang pertama: 146 video dan 8.380 bagian transkrip dari 29 ustadz channel resmi; katalog penuh menyusul gelombang berikutnya, dan kajian Ustadz Fakhruddin Nu'man belum terindeks. Teks bagian adalah transkrip otomatis YouTube, bisa salah dengar istilah Arab. Urutan hasil memakai indeks ringkas di HP, jadi bisa sedikit berbeda dari model penuh. Siaran radio dijeda saat video kajian diputar. Tekan tombol Layar Kecil supaya video tetap tampil di jendela kecil saat Bapak/Ibu pindah ke aplikasi lain. Di website, pemutaran saat layar HP mati dibantu kendali layar kunci, tetapi YouTube dan browser HP bisa tetap menjedanya; itu batas dari YouTube/browser, bukan dari website ini. Di aplikasi Radio GSM, video masuk jendela kecil otomatis saat pindah aplikasi.</p>
 </div>
 </section>
 
@@ -2690,6 +2696,8 @@ html[data-theme="dark"] .donasi-rek{color:var(--gold2)}
   <div class="tv-float-bar">
     <span class="tv-float-label">GSM TV</span>
     <span class="tv-float-title" id="tvFloatTitle"></span>
+    <button class="tv-float-btn tv-float-pip" id="tvFloatPip" type="button"
+      aria-label="Layar kecil — GSM TV tetap memutar saat pindah aplikasi">⧉ Layar Kecil</button>
     <button class="tv-float-btn" id="tvFloatExpand" type="button"
       aria-label="Perbesar — kembali ke menu GSM TV">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
@@ -5596,6 +5604,131 @@ function frCompute(state) {
 
 })();
 </script>
+
+<script>
+/* Layar Kecil (Picture-in-Picture) untuk video Cari Kajian dan GSM TV.
+   Pemutar YouTube tertanam adalah iframe lintas-asal, jadi website tidak
+   bisa memanggil PiP langsung pada elemen videonya. Jalur yang dipakai:
+   1) Di aplikasi Radio GSM: jembatan native masuk mode PiP Android.
+   2) Browser dengan Document PiP: jendela kecil berisi pemutar YouTube
+      yang sama mulai dari detik berjalan; pemutar halaman dijeda supaya
+      tidak ada dua suara, dan saat jendela kecil ditutup pemutar halaman
+      lanjut dari perkiraan detik terakhir.
+   3) Browser HP lain: video dibuat layar penuh; Chrome Android umumnya
+      menyusutkannya jadi jendela kecil saat pengguna pindah aplikasi.
+   Pemutaran latar murni dan layar mati tetap ditentukan YouTube/browser. */
+(function(){
+  var players = {};   // nama -> {getPlayer, getVideo, isPlaying, title, hint}
+  var pipWindow = null, pipName = null, pipStartedAt = 0, pipStartSec = 0;
+  function native(){ return window.RadioGsmNative || null; }
+  function hint(name, text){
+    var p = players[name];
+    if (p && p.hint) { var el = document.getElementById(p.hint); if (el) el.textContent = text; }
+  }
+  function allowPip(player){
+    try {
+      var f = player && player.getIframe && player.getIframe();
+      if (f) {
+        f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+        f.setAttribute("allowfullscreen", "");
+      }
+    } catch(e){}
+  }
+  function closeDocPip(resume){
+    if (!pipWindow) return;
+    var name = pipName, p = players[name];
+    var elapsed = pipStartSec + Math.max(0, (Date.now() - pipStartedAt) / 1000);
+    try { pipWindow.close(); } catch(e){}
+    pipWindow = null; pipName = null;
+    if (resume && p) {
+      var pl = p.getPlayer();
+      try { if (pl && pl.seekTo) pl.seekTo(elapsed, true); if (pl && pl.playVideo) pl.playVideo(); } catch(e){}
+    }
+  }
+  function request(name){
+    var p = players[name];
+    if (!p) return Promise.resolve(false);
+    var player = p.getPlayer();
+    allowPip(player);
+    var n = native();
+    if (n && n.enterPip) {
+      try { n.enterPip(); hint(name, "Video masuk jendela kecil. Pindah ke aplikasi lain, kajian tetap memutar."); return Promise.resolve(true); } catch(e){}
+    }
+    var v = p.getVideo ? p.getVideo() : null;
+    if (window.documentPictureInPicture && window.documentPictureInPicture.requestWindow && v && v.id) {
+      var startSec = 0;
+      try { startSec = Math.floor(player.getCurrentTime() || v.start || 0); } catch(e){ startSec = v.start || 0; }
+      return window.documentPictureInPicture.requestWindow({width:480, height:270}).then(function(win){
+        closeDocPip(false);
+        pipWindow = win; pipName = name; pipStartedAt = Date.now(); pipStartSec = startSec;
+        try { if (player && player.pauseVideo) player.pauseVideo(); } catch(e){}
+        var doc = win.document;
+        doc.title = p.title || "Radio GSM";
+        doc.body.style.cssText = "margin:0;background:#000";
+        var f = doc.createElement("iframe");
+        f.src = "https://www.youtube.com/embed/" + encodeURIComponent(v.id) +
+          "?autoplay=1&start=" + startSec + "&playsinline=1&rel=0";
+        f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        f.setAttribute("allowfullscreen", "");
+        f.style.cssText = "width:100%;height:100vh;border:0;display:block";
+        doc.body.appendChild(f);
+        win.addEventListener("pagehide", function(){ closeDocPip(true); });
+        hint(name, "Video tampil di jendela kecil. Tutup jendela kecil untuk kembali ke halaman ini.");
+        return true;
+      }).catch(function(){ return fullscreenFallback(name); });
+    }
+    return fullscreenFallback(name);
+  }
+  function fullscreenFallback(name){
+    var p = players[name], player = p && p.getPlayer();
+    var f = null;
+    try { f = player && player.getIframe && player.getIframe(); } catch(e){}
+    if (f && f.requestFullscreen) {
+      return f.requestFullscreen().then(function(){
+        hint(name, "Video layar penuh. Sekarang tekan Home atau pindah aplikasi; di Chrome Android video menyusut jadi jendela kecil dan tetap memutar.");
+        return true;
+      }).catch(function(){
+        hint(name, "Browser ini belum mengizinkan jendela kecil. Video tetap bisa diputar di halaman ini.");
+        return false;
+      });
+    }
+    hint(name, "Browser ini belum mendukung jendela kecil untuk video YouTube tertanam. Di aplikasi Radio GSM, video masuk jendela kecil otomatis saat pindah aplikasi.");
+    return Promise.resolve(false);
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState !== "hidden") return;
+    Object.keys(players).forEach(function(name){
+      var p = players[name];
+      var playing = false;
+      try { playing = !!p.isPlaying(); } catch(e){}
+      if (!playing) return;
+      var n = native();
+      if (n && n.enterPip) { try { n.enterPip(); } catch(e){} return; }
+      // Document PiP butuh sentuhan pengguna; percobaan otomatis ini
+      // hanya berhasil di browser yang mengizinkannya, sisanya diam.
+      if (window.documentPictureInPicture && window.documentPictureInPicture.requestWindow) {
+        request(name).catch(function(){});
+      }
+    });
+  });
+  window.radioGsmVideoPip = {
+    register: function(name, cfg){ players[name] = cfg; },
+    request: request,
+    allow: allowPip,
+    notify: function(playing, title){
+      var n = native();
+      if (n && n.videoState) { try { n.videoState(playing ? 1 : 0, title || ""); } catch(e){} }
+    },
+    stopAll: function(){
+      closeDocPip(false);
+      Object.keys(players).forEach(function(name){
+        try { var pl = players[name].getPlayer(); if (pl && pl.pauseVideo) pl.pauseVideo(); } catch(e){}
+      });
+    }
+  };
+  window.radioGsmVideoStop = function(){ window.radioGsmVideoPip.stopAll(); };
+})();
+</script>
 <script>
 (function () {
   // GSM TV — Playlist 24 Jam, sama seperti aplikasi GSM TV.
@@ -5633,6 +5766,7 @@ function frCompute(state) {
   var floatEl = document.getElementById("tvFloat");
   var floatTitleEl = document.getElementById("tvFloatTitle");
   var floatExpandBtn = document.getElementById("tvFloatExpand");
+  var floatPipBtn = document.getElementById("tvFloatPip");
   var floatCloseBtn = document.getElementById("tvFloatClose");
   if (!mainEl || !listEl || !slotEl || !floatEl) return;
 
@@ -6054,6 +6188,7 @@ function frCompute(state) {
       events: {
         onReady: function () {
           playerReady = true;
+          if (window.radioGsmVideoPip) window.radioGsmVideoPip.allow(player);
           placeholderEl.hidden = true;
           if (!sessionActive()) {
             // Pengunjung sudah pindah menu sebelum pemutar siap dan
@@ -6072,6 +6207,24 @@ function frCompute(state) {
           armBlockedCheck();
         },
         onStateChange: function (e) {
+          if (window.radioGsmVideoPip) {
+            window.radioGsmVideoPip.allow(player);
+            window.radioGsmVideoPip.notify(
+              e.data === window.YT.PlayerState.PLAYING,
+              "GSM TV" + (current >= 0 && playlist[current] ? " — " + playlist[current].nama : ""));
+          }
+          if ("mediaSession" in navigator && current >= 0 && playlist[current]) {
+            try {
+              navigator.mediaSession.metadata = new MediaMetadata({
+                title: playlist[current].nama, artist: "GSM TV",
+                album: "Radio GSM 98.8 FM Brebes"});
+              navigator.mediaSession.playbackState =
+                e.data === window.YT.PlayerState.PLAYING ? "playing" : "paused";
+              navigator.mediaSession.setActionHandler("play", function(){ if(player&&player.playVideo)player.playVideo(); });
+              navigator.mediaSession.setActionHandler("pause", function(){ if(player&&player.pauseVideo)player.pauseVideo(); });
+              navigator.mediaSession.setActionHandler("stop", function(){ if(window.radioGsmTvStop)window.radioGsmTvStop(); });
+            } catch (err) { /* abaikan */ }
+          }
           if (e.data === window.YT.PlayerState.PLAYING) {
             if (!sessionActive()) {
               try { player.pauseVideo(); } catch (err) { /* abaikan */ }
@@ -6249,6 +6402,21 @@ function frCompute(state) {
   // Tombol mini-player: perbesar kembali ke menu GSM TV, tutup
   // menghentikan video. Tombol di tempat pemutar melakukan hal yang
   // sama seperti perbesar.
+  if (window.radioGsmVideoPip) {
+    window.radioGsmVideoPip.register("gsmtv", {
+      getPlayer: function(){ return player; },
+      getVideo: function(){
+        return (current >= 0 && playlist[current])
+          ? {id: playlist[current].id, start: 0} : null;
+      },
+      isPlaying: function(){ return playerState() === 1; },
+      title: "GSM TV — Radio GSM",
+      hint: null
+    });
+  }
+  if (floatPipBtn) floatPipBtn.addEventListener("click", function(){
+    if (window.radioGsmVideoPip) window.radioGsmVideoPip.request("gsmtv");
+  });
   floatExpandBtn.addEventListener("click", goToPlayer);
   if (slotReturnBtn) slotReturnBtn.addEventListener("click", goToPlayer);
   floatCloseBtn.addEventListener("click", function () {
@@ -6520,8 +6688,23 @@ function frCompute(state) {
   var grid = document.getElementById("kajianGrid");
   var count = document.getElementById("kajianCount");
   var wrap = document.getElementById("kajianPlayerWrap");
+  var pipBar = document.getElementById("kajianPipBar");
+  var pipBtn = document.getElementById("kajianPipBtn");
   if (!form || !input || !grid) return;
   var data = null, loading = null, player = null, apiReady = false, pendingPlay = null;
+  var currentVideo = null;
+  if (window.radioGsmVideoPip) {
+    window.radioGsmVideoPip.register("kajian", {
+      getPlayer: function(){ return player; },
+      getVideo: function(){ return currentVideo ? {id: currentVideo[3], start: pendingPlay ? pendingPlay.start : 0} : null; },
+      isPlaying: function(){ try { return !!(player && player.getPlayerState && player.getPlayerState() === 1); } catch(e){ return false; } },
+      title: "Cari Kajian Radio GSM",
+      hint: "kajianPipHint"
+    });
+  }
+  if (pipBtn) pipBtn.addEventListener("click", function(){
+    if (window.radioGsmVideoPip) window.radioGsmVideoPip.request("kajian");
+  });
   var STOP = {"yang":1,"dan":1,"di":1,"ke":1,"dari":1,"untuk":1,"dengan":1,"adalah":1,"itu":1,"ini":1,"tidak":1,"ada":1,"akan":1,"pada":1,"juga":1,"atau":1,"karena":1,"dalam":1,"sebagai":1,"telah":1,"oleh":1,"saat":1,"sudah":1,"bisa":1,"lebih":1,"sangat":1,"para":1,"kita":1,"mereka":1,"dia":1,"ia":1,"pun":1,"lah":1,"kah":1,"nya":1};
   function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function fmt(sec){sec=Math.max(0,Math.floor(sec||0));var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
@@ -6688,6 +6871,8 @@ function frCompute(state) {
     if (window.radioGsmPauseForTv) { try{window.radioGsmPauseForTv();}catch(e){} }
     if (window.radioGsmTvStop) { try{window.radioGsmTvStop();}catch(e){} }
     wrap.hidden = false;
+    if (pipBar) pipBar.hidden = false;
+    currentVideo = v;
     wrap.scrollIntoView({behavior:"smooth", block:"start"});
     setMediaSession(v);
     pendingPlay = {videoId:v[3], start:start};
@@ -6708,7 +6893,23 @@ function frCompute(state) {
     player = new YT.Player("kajianPlayer", {
       videoId: pendingPlay.videoId,
       playerVars: {autoplay:1, start:pendingPlay.start, playsinline:1, rel:0},
-      events: { onReady:function(e){ e.target.playVideo(); } }
+      events: {
+        onReady:function(e){
+          if (window.radioGsmVideoPip) window.radioGsmVideoPip.allow(e.target);
+          e.target.playVideo();
+        },
+        onStateChange:function(e){
+          if (window.radioGsmVideoPip) window.radioGsmVideoPip.allow(player);
+          var playing = e.data === 1;
+          if ("mediaSession" in navigator) {
+            try { navigator.mediaSession.playbackState = playing ? "playing" : "paused"; } catch(err){}
+          }
+          if (window.radioGsmVideoPip && currentVideo) {
+            window.radioGsmVideoPip.notify(playing, currentVideo[2] + " — " + currentVideo[0]);
+          }
+          if (playing && window.radioGsmPauseForTv) { try{window.radioGsmPauseForTv();}catch(err){} }
+        }
+      }
     });
   }
   form.addEventListener("submit", function(e){

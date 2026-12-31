@@ -1,0 +1,1855 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BC WhatsApp GSM — Admin Radio GSM</title>
+<meta name="robots" content="noindex,nofollow" />
+<script>
+/* Gerbang admin Radio GSM: halaman ini hanya dibuka sesudah masuk
+   lewat admin.html (sesi tersimpan di sessionStorage browser ini). */
+(function(){
+  try{
+    var s = JSON.parse(sessionStorage.getItem("gsmAdminSesi") || "null");
+    if(!s || !s.username || !s.password){ location.replace("admin.html"); }
+  }catch(e){ location.replace("admin.html"); }
+})();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f1ec; --card:#ffffff; --card2:#faf7f1; --ink:#241a1c; --muted:#6f5f63;
+    --line:#e3d9d2; --maroon:#701627; --maroon-deep:#4a0d1a; --maroon-soft:#f9ecec;
+    --gold:#c9a227; --gold-soft:#f7ecd0; --green:#128c4b; --green-deep:#0b6e3a;
+    --green-soft:#e4f5ea; --amber:#9a6a00; --amber-soft:#fdf0d3; --red:#b3261e;
+    --shadow:0 2px 10px rgba(74,13,26,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#171114; --card:#241a1e; --card2:#2b2025; --ink:#f5ecec; --muted:#c4aeb2;
+      --line:#423036; --maroon:#a8324a; --maroon-deep:#2a0a12; --maroon-soft:#38202a;
+      --gold:#e0bc4a; --gold-soft:#3a3018; --green:#2fbf71; --green-deep:#25a25e;
+      --green-soft:#173527; --amber:#f0c35c; --amber-soft:#3a2f14; --red:#ff8a80;
+      --shadow:0 2px 10px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#171114; --card:#241a1e; --card2:#2b2025; --ink:#f5ecec; --muted:#c4aeb2;
+    --line:#423036; --maroon:#a8324a; --maroon-deep:#2a0a12; --maroon-soft:#38202a;
+    --gold:#e0bc4a; --gold-soft:#3a3018; --green:#2fbf71; --green-deep:#25a25e;
+    --green-soft:#173527; --amber:#f0c35c; --amber-soft:#3a2f14; --red:#ff8a80;
+    --shadow:0 2px 10px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:18px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,textarea,select{font:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px 64px}
+
+  /* ---------- Kepala ---------- */
+  header.band{
+    background:linear-gradient(135deg,var(--maroon-deep),var(--maroon) 70%);
+    color:#fff; border-bottom:4px solid var(--gold);
+  }
+  .band-in{max-width:860px;margin:0 auto;padding:22px 16px 18px;display:flex;gap:14px;align-items:flex-start}
+  .band h1{margin:0;font-size:clamp(26px,6vw,36px);line-height:1.15;font-weight:800}
+  .band p{margin:6px 0 0;font-size:17px;color:#f3dfe2;max-width:34em}
+  .band p b{color:#ffd968}
+  #themeBtn{
+    flex:none;min-height:48px;padding:10px 16px;border-radius:999px;
+    border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:700;font-size:16px;
+  }
+  .band-actions{margin-left:auto;flex:none;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+  .back-admin{
+    display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;
+    border-radius:999px;border:2px solid rgba(255,255,255,.55);color:#fff;font-weight:700;
+    font-size:16px;text-decoration:none;text-align:center;
+  }
+
+  /* ---------- Ringkasan ---------- */
+  .summary{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    padding:16px 18px;margin-top:18px;
+  }
+  .summary .nums{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:18px}
+  .summary .nums b{font-size:26px}
+  .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+  .dot.g{background:var(--green)} .dot.a{background:var(--gold)} .dot.m{background:var(--maroon)}
+  .bar{height:16px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:12px}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--green-deep),var(--green));transition:width .4s ease}
+  .summary .pct{margin-top:8px;color:var(--muted);font-size:16px}
+
+  /* ---------- Langkah ---------- */
+  nav.steps{
+    position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+    padding:12px 0 10px;background:var(--bg);
+  }
+  nav.steps button{
+    min-height:64px;min-width:0;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);
+    font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 2px;
+    white-space:nowrap;
+  }
+  nav.steps button .no{
+    width:34px;height:34px;flex:none;border-radius:50%;background:var(--maroon-soft);color:var(--maroon);
+    display:grid;place-items:center;font-size:18px;
+  }
+  nav.steps button.active{background:var(--maroon);border-color:var(--maroon);color:#fff}
+  nav.steps button.active .no{background:var(--gold);color:#3a2a00}
+  nav.steps button .badge{
+    background:var(--gold-soft);color:var(--amber);border-radius:999px;padding:1px 9px;font-size:14px;font-weight:800;
+  }
+  nav.steps button.active .badge{background:rgba(255,255,255,.22);color:#fff}
+
+  section.panel{display:none}
+  section.panel.show{display:block}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    padding:20px;margin-top:16px;scroll-margin-top:96px;
+  }
+  .card h2{margin:0 0 6px;font-size:24px;line-height:1.25}
+  .card h3{margin:0 0 6px;font-size:20px}
+  .hint{color:var(--muted);margin:4px 0 0;font-size:16.5px}
+  .hint b{color:var(--ink)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;text-align:center;
+    min-height:56px;padding:13px 22px;border-radius:14px;border:2px solid transparent;
+    font-weight:800;font-size:18px;text-decoration:none;color:var(--ink);background:var(--card2);
+    border-color:var(--line);
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--maroon);border-color:var(--maroon);color:#fff}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+  .btn.green{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.green:hover{background:var(--green-deep)}
+  .btn.danger{background:transparent;border-color:var(--red);color:var(--red)}
+  .btn.big{width:100%;min-height:72px;font-size:21px;border-radius:16px}
+  .btn.small{min-height:48px;padding:9px 16px;font-size:16px;border-radius:12px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+  .row .btn{flex:1 1 220px}
+  svg.ic{width:24px;height:24px;flex:none}
+
+  label.f{display:block;font-weight:700;margin:16px 0 6px}
+  input[type="text"],input[type="tel"],input[type="search"],textarea,select{
+    width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:14px;
+    background:var(--card2);color:var(--ink);font-size:18px;min-height:56px;
+  }
+  textarea{min-height:190px;resize:vertical;line-height:1.6}
+  input:focus,textarea:focus{outline:3px solid var(--gold-soft);border-color:var(--gold)}
+  .err{color:var(--red);font-weight:700;margin-top:10px;display:none}
+  .err.show{display:block}
+  .filter-row{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+  .filter-row input{flex:1 1 240px;width:auto}
+  .filter-row .btn{flex:0 1 auto}
+  .filter-count{font-weight:800;margin:12px 0 0;color:var(--maroon)}
+  .banner p{margin:0}
+
+  .banner{
+    border-radius:16px;padding:16px 18px;margin-top:16px;font-size:17px;
+    background:var(--amber-soft);border:2px solid var(--gold);color:var(--ink);
+  }
+  .banner .btn{margin-top:12px}
+  .banner.info{background:var(--maroon-soft);border-color:var(--maroon)}
+
+  table.ex{border-collapse:collapse;margin-top:12px;width:100%;font-size:16.5px}
+  table.ex th,table.ex td{border:1px solid var(--line);padding:9px 12px;text-align:left}
+  table.ex th{background:var(--card2)}
+
+  /* ---------- Daftar kontak ---------- */
+  .contact{
+    display:flex;gap:12px;align-items:flex-start;padding:16px;border:2px solid var(--line);
+    border-radius:16px;margin-top:12px;background:var(--card);
+  }
+  .contact.sent{background:var(--green-soft);border-color:var(--green)}
+  .contact.pending{background:var(--amber-soft);border-color:var(--gold)}
+  .avatar{
+    width:52px;height:52px;flex:none;border-radius:50%;background:var(--maroon);color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:20px;
+  }
+  .contact.sent .avatar{background:var(--green)}
+  .c-main{flex:1;min-width:0}
+  .c-name{font-weight:800;font-size:19px;overflow-wrap:anywhere}
+  .c-phone{color:var(--muted);font-size:16.5px}
+  .tag{
+    display:inline-block;border-radius:999px;padding:2px 11px;font-size:14.5px;font-weight:800;margin-top:6px;
+    background:var(--gold-soft);color:var(--amber);
+  }
+  .tag.sent{background:var(--green);color:#fff}
+  .tag.sample{background:var(--maroon-soft);color:var(--maroon)}
+  .tag.region{background:var(--maroon-soft);color:var(--maroon);margin-right:6px}
+  .contact.sent .tag.region{background:var(--card);color:var(--green-deep)}
+  .sent-when{display:block;margin-top:5px;font-size:15.5px;color:var(--green-deep);font-weight:700}
+  .del{
+    flex:none;min-width:48px;min-height:48px;border-radius:12px;border:2px solid var(--line);
+    background:transparent;color:var(--red);font-size:20px;font-weight:800;
+  }
+  .empty{text-align:center;padding:28px 12px;color:var(--muted)}
+  .empty .big-ic{font-size:44px;line-height:1}
+
+  /* ---------- Kirim ---------- */
+  .group-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+  .group-head .of{color:var(--muted);font-weight:700}
+  .send-card{padding:18px}
+  .send-card .btn.green{width:100%;margin-top:14px;min-height:64px;font-size:20px}
+  .confirm-box{margin-top:14px;background:var(--card);border:2px dashed var(--gold);border-radius:14px;padding:14px}
+  .confirm-box p{margin:0 0 12px;font-weight:700}
+  .confirm-box .row{margin-top:0}
+  .mark-link{
+    background:none;border:none;color:var(--muted);text-decoration:underline;font-size:15.5px;
+    padding:10px 4px;min-height:44px;font-weight:600;
+  }
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,162,39,.65)}100%{box-shadow:0 0 0 18px rgba(201,162,39,0)}}
+  .pulse{animation:pulse .8s ease-out 3}
+  @media (prefers-reduced-motion: reduce){.pulse{animation:none} html{scroll-behavior:auto}}
+  .preview{
+    background:var(--green-soft);border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+    white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;font-size:17.5px;
+  }
+  .done-box{text-align:center;padding:10px 4px}
+  .done-box .big-ic{font-size:52px;line-height:1.1}
+  details.sent-list{margin-top:16px}
+  details.sent-list summary{
+    cursor:pointer;font-weight:800;font-size:18px;min-height:48px;display:flex;align-items:center;
+    padding:10px 4px;
+  }
+  .undo{
+    flex:none;min-height:48px;padding:9px 14px;border-radius:12px;border:2px solid var(--line);
+    background:var(--card);color:var(--ink);font-weight:700;font-size:15.5px;
+  }
+
+  /* ---------- Modal & toast ---------- */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(20,5,10,.62);z-index:50;display:none;
+    align-items:center;justify-content:center;padding:18px;
+  }
+  .modal-bg.show{display:flex}
+  .modal{background:var(--card);color:var(--ink);border-radius:20px;max-width:480px;width:100%;padding:24px}
+  .modal h3{margin:0 0 8px;font-size:22px}
+  .modal p{margin:0;color:var(--muted)}
+  .modal .row{margin-top:20px}
+  #toast{
+    position:fixed;left:50%;transform:translateX(-50%) translateY(20px);z-index:60;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--maroon-deep);color:#fff;padding:14px 22px;border-radius:14px;font-weight:700;
+    font-size:17px;max-width:min(92vw,560px);text-align:center;opacity:0;pointer-events:none;
+    transition:opacity .25s ease,transform .25s ease;box-shadow:var(--shadow);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .flyer-preview{margin-top:14px;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card2)}
+  .flyer-preview img{display:block;width:100%;max-height:520px;object-fit:contain;background:#111}
+  .flyer-cap{padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16.5px}
+  .flyer-meta{color:var(--muted);font-size:15.5px;margin-top:8px}
+  .honest{
+    border-radius:16px;padding:16px 18px;margin-top:16px;font-size:16.5px;
+    background:var(--amber-soft);border:2px solid var(--gold);
+  }
+  .send-card .btn.gold{width:100%;margin-top:14px;min-height:64px;font-size:19px}
+  .foot-note{color:var(--muted);font-size:15.5px;margin-top:22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+  .menu-grid button{
+    min-height:84px;min-width:0;border-radius:16px;border:2px solid var(--line);background:var(--card2);
+    color:var(--ink);font-weight:800;font-size:17px;padding:12px 6px;line-height:1.3;
+  }
+  .menu-grid button .mi{display:block;font-size:28px;line-height:1.2}
+  .menu-grid button.vcf-menu{border-color:var(--gold);background:var(--gold-soft)}
+  pre.vcf-ex{
+    background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+    font-size:16px;overflow-x:auto;margin:12px 0 0;line-height:1.6;
+    font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  ol.howto{margin:12px 0 0;padding-left:26px}
+  ol.howto li{margin-top:6px}
+  @media (max-width:560px){
+    body{font-size:17.5px}
+    nav.steps{gap:6px}
+    nav.steps button{font-size:15.5px;gap:5px}
+    nav.steps button .no{width:28px;height:28px;font-size:16px}
+    nav.steps button .badge{padding:0 6px;font-size:12.5px}
+    .menu-grid button{font-size:15.5px}
+    .card{padding:17px}
+    .band-in{padding:18px 16px 15px}
+  }
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="band-in">
+    <div>
+      <h1>BC WhatsApp GSM</h1>
+      <p>Broadcast WhatsApp bertahap, <b>4 orang sekali kelompok</b>. Pesan dibuka di WhatsApp Anda — <b>Anda sendiri yang menekan kirim</b>, gratis dan aman.</p>
+    </div>
+    <div class="band-actions"><a class="back-admin" href="admin.html">← Kembali ke Admin</a>
+    <button id="themeBtn" type="button" aria-label="Ganti mode terang atau gelap">🌙 Gelap</button></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="summary" aria-live="polite">
+    <div class="nums">
+      <span><span class="dot g"></span>Terkirim <b id="sumSent">0</b></span>
+      <span><span class="dot a"></span>Belum <b id="sumLeft">0</b></span>
+      <span><span class="dot m"></span>Total kontak <b id="sumTotal">0</b></span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Kemajuan broadcast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar"><div id="progFill"></div></div>
+    <div class="pct" id="sumPct">Belum ada kontak.</div>
+  </div>
+
+  <nav class="steps" aria-label="Langkah broadcast">
+    <button type="button" data-step="1" class="active"><span class="no">1</span>Kontak <span class="badge" id="badgeKontak">0</span></button>
+    <button type="button" data-step="2"><span class="no">2</span>Pesan</button>
+    <button type="button" data-step="3"><span class="no">3</span>Kirim <span class="badge" id="badgeKirim">0/0</span></button>
+  </nav>
+
+  <!-- ============ LANGKAH 1 : KONTAK ============ -->
+  <section class="panel show" id="panel1" aria-label="Langkah 1 Kontak">
+    <div class="banner" id="sampleBanner">
+      <b>Ini kontak contoh untuk latihan</b> — nomornya tidak asli, aman untuk mencoba-coba.
+      Sebelum broadcast sungguhan, hapus kontak contoh ini lalu masukkan kontak Anda.
+      <br /><button class="btn small danger" type="button" id="delSamplesBtn">Hapus kontak contoh</button>
+    </div>
+
+    <div class="card">
+      <h2>Langkah 1 — Masukkan kontak</h2>
+      <p class="hint">Pilih menu caranya di bawah ini. Untuk kontak banyak, paling cepat <b>Impor VCF</b> dari kontak HP.</p>
+      <div class="menu-grid" role="group" aria-label="Menu cara memasukkan kontak">
+        <button type="button" class="vcf-menu" data-scrollto="menuVcf"><span class="mi" aria-hidden="true">📥</span>Impor VCF</button>
+        <button type="button" data-scrollto="menuExcel"><span class="mi" aria-hidden="true">📊</span>Impor Excel</button>
+        <button type="button" data-scrollto="menuManual"><span class="mi" aria-hidden="true">✍️</span>Ketik Manual</button>
+      </div>
+      <p class="err" id="importErr" role="alert"></p>
+    </div>
+
+    <div class="card" id="menuVcf">
+      <h2>📥 Menu Impor VCF Kontak</h2>
+      <p class="hint">Untuk memasukkan banyak kontak sekaligus dari file <b>VCF</b> (vCard),
+      yaitu file hasil ekspor kontak dari HP. Satu file VCF bisa berisi banyak kontak sekaligus,
+      semuanya langsung masuk ke daftar di bawah.</p>
+
+      <h3 style="margin-top:20px">Cara mengambil file VCF dari HP</h3>
+      <p class="hint"><b>Android:</b> buka aplikasi <b>Kontak</b> → tekan titik tiga / menu →
+      <b>Pengaturan</b> atau <b>Kelola kontak</b> → <b>Ekspor kontak</b> → simpan sebagai file
+      <b>.vcf</b>. Di sebagian HP: Kontak → titik tiga → <b>Bagikan</b> → pilih kontaknya →
+      bagikan sebagai file VCF.</p>
+      <p class="hint"><b>iPhone:</b> buka <b>Kontak</b> → tekan dan tahan satu kontak →
+      <b>Bagikan Kontak</b> untuk satu orang. Untuk banyak kontak sekaligus, buka
+      <b>iCloud.com/contacts</b> di komputer → pilih kontak → roda gigi → <b>Ekspor vCard</b>.</p>
+      <ol class="howto">
+        <li>Ekspor kontak dari HP seperti di atas, dapat file berakhiran <b>.vcf</b>.</li>
+        <li>Kembali ke sini, tekan <b>Unggah File VCF</b> dan pilih file itu.</li>
+        <li>Semua kontak di dalamnya masuk sekaligus. Nomor yang sama tidak masuk dua kali.</li>
+      </ol>
+
+      <h3 style="margin-top:20px">Contoh format VCF</h3>
+      <p class="hint">Isi file VCF terlihat seperti ini. <b>FN</b> adalah nama, <b>TEL</b> adalah nomornya.
+      Tidak perlu diketik sendiri — file ini dibuat otomatis oleh HP saat ekspor kontak:</p>
+      <pre class="vcf-ex">BEGIN:VCARD
+VERSION:3.0
+FN:Bapak Ahmad
+TEL;TYPE=CELL:+6281234567890
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Ibu Siti
+TEL;TYPE=CELL:085712345678
+END:VCARD</pre>
+      <p class="hint">Nomor boleh diawali 08, +62, atau 62 — dibersihkan otomatis.
+      Satu kontak yang punya dua nomor akan masuk dua-duanya.
+      Nomor yang sama (duplikat) dilewati.
+      Sesudah masuk, tiap kontak <b>otomatis berlabel wilayah 📍</b> dari awalan nomornya
+      dan bisa disaring per provinsi (misalnya Jawa Tengah atau Jawa Barat) pada <b>Filter wilayah</b> di daftar kontak bawah.</p>
+
+      <div class="row">
+        <button class="btn gold" type="button" id="templateBtn">⬇ Unduh Contoh VCF</button>
+        <label class="btn primary" for="vcfInput" style="cursor:pointer">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          Unggah File VCF
+        </label>
+        <input class="sr" type="file" id="vcfInput" accept=".vcf,.vcard,text/vcard,text/x-vcard,*/*" aria-label="Unggah file VCF kontak" />
+      </div>
+    </div>
+
+    <div class="card" id="menuExcel">
+      <h3>📊 Menu Impor Excel</h3>
+      <p class="hint">File Excel (.xlsx / .xls) dengan dua kolom:
+      kolom pertama <b>Nama</b>, kolom kedua <b>Nomor WhatsApp</b>.</p>
+      <div class="row">
+        <label class="btn primary" for="excelInput" style="cursor:pointer">Unggah File Excel</label>
+        <input class="sr" type="file" id="excelInput" accept=".xlsx,.xls" aria-label="Unggah file Excel kontak" />
+      </div>
+    </div>
+
+    <div class="card" id="menuManual">
+      <h3>✍️ Ketik manual satu per satu</h3>
+      <label class="f" for="mName">Nama</label>
+      <input type="text" id="mName" placeholder="Contoh: Bapak Ahmad" autocomplete="off" />
+      <label class="f" for="mPhone">Nomor WhatsApp</label>
+      <input type="tel" id="mPhone" placeholder="Contoh: 081234567890" autocomplete="off" inputmode="tel" />
+      <p class="err" id="manualErr" role="alert"></p>
+      <div class="row"><button class="btn gold" type="button" id="addBtn">+ Tambah kontak ini</button></div>
+    </div>
+
+    <div class="card">
+      <h3>Daftar kontak (<span id="listCount">0</span>)</h3>
+      <label class="f" for="filterInput">🔎 Filter nama kontak</label>
+      <div class="filter-row">
+        <input type="search" id="filterInput" placeholder="Ketik kata pada nama, misalnya: donatur" autocomplete="off" aria-describedby="filterCount" />
+        <button class="btn gold" type="button" id="clearFilterBtn" data-clear-filter style="display:none">✕ Hapus filter</button>
+      </div>
+      <p class="hint">Ketik kata, misalnya <b>donatur</b> — yang tampil hanya kontak yang <b>namanya mengandung kata itu</b>
+      (huruf besar/kecil tidak masalah), dan kelompok kirim per 4 orang di Langkah 3 mengikuti hasil filter ini saja.
+      Kontak lain <b>tidak dihapus</b> dan tanda terkirimnya tidak berubah.</p>
+      <label class="f" for="regionSelect">📍 Filter wilayah (provinsi)</label>
+      <select id="regionSelect" aria-describedby="regionNote filterCount">
+        <option value="">Semua wilayah (0 kontak)</option>
+      </select>
+      <p class="hint">Pilih provinsinya — Jawa Tengah, Jawa Barat, Jawa Timur, DKI Jakarta, Banten, DI Yogyakarta,
+      provinsi luar Jawa (Bali, Sumatera, Kalimantan, Sulawesi, Papua, dan lainnya), label wilayah besar
+      seperti “Kalimantan (provinsi belum diketahui)”, atau Belum diketahui. Yang tampil di pilihan hanya
+      kelompok yang memang ada kontaknya, beserta jumlahnya.
+      Filter wilayah ini bekerja <b>bersama</b> filter nama di atas: yang tampil dan dikirim per 4 orang
+      hanya kontak yang cocok dengan <b>keduanya</b>.</p>
+      <div class="honest" id="regionNote">
+        <b>Soal label wilayah 📍, supaya jujur:</b> kelompoknya <b>per provinsi</b> —
+        Jawa Tengah, Jawa Barat, Jawa Timur, DKI Jakarta, Banten, DI Yogyakarta, dan provinsi
+        luar Jawa seperti Bali, Aceh, Sumatera Utara, Kalimantan Timur, Sulawesi Selatan, Papua,
+        dan lainnya — karena awalan nomor tidak bisa memastikan kabupaten/kotanya.
+        Wilayah ini dibaca dari <b>awalan nomor</b> (kode HLR) semua operator
+        (Telkomsel, Indosat, XL, Axis, Tri, Smartfren), yaitu
+        <b>wilayah pendaftaran awal nomor</b> — <b>bukan tempat tinggal pemiliknya sekarang</b>,
+        karena nomor bisa dibawa pindah.
+        Jadi nomor Brebes, Slawi, Pemalang, Tegal, Pekalongan, Purwokerto, Semarang, dan Solo semuanya
+        masuk <b>Jawa Tengah</b>; Cirebon, Bandung, dan Bogor masuk <b>Jawa Barat</b>.
+        Sebagian blok awalan mencakup lebih dari satu provinsi: blok Jabodetabek dimasukkan ke
+        <b>DKI Jakarta</b>, blok Jawa Barat/Banten ke Jawa Barat kecuali awalan Serang/Banten yang
+        terdokumentasi, dan blok Jawa Tengah/DIY ke Jawa Tengah kecuali awalan Yogyakarta yang
+        terdokumentasi masuk <b>DI Yogyakarta</b>. Blok yang mencakup satu pulau/wilayah besar
+        diberi label wilayah besarnya, misalnya <b>Kalimantan (provinsi belum diketahui)</b> atau
+        <b>Sumatera (provinsi belum diketahui)</b> — itu lebih jujur daripada menebak provinsinya.
+        Jadi label ini perkiraan wilayah awal, bukan kepastian.
+        Yang masih masuk <b>Belum diketahui</b> tinggal nomor yang awalannya memang belum
+        terdokumentasi di data publik, termasuk nomor <b>by.U (0851)</b> yang nomor digital
+        nasional dan tidak terikat wilayah mana pun.
+      </div>
+      <p class="filter-count" id="filterCount" aria-live="polite"></p>
+      <div id="contactList"></div>
+      <div class="row">
+        <button class="btn primary" type="button" data-goto="2">Lanjut ke Langkah 2: Pesan →</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Cadangan data (supaya bisa lanjut lain waktu)</h3>
+      <p class="hint">Kontak, pesan, dan tanda terkirim <b>tersimpan otomatis di perangkat ini</b>, jadi bisa berhenti dan lanjut lain waktu. Untuk pindah perangkat, tekan <b>Simpan cadangan</b>, simpan file-nya di HP/komputer.
+      Besok atau di perangkat lain, tekan <b>Buka cadangan</b> dan pilih file itu — kontak, pesan, dan tanda
+      terkirim kembali persis seperti terakhir, tinggal lanjut dari yang belum terkirim.</p>
+      <div class="row">
+        <button class="btn" type="button" id="backupBtn">⬇ Simpan cadangan</button>
+        <label class="btn" for="backupInput" style="cursor:pointer">⬆ Buka cadangan</label>
+        <input class="sr" type="file" id="backupInput" accept=".json,application/json" />
+      </div>
+      <div class="row">
+        <button class="btn danger small" type="button" id="clearAllBtn">Hapus semua kontak</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LANGKAH 2 : PESAN ============ -->
+  <section class="panel" id="panel2" aria-label="Langkah 2 Pesan">
+    <div class="card">
+      <h2>Langkah 2 — Tulis pesan</h2>
+      <p class="hint">Tulis pesan teksnya. Tekan tombol <b>Sisipkan {nama}</b> supaya nama penerima
+      otomatis terisi berbeda-beda untuk tiap orang. Contoh di bawah boleh diganti seluruhnya.</p>
+      <label class="f" for="msgInput">Isi pesan</label>
+      <textarea id="msgInput"></textarea>
+      <div class="row">
+        <button class="btn gold" type="button" id="insertNameBtn">Sisipkan {nama}</button>
+        <button class="btn" type="button" id="clearMsgBtn">Kosongkan pesan</button>
+      </div>
+      <p class="hint" id="charCount"></p>
+
+      <h3 style="margin-top:22px">Contoh tampilan di WhatsApp penerima</h3>
+      <p class="hint" id="previewFor"></p>
+      <div class="preview" id="msgPreview"></div>
+
+    </div>
+
+    <div class="card" id="menuFlyer">
+      <h2>🖼️ Gambar flyer (bila ada)</h2>
+      <p class="hint">Kalau broadcast-nya memakai flyer, unggah gambarnya di sini.
+      <b>Keterangan gambarnya memakai teks pesan di atas</b> — tidak perlu menulis dua kali.</p>
+      <div class="row">
+        <label class="btn gold" for="flyerInput" style="cursor:pointer">⬆ Unggah Gambar Flyer</label>
+        <input class="sr" type="file" id="flyerInput" accept="image/*" aria-label="Unggah gambar flyer" />
+        <button class="btn danger" type="button" id="flyerRemoveBtn" style="display:none">Hapus gambar</button>
+      </div>
+      <p class="err" id="flyerErr" role="alert"></p>
+      <div id="flyerBox" style="display:none">
+        <div class="flyer-preview">
+          <img id="flyerImg" alt="Pratinjau gambar flyer yang akan dikirim" />
+          <div class="flyer-cap" id="flyerCap"></div>
+        </div>
+        <p class="flyer-meta" id="flyerMeta"></p>
+      </div>
+      <div class="honest">
+        <b>Penting, supaya tidak salah paham:</b> tautan WhatsApp (wa.me) hanya bisa membawa teks,
+        gambar <b>tidak bisa terlampir otomatis</b> lewat tautan itu. Karena itu di Langkah 3 nanti ada
+        tombol <b>Bagikan flyer</b> dan <b>Salin gambar</b> — gambarnya Anda kirim lewat menu bagikan HP
+        atau ditempel di chat WhatsApp, panduannya ada di sana. Keterangan teksnya ikut disiapkan aplikasi ini.
+      </div>
+      <p class="hint">Catatan: file cadangan data tidak menyimpan gambar flyer. Kalau membuka cadangan
+      di perangkat lain, unggah lagi gambar flyernya di sini.</p>
+      <div class="row">
+        <button class="btn" type="button" data-goto="1">← Kembali ke Kontak</button>
+        <button class="btn primary" type="button" data-goto="3">Lanjut ke Langkah 3: Kirim →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LANGKAH 3 : KIRIM ============ -->
+  <section class="panel" id="panel3" aria-label="Langkah 3 Kirim">
+    <div class="card">
+      <h2>💬 WhatsApp Web (di komputer)</h2>
+      <p class="hint">Mau membuka WhatsApp nomor radio di layar komputer untuk melihat dan membalas chat?
+      WhatsApp Web resmi <b>tidak bisa ditanam di dalam aplikasi ini</b> — WhatsApp sendiri yang
+      memblokir penanaman itu demi keamanan — jadi tombol di bawah membukanya di
+      <b>tab/jendela baru</b>.</p>
+      <div class="row">
+        <a class="btn green big" href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer">Buka WhatsApp Web ↗</a>
+      </div>
+      <ol class="howto">
+        <li>Tekan tombol hijau di atas, tab baru WhatsApp Web terbuka dan menampilkan <b>kode QR</b>.</li>
+        <li>Di HP nomor radio, buka WhatsApp → titik tiga / Pengaturan → <b>Perangkat tertaut</b> →
+        <b>Tautkan perangkat</b>, lalu arahkan kamera HP ke kode QR di layar komputer.</li>
+        <li>Sesudah tertaut, chat WhatsApp nomor radio tampil di komputer dan bisa dibalas dari sana.</li>
+      </ol>
+      <p class="hint"><b>Perlu diketahui:</b> HP nomor radio harus tetap <b>online</b> (ada internet)
+      supaya WhatsApp Web jalan, dan sesinya <b>bisa keluar sendiri</b> — kalau itu terjadi,
+      ulangi scan QR seperti di atas. Jangan pernah membagikan kode QR itu ke siapa pun,
+      karena siapa yang memindainya bisa membuka chat nomor radio.
+      Broadcast per 4 orang tetap dikirim dari aplikasi ini di bawah; WhatsApp Web hanya untuk
+      melihat dan membalas chat di komputer.</p>
+    </div>
+
+    <div class="banner info" id="filterSendBox" style="display:none" aria-live="polite">
+      <p id="filterSendText"></p>
+      <button class="btn small gold" type="button" data-clear-filter>✕ Hapus filter — tampilkan semua kontak</button>
+    </div>
+    <div class="card" id="sendWarn" style="display:none">
+      <h2>Belum siap kirim</h2>
+      <p class="hint" id="sendWarnText"></p>
+      <div class="row"><button class="btn primary" type="button" id="sendWarnBtn">Perbaiki dulu</button></div>
+    </div>
+
+    <div class="card" id="sendMain">
+      <div class="group-head">
+        <h2 id="groupTitle">Kelompok ini</h2>
+        <span class="of" id="groupOf"></span>
+      </div>
+      <p class="hint">Kirim satu per satu: tekan tombol hijau <b>Kirim via WhatsApp</b> pada nama pertama,
+      WhatsApp akan terbuka dengan pesan sudah terisi — tekan kirim di WhatsApp, lalu kembali ke sini
+      dan tekan <b>✓ Ya, sudah terkirim</b>. Sesudah 4 orang selesai, kelompok berikutnya muncul sendiri.</p>
+      <div class="row">
+        <button class="btn gold big" type="button" id="nextGroupBtn">Kirim Kelompok Berikutnya (4 orang)</button>
+      </div>
+
+      <div class="honest" id="flyerSendBox" style="display:none">
+        <b>🖼️ Broadcast ini memakai gambar flyer.</b>
+        Tautan WhatsApp hanya membawa teks — gambarnya <b>tidak terlampir otomatis</b>.
+        Pilih salah satu cara ini untuk tiap orang:
+        <ol class="howto">
+          <li><b>Cara paling mudah (HP):</b> tekan tombol emas <b>Bagikan flyer ke (nama)</b> pada kartu orangnya,
+          pilih <b>WhatsApp</b>, pilih kontaknya. Keterangan teks disiapkan aplikasi — periksa dulu di WhatsApp
+          sebelum menekan kirim, karena sebagian HP tidak meneruskan keterangan dari menu bagikan.</li>
+          <li><b>Cara tempel:</b> tekan <b>Salin gambar</b> di bawah, lalu buka chat orangnya lewat tombol
+          <b>Buka chat (teks saja)</b>, tekan lama kolom pesan → <b>Tempel</b>. Keterangannya tekan
+          <b>Salin keterangan</b> pada kartu orangnya, lalu tempel sebagai keterangan gambar sebelum kirim.</li>
+        </ol>
+        <div class="row">
+          <button class="btn" type="button" id="copyFlyerBtn">📋 Salin gambar flyer</button>
+          <button class="btn" type="button" id="downloadFlyerBtn">⬇ Unduh gambar flyer</button>
+        </div>
+        <p class="hint" id="flyerSendMeta"></p>
+      </div>
+
+      <div id="groupList"></div>
+
+      <div class="done-box" id="allDone" style="display:none">
+        <div class="big-ic" aria-hidden="true">🎉</div>
+        <h2>Alhamdulillah, semua sudah terkirim!</h2>
+        <p class="hint" id="allDoneText"></p>
+      </div>
+
+      <details class="sent-list" id="sentDetails">
+        <summary id="sentSummary">Sudah terkirim (0 orang)</summary>
+        <div id="sentList"></div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3>Laporan &amp; broadcast berikutnya</h3>
+      <p class="hint" id="reportText"></p>
+      <div class="row">
+        <button class="btn" type="button" id="reportBtn">⬇ Unduh laporan (CSV)</button>
+        <button class="btn" type="button" id="backupBtn2">⬇ Simpan cadangan</button>
+      </div>
+      <div class="row">
+        <button class="btn danger" type="button" id="resetBtn">↺ Reset tanda terkirim (mulai broadcast baru)</button>
+      </div>
+      <p class="hint">Reset hanya menghapus tanda centang — daftar kontak dan pesan tetap ada,
+      siap dikirim ulang untuk broadcast berikutnya.</p>
+      <div class="row">
+        <button class="btn" type="button" data-goto="2">← Kembali ke Pesan</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot-note">Radio GSM 98.8 FM Brebes — Selalu Dinanti, Menentramkan Hati.<br />
+  Aplikasi ini tidak mengirim pesan sendiri: tiap pesan Anda kirim manual dari nomor WhatsApp Anda.</p>
+</div>
+
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <div class="row">
+      <button class="btn" type="button" id="modalCancel">Batal</button>
+      <button class="btn primary" type="button" id="modalOk">Ya, lanjutkan</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var GROUP = 4;
+  var seq = 0;
+  function uid(){ seq += 1; return "c" + Date.now().toString(36) + seq; }
+
+  var DEFAULT_MSG = "Assalamu'alaikum warahmatullahi wabarakatuh, {nama}.\n\n" +
+    "Kami dari Radio GSM 98.8 FM Brebes ingin menyampaikan informasi berikut:\n" +
+    "[tulis isi pengumumannya di sini]\n\n" +
+    "Jazaakumullahu khairan. Radio GSM 98.8 FM Brebes — Selalu Dinanti, Menentramkan Hati.";
+
+  function sampleContacts(){
+    var names = ["Bapak Ahmad","Ibu Siti","Bapak Budi","Ibu Ani","Bapak Joko","Ibu Rina","Bapak Dedi"];
+    return names.map(function(n,i){
+      return { id:uid(), name:n+" (CONTOH)", phone:"628120000000"+(i+1), sentAt:null, pending:false, sample:true };
+    });
+  }
+
+  var state = { contacts: sampleContacts(), message: DEFAULT_MSG, step: 1, filter: "", region: "", flyer: null };
+
+  /* ---------- util ---------- */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function normalizePhone(raw){
+    var d = String(raw==null?"":raw).replace(/\D/g,"");
+    if(!d) return null;
+    if(d.indexOf("0062")===0){ d = d.slice(2); }        /* 0062 812… -> 62812… */
+    if(d.indexOf("6208")===0){ d = "62" + d.slice(3); }  /* +62 (0)812… -> 62812… */
+    if(d.indexOf("62")===0){ /* sudah format internasional */ }
+    else if(d.indexOf("0")===0){ d = "62" + d.slice(1); }
+    else if(d.indexOf("8")===0){ d = "62" + d; }
+    else return null;
+    if(d.length < 10 || d.length > 15) return null;
+    if(d.indexOf("628")!==0) return null; /* hanya nomor HP, bukan telepon rumah */
+    return d;
+  }
+  function displayPhone(p){
+    var local = "0" + p.slice(2);
+    return local.replace(/(\d{4})(?=\d)/g,"$1-");
+  }
+
+  /* ---------- wilayah provinsi dari awalan nomor (HLR) ----------
+     Label wilayah = provinsi wilayah pendaftaran awal nomor menurut blok
+     awalan (prefix operator + digit HLR) pada data HLR publik, BUKAN tempat
+     tinggal pemiliknya sekarang. Kelompoknya per provinsi karena data
+     publik tidak bisa memastikan kabupaten/kotanya (Brebes/Slawi/Pemalang
+     tidak terpisah; semuanya masuk Jawa Tengah).
+     Cara membaca, berurutan:
+     1. Awalan spesifik terdokumentasi di REGION_PREFIXES, dicocokkan dengan
+        awalan terpanjang yang cocok (longest-prefix match) pada nomor
+        lokal 08xx. Mencakup Telkomsel, Indosat, XL, Axis, Tri, Smartfren.
+     2. Cadangan blok besar di REGION_BLOCKS untuk blok yang memang
+        mencakup satu wilayah besar: digit ke-5 dan ke-6 sesudah awalan
+        operator. Blok Jabodetabek dimasukkan ke DKI Jakarta, blok
+        Jawa Barat/Banten ke Jawa Barat dan blok Jawa Tengah/DIY ke
+        Jawa Tengah (awalan Serang/Banten dan Yogyakarta yang
+        terdokumentasi sudah tertangkap langkah 1 lebih dulu). Blok yang
+        mencakup beberapa provinsi diberi label wilayah besarnya, misalnya
+        "Kalimantan (provinsi belum diketahui)", bukan ditebak provinsinya.
+     3. Sisanya Belum diketahui: nomor baru yang awalannya belum
+        terdokumentasi, dan nomor by.U 0851 yang memang nomor digital
+        nasional tidak terikat wilayah (0851 tidak diberi cadangan blok).
+     Sumber pola yang dipakai: tabel HLR publik per kota/daerah untuk
+     Telkomsel (0811-0853), Indosat (0814-0858), XL (0817-0878), Axis
+     (0831-0838), Tri (0895-0899), Smartfren (0881-0889), blok resmi
+     Telkomsel 0821, dan daftar HLR regional Telkomsel 0822/0823. */
+  var REGION_UNKNOWN = "Belum diketahui";
+  var REGION_PREFIXES = {
+    "Jawa Tengah":
+      "08224 08228 08229 081127 081128 081129 081215 081225 081226 081228 081229 081325 081326 081327 " +
+      "081329 081350 081351 081390 081391 081393 081465 081467 081565 081566 081567 081569 081665 " +
+      "081667 081705 081725 081824 081829 081901 081924 081929 082133 082134 082135 082136 082137 " +
+      "082138 082220 082221 082222 082223 082224 082225 082226 082227 082271 082272 082276 082281 " +
+      "082282 082283 082285 082286 082287 082291 082292 082293 082294 082295 082296 082298 082322 " +
+      "082323 082324 082325 082326 082327 082328 082329 083861 083862 083864 083866 085225 085226 " +
+      "085227 085229 085274 085290 085292 085293 085325 085326 085327 085329 085525 085526 085527 " +
+      "085602 085640 085728 085865 085866 088124 088126 088137 088824 088825 088826 088827 088828 " +
+      "088829 088839 088841 088864 088865 088866 088867 088868 088869 088985 089759 089768 089855 " +
+      "089860 089866 089952 089953 089956 0811260 0811261 0811262 0811263 0811264 0811265 0811281 " +
+      "0811284 0811285 0811287 0811291 0811294 0811295 0812255 0812258 0812259 0812266 0812267 0812268 " +
+      "0812297 0812298 0812299 0813268 0813269 0813516 0813517 0813518 0813519 0813939 0815420 0815421 " +
+      "0815423 0815424 0815697 0815698 0815783 0815784 0816664 0817024 0817025 0817028 0817044 0817045 " +
+      "0817054 0817061 0817062 0817063 0817064 0817283 0817946 0817947 0817948 0817949 0818286 0818287 " +
+      "0818288 0818289 0819034 0819038 0819046 0821331 0821332 0821334 0838618 0838619 0856260 0856261 " +
+      "0856262 0856263 0856264 0856278 0856279 0856281 0856425 0856476 0858670 0858671 0858672 0858673 " +
+      "0858690 0858693 0858698 0859446 0877360 0877361 0877362 0877363 0877368 0877369 0878310 0878370 " +
+      "0878371 0878374 0888019 0888024 0888025 0888026 0888027 0888028 0888029 0888039 0888060 0888061 " +
+      "0888062 0888064 0888065 0888066 0888067 0888068 0888400 0888401 0888402 0888403 0888404 0888540 " +
+      "0888541 0888542 0888543 0888567 0888568 0888569 0888595 0888596 0888597 0888598 0888599 0899961 " +
+      "08180012 08180122 08180131 08180165 08180188 08191500 08880690 08880691 08880692 08880693 " +
+      "08880694",
+    "Jawa Barat":
+      "08212 08220 08223 08225 08226 08992 081111 081120 081121 081122 081123 081124 081211 081214 " +
+      "081220 081221 081222 081223 081224 081313 081320 081321 081322 081323 081324 081394 081395 " +
+      "081460 081463 081464 081560 081563 081564 081642 081660 081663 081664 081702 081720 081721 " +
+      "081723 081740 081742 081743 081762 081790 081810 081820 081821 081822 081823 081842 081861 " +
+      "081862 081863 081864 081920 082115 082116 082117 082118 082119 082127 082130 082140 082145 " +
+      "082146 082147 082148 082149 082150 082155 082156 082157 082158 082159 082185 082187 082214 " +
+      "082215 082216 082217 082218 082219 082262 082263 082264 082266 082267 082315 082316 082317 " +
+      "082318 082319 082320 082321 083810 083814 083816 083817 083818 083819 083823 083825 083826 " +
+      "083827 083828 083829 085211 085213 085220 085221 085222 085223 085224 085294 085311 085313 " +
+      "085320 085321 085322 085323 085324 085520 085521 085522 085523 085620 085621 085622 085623 " +
+      "085624 085659 085720 085721 085722 085723 085724 085759 085860 085861 085863 087770 087821 " +
+      "087822 087870 088120 088122 088123 088218 088820 088821 088822 088823 088860 088862 088863 " +
+      "088882 088893 088894 088973 089655 089660 089662 089757 089777 089869 089873 089878 089888 " +
+      "089955 089963 089977 089979 0811126 0811127 0811128 0811129 0811201 0811202 0811207 0811211 " +
+      "0811212 0812126 0812127 0812128 0812129 0812227 0812228 0812229 0813117 0813118 0813119 0817046 " +
+      "0817068 0817069 0817906 0817907 0817909 0817927 0817928 0817929 0818023 0818029 0818049 0819093 " +
+      "0819094 0819104 0819105 0819106 0819108 0819109 0819122 0819124 0819312 0819313 0819314 0822677 " +
+      "0822678 0822679 0856621 0856624 0858620 0858626 0858640 0858641 0858642 0858643 0859232 0859253 " +
+      "0877720 0877721 0877727 0877728 0877729 0878200 0878201 0878202 0878203 0878204 0888018 0888020 " +
+      "0888021 0888022 0888023 0888063 0888082 0888093 0888094 0888095 0888955 0888956 0888957 0888958 " +
+      "0888959 08180190 08952243",
+    "Jawa Timur":
+      "08585 08978 081130 081131 081132 081133 081134 081135 081136 081137 081216 081217 081230 081231 " +
+      "081232 081233 081234 081235 081330 081331 081332 081333 081334 081353 081354 081355 081455 " +
+      "081459 081555 081559 081655 081659 081703 081730 081731 081732 081831 081832 081833 081834 " +
+      "081837 081839 081850 081851 081852 081853 081857 081858 081859 081938 082139 082141 082142 " +
+      "082143 082228 082229 082230 082231 082232 082233 082234 082330 082331 082332 082333 082334 " +
+      "082335 082336 082337 082338 083156 083835 083837 083838 083839 083850 083851 083853 083854 " +
+      "083855 083856 083857 083858 083859 083860 085230 085231 085232 085233 085234 085235 085236 " +
+      "085257 085258 085259 085330 085331 085332 085333 085334 085335 085336 085530 085531 085532 " +
+      "085533 085536 085630 085631 085632 085633 085634 085635 085648 085730 085731 085732 085733 " +
+      "085734 085735 085736 085753 085815 085816 085931 085932 085933 085958 085968 087712 087750 " +
+      "087751 087752 087753 087754 088131 088830 088831 088832 088833 088834 088835 088836 088837 " +
+      "088838 088848 088849 088850 088851 088852 088853 088855 088857 088858 088870 088871 089667 " +
+      "089670 089676 089677 089703 089705 089706 089707 089734 089833 089834 089835 089836 089837 " +
+      "089838 089839 089903 089933 089934 089935 089936 089937 089938 089939 0811302 0811303 0811313 " +
+      "0811331 0817047 0817048 0817049 0817050 0817051 0817052 0817053 0817065 0817413 0817967 0817968 " +
+      "0819135 0819374 0819378 0819387 0831551 0856450 0856451 0856452 0856454 0856455 0856456 0856460 " +
+      "0856461 0856550 0856551 0856552 0856554 0888014 0888015 0888016 0888017 0888030 0888031 0888032 " +
+      "0888033 0888034 0888035 0888036 0888037 0888038 0888048 0888049 0888050 0888051 0888052 0888053 " +
+      "0888054 0888055 0888056 0888057 0888058 0888059 0888405 0888406 0888407 0888408 0888409 0888544 " +
+      "0888545 0888546 0888547 0888548 0888549 0888560 0888561 0888562 0888563 0888564 0888565 0888566 " +
+      "0888590 0888591 0888592 0888593 0888594 08180145 08180146 08180160 08180194 08191330 08191340 " +
+      "08191380 08191390 08880695 08880696 08880697 08880698 08880699",
+    "DKI Jakarta":
+      "08110 08118 08119 08120 08128 08129 08130 08138 08139 08140 08150 08151 08158 08159 08160 08161 " +
+      "08170 08171 08174 08177 08178 08218 08219 08388 08389 08528 08551 08567 08571 08578 08579 08581 " +
+      "08588 08589 08788 08810 08812 08963 08964 08972 08979 08989 08996 08998 08999 081110 081113 " +
+      "081114 081115 081116 081117 081118 081119 081210 081213 081218 081219 081310 081311 081314 " +
+      "081315 081316 081317 081318 081319 081358 081574 081648 081700 081701 081707 081708 081709 " +
+      "081711 081712 081713 081714 081715 081716 081717 081718 081719 081748 081749 081760 081763 " +
+      "081764 081765 081766 081767 081768 081769 081791 081798 081799 081800 081801 081806 081807 " +
+      "081808 081811 081812 081813 081814 081815 081816 081817 081818 081819 081840 081841 081847 " +
+      "081848 081849 081860 081865 081866 081867 081868 081869 082110 082111 082112 082113 082114 " +
+      "082210 082211 082212 082213 082260 082261 082310 082311 082312 082313 082314 085210 085214 " +
+      "085215 085216 085217 085218 085219 085310 085314 085315 085316 085317 085318 085319 085610 " +
+      "085611 085613 085614 085678 085921 085959 087877 087878 088810 088811 088812 088813 088814 " +
+      "088815 088816 088817 088818 088819 088861 088880 088881 088883 088884 088885 088886 088887 " +
+      "088888 088889 088890 088891 088896 088897 088898 088899 089867 089900 089916 0819050 0819051 " +
+      "0819052 0819053 0819054 0819055 0819056 0819057 0819058 0819059 0856207 0858463 0859205 0859206 " +
+      "0859207 0859208 0859681 0888010 0888011 0888013 0888080 0888081 0888083 0888084 0888085 0888086 " +
+      "0888087 0888088 0888089 0888090 0888091 0888096 0888097 0888098 0888099 0888950 0888951 0888952 " +
+      "0888953 0888954 08180007 08180008 08180105 08180106 08180117 08180118 08180119 08180127 " +
+      "08180129 08180135 08180138 08180141 08180157 08180166 08180193",
+    "Banten":
+      "081112 081212 081312 082180 082184 082252 082253 082254 083812 085212 085312 0822674 0822675 " +
+      "0822676",
+    "DI Yogyakarta":
+      "08227 081125 081126 081227 081328 081468 081568 081668 083868 083869 085228 085291 085328 " +
+      "085628 085629 085639 085643 085725 085726 085729 085741 085742 085743 085868 089880 089881 " +
+      "089882 089883 089950 089951 089954 089985 089995 0811282 0811283 0811286 0811292 0811293 " +
+      "0812269 0812294 0812295 0812296 0817040 0817041 0817042 0856254",
+    "Bali":
+      "081138 081139 081236 081238 081239 081337 081338 081457 081547 081557 081657 082144 083117 " +
+      "083118 083119 083881 083883 085237 085238 085253 085637 089722 089898 089911 089912 089932 " +
+      "0813530 0813531 0813532 0813533 0899018",
+    "Nusa Tenggara Barat":
+      "081237 083129 085239 085339 0811390 0811391 0812378 0813395 0813396 0813397 0813398 0813399 " +
+      "08123820 08123821",
+    "Nusa Tenggara Timur":
+      "081339 0811381 0811382 0811383 0811384 0812379",
+    "Aceh":
+      "081167 081168 081268 081269 081360 081434 081534 081634 082162 083188 083189 085260 089841 " +
+      "0855600 0856600 0856641 0858341 0858342",
+    "Sumatera Utara":
+      "081160 081161 081162 081163 081164 081165 081260 081261 081262 081263 081264 081265 081361 " +
+      "081362 081370 081430 081530 081630 082160 082161 082165 083191 083193 083196 083198 083398 " +
+      "085261 085262 085296 085297 085658 089828 089829 089845 089848 0858338 0895351 0895613",
+    "Sumatera Barat":
+      "081166 081266 081267 081363 081435 081535 081635 082169 082170 083180 083181 085263 085766 " +
+      "0811602 0811603 0858353 0858354",
+    "Riau":
+      "081175 081176 081275 081276 081365 081371 081437 081537 081637 082172 083185 083186 083378 " +
+      "085265 085270 085271 085272 0811690 0811706 0811707 0811708 0811709 0812750 0812759 0813575 " +
+      "0813576 0813577 0813578 0813579 0813650 0813651 0856582 0858373 0858374",
+    "Kepulauan Riau":
+      "081169 081170 081177 081270 081277 081364 081372 081436 081536 081636 082171 083183 083372 " +
+      "083873 085264 089766 089840 089966 089983 0813643 0813644 0813645 0813646 0833720",
+    "Jambi":
+      "081174 081274 081366 083171 085266 0856642 0857277 0899880",
+    "Sumatera Selatan":
+      "081171 081178 081271 081273 081278 081357 081359 081367 081373 081438 081532 081538 081632 " +
+      "081638 082175 082176 082181 082182 082183 083176 083177 085267 085268 085273 085275 085276 " +
+      "085277 085278 085667 089822 089823 089923 089944 0821800 0821840 0858380",
+    "Bengkulu":
+      "081173 081368 081439 081539 081639 082173 085772 0858390",
+    "Lampung":
+      "081172 081179 081272 081279 081369 081440 081540 081640 082177 082186 083169 083170 085269 " +
+      "085279 085669 085769 089842 089922 0813590 0813591 0813592 0813593 0821850 0858400 0858401 " +
+      "0858407",
+    "Kepulauan Bangka Belitung":
+      "085295 0811717 0812717 0812734 0812739 0813677 0813680 0813681 0813688",
+    "Kalimantan Barat":
+      "081156 081157 081253 081256 081257 081259 081345 081422 081522 081622 082152 085245 085252 " +
+      "089851 089852 0821590",
+    "Kalimantan Tengah":
+      "081152 081252 085250 085350 089850 0812507 0812508 0812509 0813490 0813491 0813492 0821490 " +
+      "0821560",
+    "Kalimantan Selatan":
+      "081150 081151 081250 081251 081348 081349 081356 081421 081521 081621 085248 085249 085651 " +
+      "089861 0821480 0821550",
+    "Kalimantan Timur":
+      "081153 081154 081155 081158 081159 081254 081255 081258 081346 081347 081420 081520 081620 " +
+      "082151 085246 085247 085251 085653 089708 089859 0813467 0813468 0813469 0821500 0821570 " +
+      "0821580 0856521 0899875",
+    "Kalimantan Utara":
+      "0812540",
+    "Sulawesi Selatan":
+      "081141 081142 081144 081146 081241 081242 081246 081342 081343 081424 081425 081524 081525 " +
+      "081624 081625 082188 082195 085242 085254 085255 085655 089818 089915 089925 0813433 0813434 " +
+      "0821870",
+    "Sulawesi Utara":
+      "081143 081243 081244 081340 081352 082189 082190 085240 085256 085298",
+    "Sulawesi Tengah":
+      "081145 081245 081341 082192",
+    "Sulawesi Tenggara":
+      "081140 081240 082191 085241 085341 0812455 0812456 0812457 0812458 0812459 0813415 0813416 " +
+      "0813417 0813418 0813419",
+    "Maluku":
+      "081147 081426 081526 081626 082197 085243 085343 085558 0813430 0813431 0813432 0813567 0813568 " +
+      "0813569 08569680",
+    "Maluku Utara":
+      "081247 0813408 0813409",
+    "Papua":
+      "081148 081149 081248 081249 081344 082198 082199 085244 085354 085696 0811485 0811486 0811487 " +
+      "0812482 0812483 0813564 0813565 0813566 08124825 08124826 08124827 08124828 08124829 08124835 " +
+      "08124836 08124837 08124838 08124839",
+    "Kalimantan (provinsi belum diketahui)":
+      "08582 085650",
+    "Sumatera (provinsi belum diketahui)":
+      "08583 085664 0819280 0819300 0819969 0819970 0819971 0819972 0859706 0859711 0877960 0877961 " +
+      "0877980 0877981 0877989 0878970 0878971 0878972 0878973 0878974 0878975 0878976 0878977 0878978 " +
+      "0878979 0878985 08180002 08180126 08180164 08192810 08192811 08192812",
+    "Sumatera bagian utara (provinsi belum diketahui)":
+      "088872 088873 088874 088875 088876 088877 088878 088879 0888071 0888072 0888073 0888074 0888075 " +
+      "0888076 0888077 0888078 0888079",
+    "Sumatera bagian selatan (provinsi belum diketahui)":
+      "08584",
+    "Bali/Nusa Tenggara (provinsi belum diketahui)":
+      "081734 081735 081736 081747 081755 081756 081757 081797 081835 081836 081854 081855 081856 " +
+      "085737 085738 085739 0817066 0817067 0817419 0818036 0818037 0818052 0818053 0818054 0818057 " +
+      "0819161 0819162 0819163 0819164 0819165 0819166 0819167 0819330 0877625 0877626 0877627 0877628 " +
+      "0877629 0878630 0878631 0878632 08180005 08180006 08180009 08180056 08180111 08180124 08180136 " +
+      "08180140 08180147 08180185 08193310 08193311"
+  };
+  /* Tambahan awalan generasi baru yang terdokumentasi (Tri 0895, Axis 0832, XL 0819). */
+  REGION_PREFIXES["Sumatera Utara"] += " 08956 08953 0819332 08193340 081961";
+  REGION_PREFIXES["Jawa Barat"] += " 08952 081910 0819129 0819472 081943";
+  REGION_PREFIXES["Jawa Timur"] += " 08320 08321 08322 08323 08324 08325 0819389 081946 081949 081973 081977 081931 081934 081937 081938 081944 081945";
+  REGION_PREFIXES["DKI Jakarta"] += " 08326 08327 08328 08329 0819341 08197 081970 081971 08199 081908 081919 081918";
+  REGION_PREFIXES["Jawa Tengah"] += " 08191520 08191521 08191522 08191523 08191524 0819047 0819028 081924 081929 0819250";
+  REGION_PREFIXES["Kalimantan (provinsi belum diketahui)"] += " 08193373 08193374 08193375 08193376 08193377 08193378 08193379 08193380 08193381 0819345 081951 0819525 0819527 0819528 08195235 0819543 0819544 0819550";
+  REGION_PREFIXES["Bali/Nusa Tenggara (provinsi belum diketahui)"] += " 0819363 0819364 0819365 0819366 0819156 08191570 08191571 08191572 08191593 08191594 08191595 08191596 08191597 08191598 08191599 0819160 0819170 0819171 0819172 081907";
+  REGION_PREFIXES["Sulawesi (provinsi belum diketahui)"] = (REGION_PREFIXES["Sulawesi (provinsi belum diketahui)"] || "") + "0819433 0819436 08193390 08193391";
+  REGION_PREFIXES["Sumatera bagian tengah (provinsi belum diketahui)"] = (REGION_PREFIXES["Sumatera bagian tengah (provinsi belum diketahui)"] || "") + "08193351 08193352 08193353 08193354 0819474 0819475 08197354 08197355 08197356 08197357 081975 0819775";
+  REGION_PREFIXES["Kepulauan Riau"] += " 081922";
+  REGION_PREFIXES["Sulawesi Selatan"] += " 081941";
+  REGION_PREFIXES["Sumatera Selatan"] += " 081948";
+  var REGION_TABLE = [];
+  Object.keys(REGION_PREFIXES).forEach(function(label){
+    REGION_PREFIXES[label].split(" ").forEach(function(prefix){
+      if(prefix) REGION_TABLE.push([prefix, label]);
+    });
+  });
+  /* Awalan terpanjang diperiksa lebih dulu, jadi cocok pertama langsung menang. */
+  REGION_TABLE.sort(function(a,b){ return b[0].length - a[0].length; });
+  /* Cadangan blok besar: [awalan operator, HLR terkecil, HLR terbesar, label].
+     HLR = dua digit sesudah awalan operator (digit ke-5 dan ke-6). */
+  var REGION_BLOCKS = [
+    /* Telkomsel klasik 0811/0812/0813/0852/0853 */
+    ["0811",20,24,"Jawa Barat"],["0812",20,24,"Jawa Barat"],["0813",20,24,"Jawa Barat"],
+    ["0852",20,24,"Jawa Barat"],["0853",20,24,"Jawa Barat"],
+    ["0811",25,29,"Jawa Tengah"],["0812",25,29,"Jawa Tengah"],["0813",25,29,"Jawa Tengah"],
+    ["0852",25,29,"Jawa Tengah"],["0853",25,29,"Jawa Tengah"],
+    ["0811",30,36,"Jawa Timur"],["0812",30,36,"Jawa Timur"],["0813",30,36,"Jawa Timur"],
+    ["0852",30,36,"Jawa Timur"],["0853",30,36,"Jawa Timur"],
+    ["0811",37,39,"Bali/Nusa Tenggara (provinsi belum diketahui)"],
+    ["0812",37,39,"Bali/Nusa Tenggara (provinsi belum diketahui)"],
+    ["0813",37,39,"Bali/Nusa Tenggara (provinsi belum diketahui)"],
+    ["0852",37,39,"Bali/Nusa Tenggara (provinsi belum diketahui)"],
+    ["0853",37,39,"Bali/Nusa Tenggara (provinsi belum diketahui)"],
+    ["0811",40,49,"Sulawesi/Papua/Maluku (provinsi belum diketahui)"],
+    ["0812",40,49,"Sulawesi/Papua/Maluku (provinsi belum diketahui)"],
+    ["0811",50,59,"Kalimantan (provinsi belum diketahui)"],
+    ["0812",50,59,"Kalimantan (provinsi belum diketahui)"],
+    ["0811",60,79,"Sumatera (provinsi belum diketahui)"],
+    ["0812",60,79,"Sumatera (provinsi belum diketahui)"],
+    ["0813",60,79,"Sumatera (provinsi belum diketahui)"],
+    ["0852",60,79,"Sumatera (provinsi belum diketahui)"],
+    ["0853",60,79,"Sumatera (provinsi belum diketahui)"],
+    /* Telkomsel 0821: blok resmi per wilayah besar */
+    ["0821",10,14,"DKI Jakarta"],["0821",15,32,"Jawa Barat"],
+    ["0821",33,38,"Jawa Tengah"],["0821",39,43,"Jawa Timur"],
+    ["0821",44,47,"Bali/Nusa Tenggara (provinsi belum diketahui)"],
+    ["0821",48,59,"Kalimantan (provinsi belum diketahui)"],
+    ["0821",60,68,"Sumatera bagian utara (provinsi belum diketahui)"],
+    ["0821",69,74,"Sumatera bagian tengah (provinsi belum diketahui)"],
+    ["0821",75,86,"Sumatera bagian selatan (provinsi belum diketahui)"],
+    ["0821",87,96,"Sulawesi (provinsi belum diketahui)"],
+    ["0821",97,99,"Papua/Maluku (provinsi belum diketahui)"],
+    /* Telkomsel 0822/0823: daftar HLR regional */
+    ["0822",14,19,"Jawa Barat"],["0822",20,27,"Jawa Tengah"],["0822",28,34,"Jawa Timur"],
+    ["0823",15,21,"Jawa Barat"],["0823",22,29,"Jawa Tengah"],["0823",30,38,"Jawa Timur"],
+    /* Indosat 0814/0815/0816/0855/0856/0857/0858 */
+    ["0814",0,19,"DKI Jakarta"],["0815",0,19,"DKI Jakarta"],["0816",0,19,"DKI Jakarta"],
+    ["0855",10,19,"DKI Jakarta"],["0855",30,39,"Jawa Timur"],
+    ["0856",10,19,"DKI Jakarta"],["0856",30,39,"Jawa Timur"],["0856",70,79,"DKI Jakarta"],
+    ["0857",10,19,"DKI Jakarta"],["0857",30,36,"Jawa Timur"],
+    ["0858",10,19,"DKI Jakarta"],["0858",50,59,"Jawa Timur"],
+    /* XL 0818: digit ke-5 menentukan wilayah besar */
+    ["0818",0,9,"Bali/Nusa Tenggara (provinsi belum diketahui)"],
+    ["0818",10,19,"Jawa Barat"],["0818",20,29,"Jawa Tengah"],
+    ["0818",30,39,"Bali/Nusa Tenggara (provinsi belum diketahui)"],
+    ["0818",40,49,"DKI Jakarta"],["0818",50,59,"Jawa Timur"],
+    ["0818",60,69,"Jawa Barat"],["0818",70,99,"DKI Jakarta"],
+    /* XL 0877/0878 */
+    ["0877",50,59,"Jawa Timur"],["0877",70,77,"Jawa Barat"],
+    ["0877",78,79,"Sumatera (provinsi belum diketahui)"],
+    ["0877",90,99,"Sumatera (provinsi belum diketahui)"],
+    ["0878",20,29,"Jawa Barat"],["0878",30,39,"Jawa Tengah"],
+    /* Axis 0831 */
+    ["0831",0,59,"Jawa Timur"]
+  ];
+  /* Urutan tampil pilihan wilayah: Jawa Tengah dulu, lalu provinsi lain,
+     label wilayah besar, Belum diketahui selalu terakhir. */
+  var REGION_PRIORITY = ["Jawa Tengah", "Jawa Barat", "Jawa Timur", "DKI Jakarta", "Banten", "DI Yogyakarta", "Bali", "Nusa Tenggara Barat", "Nusa Tenggara Timur", "Aceh", "Sumatera Utara", "Sumatera Barat", "Riau", "Kepulauan Riau", "Jambi", "Sumatera Selatan", "Bengkulu", "Lampung", "Kepulauan Bangka Belitung", "Kalimantan Barat", "Kalimantan Tengah", "Kalimantan Selatan", "Kalimantan Timur", "Kalimantan Utara", "Sulawesi Selatan", "Sulawesi Utara", "Sulawesi Tengah", "Sulawesi Tenggara", "Gorontalo", "Sulawesi Barat", "Maluku", "Maluku Utara", "Papua", "Kalimantan (provinsi belum diketahui)", "Sulawesi (provinsi belum diketahui)", "Sumatera (provinsi belum diketahui)", "Sumatera bagian utara (provinsi belum diketahui)", "Sumatera bagian tengah (provinsi belum diketahui)", "Sumatera bagian selatan (provinsi belum diketahui)", "Bali/Nusa Tenggara (provinsi belum diketahui)", "Sulawesi/Papua/Maluku (provinsi belum diketahui)", "Papua/Maluku (provinsi belum diketahui)"];
+  /* Label kelompok lama (per kabupaten/kota) pada file cadangan lama,
+     dipetakan ke provinsinya supaya filter tersimpan tetap nyambung. */
+  var OLD_REGION_LABELS = {
+    "Tegal (termasuk Brebes/Slawi)":"Jawa Tengah", "Pekalongan":"Jawa Tengah",
+    "Purwokerto/Banyumas":"Jawa Tengah", "Semarang":"Jawa Tengah",
+    "Solo/Surakarta":"Jawa Tengah", "Cilacap":"Jawa Tengah", "Kebumen":"Jawa Tengah",
+    "Wonosobo":"Jawa Tengah", "Magelang":"Jawa Tengah", "Kudus":"Jawa Tengah",
+    "Pati":"Jawa Tengah", "Kendal":"Jawa Tengah", "Salatiga":"Jawa Tengah",
+    "Klaten":"Jawa Tengah", "Boyolali":"Jawa Tengah", "Blora":"Jawa Tengah",
+    "Purwodadi/Grobogan":"Jawa Tengah",
+    "Cirebon":"Jawa Barat", "Bandung":"Jawa Barat", "Tasikmalaya":"Jawa Barat",
+    "Karawang":"Jawa Barat", "Bogor":"Jawa Barat", "Sukabumi":"Jawa Barat",
+    "Purwakarta":"Jawa Barat", "Cianjur":"Jawa Barat",
+    "Surabaya":"Jawa Timur", "Malang":"Jawa Timur", "Jember":"Jawa Timur",
+    "Madiun":"Jawa Timur", "Jawa Timur (kota belum diketahui)":"Jawa Timur",
+    "Jakarta/Jabodetabek":"DKI Jakarta", "Serang/Banten":"Banten",
+    "Yogyakarta":"DI Yogyakarta",
+    "Jawa Barat/Banten (kota belum diketahui)":"Jawa Barat",
+    "Jawa Tengah/DIY (kota belum diketahui)":"Jawa Tengah",
+    "Bali/Nusa Tenggara (kota belum diketahui)":"Bali/Nusa Tenggara (provinsi belum diketahui)"
+  };
+  function regionOf(phone){
+    var local = "0" + String(phone || "").slice(2);
+    for(var i=0;i<REGION_TABLE.length;i++){
+      if(local.indexOf(REGION_TABLE[i][0]) === 0) return REGION_TABLE[i][1];
+    }
+    var op = local.slice(0,4), hlr = Number(local.slice(4,6));
+    for(var j=0;j<REGION_BLOCKS.length;j++){
+      var b = REGION_BLOCKS[j];
+      if(b[0] === op && hlr >= b[1] && hlr <= b[2]) return b[3];
+    }
+    return REGION_UNKNOWN;
+  }
+  /* Kontak contoh nomornya tidak asli, jadi wilayahnya Belum diketahui. */
+  function contactRegion(c){ return c.sample ? REGION_UNKNOWN : regionOf(c.phone); }
+  function regionTag(c){
+    return '<span class="tag region">📍 ' + esc(contactRegion(c)) + '</span>';
+  }
+  function fmtWhen(iso){
+    try{
+      return new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short",year:"numeric",
+        hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}).format(new Date(iso)) + " WIB";
+    }catch(e){ return iso; }
+  }
+  function initials(name){
+    var parts = String(name||"?").replace(/\(CONTOH\)/gi,"").trim().split(/\s+/);
+    var a = (parts[0]||"?").charAt(0), b = parts.length>1 ? parts[1].charAt(0) : "";
+    return (a+b).toUpperCase();
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3600);
+  }
+  var modalCb = null;
+  function confirmBox(title, text, okLabel, cb){
+    $("modalTitle").textContent = title;
+    $("modalText").textContent = text;
+    $("modalOk").textContent = okLabel || "Ya, lanjutkan";
+    modalCb = cb;
+    $("modalBg").classList.add("show");
+    $("modalOk").focus();
+  }
+  function closeModal(){ $("modalBg").classList.remove("show"); modalCb = null; }
+  $("modalCancel").addEventListener("click", closeModal);
+  $("modalBg").addEventListener("click", function(e){ if(e.target===this) closeModal(); });
+  $("modalOk").addEventListener("click", function(){ var cb = modalCb; closeModal(); if(cb) cb(); });
+
+  function download(filename, content, type){
+    var blob = new Blob([content], {type:type||"text/plain;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  function stamp(){
+    var d = new Date();
+    function p(n){ return (n<10?"0":"")+n; }
+    return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes());
+  }
+
+  /* ---------- turunan state ---------- */
+  function sentList(){ return state.contacts.filter(function(c){ return !!c.sentAt; }); }
+  function unsentList(){ return state.contacts.filter(function(c){ return !c.sentAt; }); }
+  /* Filter nama + filter wilayah bekerja bersama (keduanya harus cocok):
+     hanya kontak yang namanya mengandung kata filter DAN wilayah awal
+     nomornya sama dengan kelompok terpilih. Filter tidak menghapus kontak
+     lain dan tidak mengubah tanda terkirim siapa pun. */
+  function filterQuery(){ return state.filter.trim().toLowerCase(); }
+  function nameFilterActive(){ return filterQuery() !== ""; }
+  function regionFilterActive(){ return state.region !== ""; }
+  function filterActive(){ return nameFilterActive() || regionFilterActive(); }
+  /* Keterangan filter yang aktif, untuk teks di layar, misalnya:
+     nama mengandung “donatur” dan wilayah Jawa Tengah */
+  function filterDesc(){
+    var parts = [];
+    if(nameFilterActive()) parts.push("nama mengandung \u201c" + state.filter.trim() + "\u201d");
+    if(regionFilterActive()) parts.push("wilayah " + state.region);
+    return parts.join(" dan ");
+  }
+  function filteredContacts(){
+    var q = filterQuery();
+    return state.contacts.filter(function(c){
+      if(q && c.name.toLowerCase().indexOf(q) < 0) return false;
+      if(state.region && contactRegion(c) !== state.region) return false;
+      return true;
+    });
+  }
+  function filteredUnsent(){ return filteredContacts().filter(function(c){ return !c.sentAt; }); }
+  function groupList(){ return filteredUnsent().slice(0, GROUP); }
+
+  /* ---------- render ---------- */
+  var bcLocalReady = false;
+  function persistLocal(){
+    if(!bcLocalReady) return;
+    try{
+      localStorage.setItem("bcWhatsappGsmAdmin", JSON.stringify({
+        message:state.message, filter:state.filter, region:state.region,
+        contacts:state.contacts.map(function(c){
+          return {name:c.name, phone:c.phone, sentAt:c.sentAt, sample:!!c.sample};
+        })
+      }));
+    }catch(e){}
+  }
+  function render(){
+    persistLocal();
+    var total = state.contacts.length, sent = sentList().length, left = total - sent;
+    $("sumSent").textContent = sent;
+    $("sumLeft").textContent = left;
+    $("sumTotal").textContent = total;
+    var pct = total ? Math.round(sent/total*100) : 0;
+    $("progFill").style.width = pct + "%";
+    $("progBar").setAttribute("aria-valuenow", pct);
+    $("sumPct").textContent = (total===0 ? "Belum ada kontak. Masukkan kontak di Langkah 1."
+      : (left===0 ? "Selesai — semua " + total + " kontak sudah terkirim (100%)."
+                  : "Kemajuan " + pct + "% — masih " + left + " orang lagi, dikirim 4 orang sekali kelompok."))
+      + (filterActive() && total>0 ? " Ringkasan di atas keseluruhan semua kontak, bukan hanya hasil filter." : "");
+    $("badgeKontak").textContent = total;
+    $("badgeKirim").textContent = sent + "/" + total;
+    $("sampleBanner").style.display = state.contacts.some(function(c){return c.sample;}) ? "" : "none";
+    renderRegionOptions();
+    renderContactList();
+    renderPreview();
+    renderSend();
+  }
+
+  function statusTag(c){
+    if(c.sentAt) return '<span class="tag sent">✓ Sudah terkirim</span>' +
+      '<span class="sent-when">' + esc(fmtWhen(c.sentAt)) + '</span>';
+    if(c.pending) return '<span class="tag">⏳ WhatsApp sudah dibuka — menunggu tanda terkirim</span>';
+    return '<span class="tag">Belum terkirim</span>';
+  }
+
+  /* Pilihan filter wilayah: provinsi yang ada beserta jumlahnya.
+     Urut: Jawa Tengah, Jawa Barat, Jawa Timur, DKI Jakarta, Banten,
+     DI Yogyakarta, lalu kelompok lain, Belum diketahui terakhir.
+     Bila kelompok terpilih sudah tidak ada, kembali ke Semua wilayah. */
+  function renderRegionOptions(){
+    var counts = {};
+    state.contacts.forEach(function(c){
+      var r = contactRegion(c);
+      counts[r] = (counts[r] || 0) + 1;
+    });
+    if(state.region && !counts[state.region]) state.region = "";
+    var labels = Object.keys(counts).sort(function(a,b){
+      if(a === REGION_UNKNOWN) return 1;
+      if(b === REGION_UNKNOWN) return -1;
+      var pa = REGION_PRIORITY.indexOf(a), pb = REGION_PRIORITY.indexOf(b);
+      if(pa > -1 || pb > -1){
+        if(pa < 0) return 1;
+        if(pb < 0) return -1;
+        return pa - pb;
+      }
+      if(counts[b] !== counts[a]) return counts[b] - counts[a];
+      return a < b ? -1 : 1;
+    });
+    var sel = $("regionSelect");
+    sel.innerHTML = '<option value="">Semua wilayah (' + state.contacts.length + ' kontak)</option>' +
+      labels.map(function(label){
+        return '<option value="' + esc(label) + '">📍 ' + esc(label) +
+          ' (' + counts[label] + ' kontak)</option>';
+      }).join("");
+    sel.value = state.region;
+  }
+
+  function renderContactList(){
+    var total = state.contacts.length;
+    var list = filteredContacts();
+    var active = filterActive();
+    $("listCount").textContent = active ? list.length + " dari " + total : total;
+    $("clearFilterBtn").style.display = active ? "" : "none";
+    $("filterCount").textContent = total===0 ? "Belum ada kontak."
+      : active ? "Menampilkan " + list.length + " dari " + total +
+          " kontak yang cocok dengan filter: " + filterDesc() + "."
+      : "Menampilkan semua " + total + " kontak. Ketik kata di kotak filter nama (misalnya donatur) " +
+        "atau pilih kelompok wilayah di atas untuk menampilkan sebagian saja.";
+    var box = $("contactList");
+    if(total===0){
+      box.innerHTML = '<div class="empty"><div class="big-ic">👥</div><p>Belum ada kontak.<br/>Unggah file VCF/Excel atau ketik manual di atas.</p></div>';
+      return;
+    }
+    if(list.length===0){
+      box.innerHTML = '<div class="empty"><div class="big-ic">🔍</div>' +
+        '<p><b>Tidak ada kontak yang cocok dengan filter: ' + esc(filterDesc()) + '.</b><br/>' +
+        'Kontak lain tidak dihapus dan tanda terkirimnya tidak berubah — mereka hanya tidak ditampilkan selama filter ini aktif.</p>' +
+        '<button class="btn gold small" type="button" data-clear-filter>✕ Hapus filter — tampilkan semua ' + total + ' kontak</button></div>';
+      return;
+    }
+    box.innerHTML = list.map(function(c){
+      return '<div class="contact' + (c.sentAt?" sent":c.pending?" pending":"") + '">' +
+        '<div class="avatar" aria-hidden="true">' + esc(initials(c.name)) + '</div>' +
+        '<div class="c-main"><div class="c-name">' + esc(c.name) + '</div>' +
+        '<div class="c-phone">' + esc(displayPhone(c.phone)) + '</div>' +
+        regionTag(c) +
+        (c.sample ? '<span class="tag sample">Kontak contoh</span> ' : '') + statusTag(c) +
+        '</div>' +
+        '<button class="del" type="button" data-del="' + c.id + '" aria-label="Hapus kontak ' + esc(c.name) + '">🗑</button>' +
+      '</div>';
+    }).join("");
+  }
+
+  function filledMessage(c){
+    var name = c ? c.name.replace(/\s*\(CONTOH\)\s*/gi,"") : "Bapak/Ibu";
+    return state.message.split("{nama}").join(name);
+  }
+  function renderPreview(){
+    var first = filteredContacts()[0] || null;
+    $("previewFor").textContent = first
+      ? "Contoh untuk penerima pertama" + (filterActive() ? " hasil filter" : "") + ": " +
+        first.name + " (" + displayPhone(first.phone) + ")"
+      : (filterActive() ? "Tidak ada kontak hasil filter — contoh umum:" : "Contoh umum (belum ada kontak):");
+    $("msgPreview").textContent = state.message.trim() ? filledMessage(first) : "(pesan masih kosong)";
+    $("charCount").textContent = "Panjang pesan: " + state.message.length + " karakter" +
+      (state.message.indexOf("{nama}")>-1 ? " • {nama} akan terisi nama tiap penerima." : " • Belum ada {nama} di pesan.");
+    if(state.flyer){
+      $("flyerCap").textContent = state.message.trim() ? filledMessage(first) : "(keterangan kosong — isi teks pesan di atas)";
+    }
+  }
+  function flyerSizeText(){
+    if(!state.flyer) return "";
+    var kb = Math.round(state.flyer.file.size/1024);
+    return state.flyer.file.name + " • " + (kb>=1024 ? (kb/1024).toFixed(1).replace(".",",")+" MB" : kb+" KB");
+  }
+
+  function renderSend(){
+    var total = state.contacts.length, sent = sentList().length, left = total - sent;
+    var fList = filteredContacts(), fTotal = fList.length;
+    var fSent = fList.filter(function(c){ return !!c.sentAt; }).length;
+    var fLeft = fTotal - fSent;
+    var active = filterActive();
+    /* Keterangan filter di Langkah 3 selalu tampil selama filter aktif,
+       juga bila ada peringatan lain, lengkap dengan tombol hapus filter. */
+    $("filterSendBox").style.display = active ? "" : "none";
+    if(active){
+      $("filterSendText").innerHTML = "🔎 <b>Filter aktif: " + esc(filterDesc()) + "</b> — " +
+        "yang dikirim di Langkah 3 ini hanya <b>" + fTotal + " dari " + total + " kontak</b> yang cocok " +
+        "dengan filter itu (" + fSent + " sudah terkirim, " + fLeft + " belum). " +
+        "Kontak lain tidak ditampilkan di kelompok kirim dan tanda terkirimnya tidak diubah. " +
+        "Ringkasan dan laporan tetap menghitung semua kontak.";
+    }
+    var warn = null, warnStep = 1;
+    if(total===0){ warn = "Belum ada kontak. Masukkan kontak dulu di Langkah 1."; warnStep = 1; }
+    else if(!state.message.trim()){ warn = "Pesan masih kosong. Tulis pesan dulu di Langkah 2."; warnStep = 2; }
+    $("sendWarn").style.display = warn ? "" : "none";
+    $("sendMain").style.display = warn ? "none" : "";
+    if(warn){
+      $("sendWarnText").textContent = warn;
+      $("sendWarnBtn").textContent = warnStep===1 ? "Ke Langkah 1: Kontak" : "Ke Langkah 2: Pesan";
+      $("sendWarnBtn").onclick = function(){ gotoStep(warnStep); };
+    }
+
+    $("flyerSendBox").style.display = (state.flyer && !(active && fTotal===0)) ? "" : "none";
+    if(state.flyer) $("flyerSendMeta").textContent = "Gambar: " + flyerSizeText() +
+      " • keterangan gambar memakai teks pesan, nama penerima terisi otomatis.";
+
+    var group = groupList();
+    var totalGroups = Math.max(1, Math.ceil(fTotal/GROUP));
+    var groupNo = Math.min(totalGroups, Math.floor(fSent/GROUP)+1);
+    $("groupTitle").textContent = (active && fTotal===0) ? "Tidak ada hasil filter"
+      : (fLeft===0 && fTotal>0) ? (active ? "Semua hasil filter selesai" : "Semua kelompok selesai")
+      : "Kelompok ini (" + group.length + " orang)";
+    $("groupOf").textContent = fTotal
+      ? "Kelompok ke-" + groupNo + " dari " + totalGroups + " • terkirim " + fSent + " dari " + fTotal +
+        (active ? " hasil filter (semua kontak: " + total + ")" : "")
+      : (active && total ? "Menampilkan 0 dari " + total + " kontak" : "");
+    $("nextGroupBtn").textContent = (active && fTotal===0)
+      ? "Tidak ada kontak hasil filter untuk dikirim"
+      : fSent===0
+        ? "Kirim Kelompok Pertama (" + Math.min(GROUP,fLeft) + " orang)"
+        : "Kirim Kelompok Berikutnya (" + Math.min(GROUP,fLeft) + " orang)";
+    $("nextGroupBtn").disabled = fLeft===0;
+
+    $("groupList").innerHTML = (active && fTotal===0)
+      ? '<div class="empty"><div class="big-ic">🔍</div>' +
+        '<p><b>Tidak ada kontak yang cocok dengan filter: ' + esc(filterDesc()) + '</b>, ' +
+        'jadi tidak ada kelompok kirim yang ditampilkan. Kontak lain tidak dihapus dan tanda terkirimnya tidak berubah.</p>' +
+        '<button class="btn gold small" type="button" data-clear-filter>✕ Hapus filter — tampilkan semua ' + total + ' kontak</button></div>'
+      : group.map(function(c, i){
+      var url = "https://wa.me/" + c.phone + "?text=" + encodeURIComponent(filledMessage(c));
+      var html = '<div class="contact send-card' + (c.pending?" pending":"") + '" id="card-' + c.id + '">' +
+        '<div class="avatar" aria-hidden="true">' + esc(initials(c.name)) + '</div>' +
+        '<div class="c-main"><div class="c-name">' + (i+1) + '. ' + esc(c.name) + '</div>' +
+        '<div class="c-phone">' + esc(displayPhone(c.phone)) + '</div>' +
+        regionTag(c) +
+        (c.sample ? '<span class="tag sample">Kontak contoh — nomor tidak asli</span> ' : '') + statusTag(c);
+      if(c.pending){
+        html += '<div class="confirm-box"><p>Sudah Anda tekan kirim di WhatsApp untuk ' + esc(c.name) + '?</p>' +
+          '<div class="row">' +
+          '<button class="btn green" type="button" data-confirm="' + c.id + '">✓ Ya, sudah terkirim</button>' +
+          '<button class="btn" type="button" data-unpending="' + c.id + '">Belum jadi</button>' +
+          '</div></div>';
+      } else if(state.flyer){
+        var cleanName = c.name.replace(/\s*\(CONTOH\)\s*/gi,"");
+        html += '<button class="btn gold" type="button" data-share-flyer="' + c.id + '">🖼️ Bagikan flyer ke ' + esc(cleanName) + '</button>' +
+          '<a class="btn green" href="' + url + '" target="_blank" rel="noopener" data-open-wa="' + c.id + '" style="margin-top:10px">Buka chat ' + esc(cleanName) + ' (teks saja, tanpa gambar)</a>' +
+          '<button class="mark-link" type="button" data-copy-caption="' + c.id + '">Salin keterangan untuk ' + esc(cleanName) + '</button>' +
+          '<button class="mark-link" type="button" data-mark="' + c.id + '">Tandai sudah terkirim tanpa membuka WhatsApp</button>';
+      } else {
+        html += '<a class="btn green" href="' + url + '" target="_blank" rel="noopener" data-open-wa="' + c.id + '">' +
+          '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 4.8 15A8.6 8.6 0 1 1 8 18.6L3.4 20.4Zm8.6-15A6.9 6.9 0 0 0 6.1 16l-.3.5-.8 2.9 3-.8.5.3A6.9 6.9 0 1 0 12 5.4Zm3.7 9.7c-.2.5-1 .9-1.4.9-.4.1-.8.1-1.3-.1-.3-.1-.7-.2-1.2-.5-2.1-.9-3.5-3-3.6-3.2-.1-.1-.9-1.2-.9-2.2s.6-1.6.8-1.8c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4l.7 1.7c.1.2.1.4 0 .6l-.3.5-.3.4c-.1.1-.2.3-.1.5.1.2.6 1 1.3 1.6.9.8 1.6 1 1.9 1.1.2.1.4.1.5-.1l.8-.9c.2-.2.3-.2.6-.1l1.7.8c.3.1.5.2.5.3 0 .1 0 .5-.2 1Z"/></svg>' +
+          'Kirim via WhatsApp ke ' + esc(c.name.replace(/\s*\(CONTOH\)\s*/gi,"")) + '</a>' +
+          '<button class="mark-link" type="button" data-mark="' + c.id + '">Tandai sudah terkirim tanpa membuka WhatsApp</button>';
+      }
+      html += '</div></div>';
+      return html;
+    }).join("");
+
+    $("allDone").style.display = (fTotal>0 && fLeft===0) ? "" : "none";
+    if(fTotal>0 && fLeft===0){
+      $("allDoneText").textContent = active
+        ? "Semua " + fTotal + " kontak hasil filter (" + filterDesc() + ") sudah ditandai terkirim." +
+          (left>0 ? " Masih ada " + left + " kontak di luar filter yang belum terkirim — tanda mereka tidak diubah. " +
+                    "Tekan Hapus filter di atas untuk mengirim ke mereka." : " Semua kontak sudah terkirim.")
+        : "Total " + total + " orang sudah ditandai terkirim. " +
+          "Untuk broadcast berikutnya, tekan Reset tanda terkirim di bawah.";
+    }
+
+    var sentArr = fList.filter(function(c){ return !!c.sentAt; })
+      .sort(function(a,b){ return a.sentAt < b.sentAt ? 1 : -1; });
+    $("sentSummary").textContent = "✓ Sudah terkirim" + (active ? " dalam filter ini" : "") +
+      " (" + sentArr.length + " orang) — tekan untuk melihat";
+    $("sentList").innerHTML = sentArr.length ? sentArr.map(function(c){
+      return '<div class="contact sent"><div class="avatar" aria-hidden="true">✓</div>' +
+        '<div class="c-main"><div class="c-name">' + esc(c.name) + '</div>' +
+        '<div class="c-phone">' + esc(displayPhone(c.phone)) + '</div>' +
+        regionTag(c) + statusTag(c) + '</div>' +
+        '<button class="undo" type="button" data-undo="' + c.id + '">Batalkan tanda</button></div>';
+    }).join("") : '<p class="hint">' + (active ? "Belum ada hasil filter yang terkirim." : "Belum ada yang terkirim.") + '</p>';
+
+    $("reportText").innerHTML = "Laporan saat ini: <b>" + sent + " terkirim</b>, <b>" + left +
+      " belum</b>, dari total <b>" + total + " kontak</b>." +
+      (active ? " Laporan ini keseluruhan semua kontak, termasuk yang di luar filter." : "");
+  }
+
+  /* ---------- langkah ---------- */
+  function gotoStep(n){
+    state.step = n;
+    [1,2,3].forEach(function(i){
+      $("panel"+i).classList.toggle("show", i===n);
+    });
+    document.querySelectorAll("nav.steps button").forEach(function(b){
+      b.classList.toggle("active", Number(b.getAttribute("data-step"))===n);
+    });
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll("nav.steps button").forEach(function(b){
+    b.addEventListener("click", function(){ gotoStep(Number(b.getAttribute("data-step"))); });
+  });
+  document.querySelectorAll("[data-goto]").forEach(function(b){
+    b.addEventListener("click", function(){ gotoStep(Number(b.getAttribute("data-goto"))); });
+  });
+
+  /* ---------- tema ---------- */
+  $("themeBtn").addEventListener("click", function(){
+    var cur = document.documentElement.getAttribute("data-theme");
+    var darkNow = cur ? cur==="dark"
+      : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.setAttribute("data-theme", darkNow ? "light" : "dark");
+    this.textContent = darkNow ? "🌙 Gelap" : "☀️ Terang";
+  });
+
+  /* ---------- kontak: manual, cari, hapus ---------- */
+  function addContact(name, phoneRaw, opts){
+    opts = opts || {};
+    var phone = normalizePhone(phoneRaw);
+    if(!phone) return "invalid";
+    if(state.contacts.some(function(c){ return c.phone===phone; })) return "duplicate";
+    state.contacts.push({ id:uid(), name:(name||"").trim() || ("Tanpa nama " + displayPhone(phone)),
+      phone:phone, sentAt:opts.sentAt||null, pending:false, sample:!!opts.sample });
+    return "added";
+  }
+  $("addBtn").addEventListener("click", function(){
+    var name = $("mName").value.trim(), phone = $("mPhone").value.trim();
+    var err = $("manualErr");
+    if(!name){ err.textContent = "Nama belum diisi."; err.classList.add("show"); $("mName").focus(); return; }
+    if(!normalizePhone(phone)){ err.textContent = "Nomor WhatsApp tidak terbaca. Contoh yang benar: 081234567890."; err.classList.add("show"); $("mPhone").focus(); return; }
+    var r = addContact(name, phone);
+    if(r==="duplicate"){ err.textContent = "Nomor itu sudah ada di daftar kontak."; err.classList.add("show"); return; }
+    err.classList.remove("show");
+    $("mName").value = ""; $("mPhone").value = "";
+    render();
+    var hiddenByFilter = (nameFilterActive() && name.toLowerCase().indexOf(filterQuery())<0) ||
+      (regionFilterActive() && regionOf(normalizePhone(phone)) !== state.region);
+    toast(hiddenByFilter
+      ? "Kontak " + name + " ditambahkan (provinsi awalnya 📍 " + regionOf(normalizePhone(phone)) +
+        "), tetapi tidak tampil karena filter (" + filterDesc() +
+        ") masih aktif. Tekan Hapus filter untuk melihat semua kontak."
+      : "Kontak " + name + " ditambahkan ✓ Provinsi awalnya 📍 " + regionOf(normalizePhone(phone)) + ".");
+    $("mName").focus();
+  });
+  $("filterInput").addEventListener("input", function(){
+    state.filter = this.value;
+    render();
+  });
+  $("regionSelect").addEventListener("change", function(){
+    state.region = this.value;
+    render();
+    if(state.region) toast("Filter provinsi 📍 " + state.region + ": menampilkan " +
+      filteredContacts().length + " dari " + state.contacts.length +
+      " kontak. Kelompok kirim per 4 orang mengikuti filter ini.");
+  });
+  function clearFilter(){
+    if(!filterActive()) return;
+    state.filter = "";
+    state.region = "";
+    $("filterInput").value = "";
+    render();
+    toast("Filter nama dan wilayah dihapus. Semua " + state.contacts.length + " kontak ditampilkan lagi.");
+  }
+
+  document.addEventListener("click", function(e){
+    if(e.target.closest("[data-clear-filter]")){ clearFilter(); return; }
+    var t = e.target.closest("[data-del],[data-confirm],[data-unpending],[data-mark],[data-undo],[data-open-wa],[data-share-flyer],[data-copy-caption]");
+    if(!t) return;
+    if(t.hasAttribute("data-share-flyer")){
+      var cs = find(t.getAttribute("data-share-flyer"));
+      if(cs) shareFlyer(cs);
+      return;
+    }
+    if(t.hasAttribute("data-copy-caption")){
+      var cc = find(t.getAttribute("data-copy-caption"));
+      if(cc) copyText(filledMessage(cc), "Keterangan untuk " + cc.name + " tersalin. Tempel sebagai keterangan gambar di WhatsApp.");
+      return;
+    }
+    if(t.hasAttribute("data-open-wa")){
+      var c0 = find(t.getAttribute("data-open-wa"));
+      if(c0){ c0.pending = true; setTimeout(render, 350); }
+      return;
+    }
+    if(t.hasAttribute("data-del")){
+      var c1 = find(t.getAttribute("data-del"));
+      if(!c1) return;
+      confirmBox("Hapus kontak ini?", c1.name + " (" + displayPhone(c1.phone) + ") akan dihapus dari daftar.", "Ya, hapus", function(){
+        state.contacts = state.contacts.filter(function(c){ return c.id!==c1.id; });
+        render(); toast("Kontak " + c1.name + " dihapus.");
+      });
+    }
+    if(t.hasAttribute("data-confirm") || t.hasAttribute("data-mark")){
+      var c2 = find(t.getAttribute("data-confirm") || t.getAttribute("data-mark"));
+      if(!c2) return;
+      c2.sentAt = new Date().toISOString(); c2.pending = false;
+      render();
+      var fLeft = filteredUnsent().length;
+      toast(fLeft===0
+        ? "✓ " + c2.name + " terkirim. " + (filterActive() ? "Semua hasil filter selesai!" : "Semua selesai!")
+        : "✓ " + c2.name + " ditandai terkirim. Sisa " + fLeft + " orang" +
+          (filterActive() ? " dalam filter ini." : "."));
+    }
+    if(t.hasAttribute("data-unpending")){
+      var c3 = find(t.getAttribute("data-unpending"));
+      if(c3){ c3.pending = false; render(); }
+    }
+    if(t.hasAttribute("data-undo")){
+      var c4 = find(t.getAttribute("data-undo"));
+      if(c4){ c4.sentAt = null; c4.pending = false; render(); toast("Tanda terkirim " + c4.name + " dibatalkan."); }
+    }
+  });
+  function find(id){ return state.contacts.filter(function(c){ return c.id===id; })[0] || null; }
+
+  $("delSamplesBtn").addEventListener("click", function(){
+    state.contacts = state.contacts.filter(function(c){ return !c.sample; });
+    render(); toast("Kontak contoh dihapus. Silakan masukkan kontak Anda.");
+  });
+  $("clearAllBtn").addEventListener("click", function(){
+    if(!state.contacts.length){ toast("Daftar kontak sudah kosong."); return; }
+    confirmBox("Hapus SEMUA kontak?", "Seluruh " + state.contacts.length + " kontak beserta tanda terkirimnya akan dihapus" +
+      (filterActive() ? ", termasuk kontak di luar filter (" + filterDesc() + ")" : "") +
+      ". Kalau masih dibutuhkan, simpan cadangan dulu.", "Ya, hapus semua", function(){
+      state.contacts = []; render(); toast("Semua kontak dihapus.");
+    });
+  });
+
+  /* ---------- impor VCF/Excel ---------- */
+  function rowsToContacts(rows){
+    var added=0, dup=0, invalid=0;
+    if(!rows.length) return {added:0,dup:0,invalid:0};
+    var nameIdx=0, phoneIdx=1, start=0;
+    var head = rows[0].map(function(c){ return String(c==null?"":c).toLowerCase(); });
+    var isHeader = head.some(function(h){ return /nama|name|nomor|no\.?\s*hp|whatsapp|telepon|phone|hp/.test(h); });
+    if(isHeader){
+      start = 1;
+      head.forEach(function(h,i){
+        if(/nama|name/.test(h)) nameIdx = i;
+        if(/nomor|no\.?\s*hp|whatsapp|telepon|phone|^hp$/.test(h)) phoneIdx = i;
+      });
+    }
+    for(var r=start; r<rows.length; r++){
+      var row = rows[r];
+      if(!row || row.every(function(c){ return String(c==null?"":c).trim()===""; })) continue;
+      var name = row[nameIdx], phone = row[phoneIdx];
+      if(phone==null || String(phone).trim()===""){ phone = name; name = ""; }
+      if(normalizePhone(name) && !normalizePhone(phone)){ var tmp=name; name=phone; phone=tmp; }
+      var res = addContact(String(name==null?"":name), String(phone==null?"":phone));
+      if(res==="added") added++; else if(res==="duplicate") dup++; else invalid++;
+    }
+    return {added:added, dup:dup, invalid:invalid};
+  }
+  function decodeQuotedPrintable(v){
+    var bytes = [], i;
+    v = v.replace(/_/g, " ");
+    for(i=0;i<v.length;i++){
+      if(v[i]==="=" && /^[0-9A-Fa-f]{2}$/.test(v.substr(i+1,2))){
+        bytes.push(parseInt(v.substr(i+1,2),16)); i += 2;
+      } else {
+        var code = v.charCodeAt(i);
+        if(code < 128) bytes.push(code);
+        else { var enc = unescape(encodeURIComponent(v[i]));
+               for(var j=0;j<enc.length;j++) bytes.push(enc.charCodeAt(j)); }
+      }
+    }
+    try{ return decodeURIComponent(escape(String.fromCharCode.apply(null, bytes))); }
+    catch(e){ return String.fromCharCode.apply(null, bytes); }
+  }
+  function vcfValue(params, value){
+    if(/ENCODING=QUOTED-PRINTABLE/i.test(params)) value = decodeQuotedPrintable(value);
+    return value.replace(/\\n/gi, " ").replace(/\\,/g, ",")
+                .replace(/\\;/g, ";").replace(/\\\\/g, "\\").trim();
+  }
+  /* Baca file VCF (vCard): banyak kontak dalam satu file.
+     Mengembalikan baris [nama, nomor] untuk rowsToContacts. */
+  function parseVCF(text){
+    text = String(text).replace(/^\uFEFF/, "");
+    /* baris lanjutan vCard diawali spasi/tab: gabungkan ke baris sebelumnya */
+    var lines = text.split(/\r\n|\r|\n/), unfolded = [];
+    lines.forEach(function(line){
+      var prev = unfolded[unfolded.length-1];
+      if(/^[ \t]/.test(line) && unfolded.length)
+        unfolded[unfolded.length-1] += line.slice(1);
+      /* quoted-printable: baris berakhir "=" berarti sambungan baris berikutnya */
+      else if(prev && /ENCODING=QUOTED-PRINTABLE/i.test(prev) && /=$/.test(prev))
+        unfolded[unfolded.length-1] = prev.slice(0,-1) + line;
+      else unfolded.push(line);
+    });
+    var rows = [], cur = null;
+    function flush(){
+      if(!cur) return;
+      var name = cur.fn || cur.n || cur.org || "";
+      cur.tels.forEach(function(tel){ rows.push([name, tel]); });
+      cur = null;
+    }
+    unfolded.forEach(function(line){
+      var idx = line.indexOf(":");
+      if(idx < 0) return;
+      var left = line.slice(0, idx), value = line.slice(idx+1);
+      var semi = left.indexOf(";");
+      var prop = (semi < 0 ? left : left.slice(0, semi)).toUpperCase();
+      var params = semi < 0 ? "" : left.slice(semi+1);
+      /* buang awalan grup seperti item1.TEL */
+      if(prop.indexOf(".") >= 0) prop = prop.split(".").pop();
+      if(prop === "BEGIN" && /^VCARD$/i.test(value.trim())){ flush(); cur = {fn:"", n:"", org:"", tels:[]}; return; }
+      if(prop === "END" && /^VCARD$/i.test(value.trim())){ flush(); return; }
+      if(!cur) cur = {fn:"", n:"", org:"", tels:[]};
+      if(prop === "FN") cur.fn = vcfValue(params, value);
+      else if(prop === "ORG" && !cur.org) cur.org = vcfValue(params, value).split(";")[0].trim();
+      else if(prop === "N" && !cur.n){
+        var parts = vcfValue(params, value).split(";");
+        /* N: nama belakang;nama depan;... -> tampilkan nama depan dulu */
+        cur.n = ((parts[1]||"") + " " + (parts[0]||"")).trim();
+      }
+      else if(prop === "TEL"){
+        var tel = vcfValue(params, value).replace(/^tel:/i, "").split(";")[0]
+                    .replace(/(?:ext\.?|x)\s*\d+$/i, "").trim();
+        if(!/\d/.test(tel)){
+          /* ekspor WhatsApp kadang nomornya hanya di parameter waid= */
+          var waid = /waid=([+\d]+)/i.exec(params);
+          if(waid) tel = waid[1];
+        }
+        if(tel) cur.tels.push(tel);
+      }
+    });
+    flush();
+    return rows;
+  }
+  document.querySelectorAll("[data-scrollto]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var el = $(b.getAttribute("data-scrollto"));
+      if(el){ el.scrollIntoView({behavior:"smooth", block:"start"});
+        el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
+    });
+  });
+  function handleImportFile(file){
+    if(!file) return;
+    var err = $("importErr"); err.classList.remove("show");
+    var isExcel = /\.(xlsx|xls)$/i.test(file.name);
+    var isVcf = /\.(vcf|vcard)$/i.test(file.name);
+    var reader = new FileReader();
+    reader.onerror = function(){ err.textContent = "File tidak bisa dibaca. Coba file lain."; err.classList.add("show"); };
+    reader.onload = function(){
+      try{
+        var rows;
+        if(isExcel){
+          if(typeof XLSX === "undefined") throw new Error("pembaca Excel belum termuat (perlu internet). Coba lagi saat ada internet, atau pakai menu Impor VCF.");
+          var wb = XLSX.read(new Uint8Array(reader.result), {type:"array"});
+          var ws = wb.Sheets[wb.SheetNames[0]];
+          rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:""});
+        } else if(isVcf || /BEGIN:VCARD/i.test(String(reader.result))) {
+          rows = parseVCF(String(reader.result));
+        } else {
+          throw new Error("file itu bukan VCF. Pilih file .vcf hasil ekspor kontak HP, atau file Excel di menu Impor Excel.");
+        }
+        var res = rowsToContacts(rows);
+        render();
+        if(res.added===0 && res.dup===0){
+          err.textContent = "Tidak ada kontak yang terbaca dari file itu. Untuk VCF pastikan file hasil ekspor kontak HP (.vcf); untuk Excel pastikan ada kolom Nama dan Nomor WhatsApp.";
+          err.classList.add("show");
+        } else {
+          toast("Impor selesai: " + res.added + " kontak masuk dan otomatis dikelompokkan per provinsi 📍 " +
+            "di daftar kontak bawah" +
+            (res.dup ? ", " + res.dup + " nomor sama dilewati" : "") +
+            (res.invalid ? ", " + res.invalid + " nomor dilewati (bukan nomor HP/tidak terbaca)" : "") + "." +
+            (filterActive() ? " Filter (" + filterDesc() +
+              ") masih aktif — yang tampil dan dikirim hanya hasil filter." : ""));
+        }
+      }catch(ex){
+        err.textContent = "Gagal membaca file: " + ex.message;
+        err.classList.add("show");
+      }
+    };
+    if(isExcel) reader.readAsArrayBuffer(file); else reader.readAsText(file);
+  }
+  $("vcfInput").addEventListener("change", function(){
+    var f = this.files[0]; this.value = ""; handleImportFile(f);
+  });
+  $("excelInput").addEventListener("change", function(){
+    var f = this.files[0]; this.value = ""; handleImportFile(f);
+  });
+  $("templateBtn").addEventListener("click", function(){
+    download("contoh-kontak-bc-whatsapp.vcf",
+      "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Bapak Ahmad (contoh)\r\nTEL;TYPE=CELL:+6281234567890\r\nEND:VCARD\r\n" +
+      "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Ibu Siti (contoh)\r\nTEL;TYPE=CELL:085712345678\r\nEND:VCARD\r\n",
+      "text/vcard;charset=utf-8");
+    toast("Contoh VCF diunduh. Ini contoh isi file ekspor kontak HP — untuk kontak sungguhan, ekspor dari HP lalu unggah file .vcf-nya di menu Impor VCF.");
+  });
+
+  /* ---------- gambar flyer ---------- */
+  function copyText(text, okMsg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); toast(okMsg); }
+      catch(e){ toast("Tidak bisa menyalin otomatis. Salin manual dari pratinjau pesan."); }
+      ta.remove();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    } else fallback();
+  }
+  $("flyerInput").addEventListener("change", function(){
+    var file = this.files[0]; this.value = "";
+    var err = $("flyerErr"); err.classList.remove("show");
+    if(!file) return;
+    if(!/^image\//.test(file.type)){
+      err.textContent = "File itu bukan gambar. Pilih gambar flyer (JPG/PNG).";
+      err.classList.add("show"); return;
+    }
+    if(state.flyer) URL.revokeObjectURL(state.flyer.url);
+    state.flyer = { file:file, url:URL.createObjectURL(file) };
+    $("flyerImg").src = state.flyer.url;
+    $("flyerBox").style.display = "";
+    $("flyerRemoveBtn").style.display = "";
+    $("flyerMeta").textContent = "Gambar terpasang: " + flyerSizeText() +
+      (file.size > 10*1024*1024 ? " — ukurannya besar, WhatsApp mungkin mengecilkannya." : "") +
+      " Keterangan di bawah gambar memakai teks pesan di atas.";
+    render();
+    toast("Gambar flyer terpasang ✓ Keterangannya memakai teks pesan.");
+  });
+  $("flyerRemoveBtn").addEventListener("click", function(){
+    if(state.flyer) URL.revokeObjectURL(state.flyer.url);
+    state.flyer = null;
+    $("flyerImg").removeAttribute("src");
+    $("flyerBox").style.display = "none";
+    $("flyerRemoveBtn").style.display = "none";
+    render(); toast("Gambar flyer dihapus. Broadcast kembali teks saja.");
+  });
+  function shareFlyer(contact){
+    if(!state.flyer) return;
+    var data = { files:[state.flyer.file], text:filledMessage(contact),
+                 title:"Flyer Radio GSM" };
+    if(navigator.canShare && navigator.canShare({files:data.files}) && navigator.share){
+      navigator.share(data).then(function(){
+        contact.pending = true; render();
+        toast("Menu bagikan selesai. Kalau flyer sudah terkirim ke " + contact.name +
+          ", tekan ✓ Ya, sudah terkirim pada kartunya.");
+      }).catch(function(e){
+        if(e && e.name === "AbortError") return;
+        toast("Menu bagikan tidak bisa dibuka. Pakai cara tempel: Salin gambar, lalu buka chat-nya.");
+      });
+    } else {
+      toast("HP/browser ini tidak mendukung bagikan gambar langsung. Pakai cara tempel: " +
+        "tekan Salin gambar flyer di atas, buka chat " + contact.name + ", tekan lama kolom pesan → Tempel.");
+      var box = $("flyerSendBox");
+      if(box) box.scrollIntoView({behavior:"smooth", block:"center"});
+    }
+  }
+  $("copyFlyerBtn").addEventListener("click", function(){
+    if(!state.flyer) return;
+    if(!(navigator.clipboard && window.ClipboardItem)){
+      toast("Browser ini tidak bisa menyalin gambar. Tekan Unduh gambar flyer, lalu lampirkan dari galeri/file di WhatsApp.");
+      return;
+    }
+    var img = new Image();
+    img.onload = function(){
+      var canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+      canvas.getContext("2d").drawImage(img, 0, 0);
+      canvas.toBlob(function(blob){
+        if(!blob){ toast("Gambar tidak bisa disalin. Pakai Unduh gambar flyer."); return; }
+        navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){
+          toast("Gambar flyer tersalin ✓ Buka chat penerima, tekan lama kolom pesan → Tempel.");
+        }, function(){
+          toast("Gambar tidak bisa disalin di browser ini. Pakai Unduh gambar flyer, lalu lampirkan di WhatsApp.");
+        });
+      }, "image/png");
+    };
+    img.onerror = function(){ toast("Gambar tidak terbaca. Coba unggah ulang flyernya."); };
+    img.src = state.flyer.url;
+  });
+  $("downloadFlyerBtn").addEventListener("click", function(){
+    if(!state.flyer) return;
+    var a = document.createElement("a");
+    a.href = state.flyer.url; a.download = state.flyer.file.name || "flyer-radio-gsm.jpg";
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("Gambar flyer diunduh. Di WhatsApp, lampirkan gambar ini dari galeri/file.");
+  });
+
+  /* ---------- pesan ---------- */
+  var msgEl = $("msgInput");
+  msgEl.value = state.message;
+  msgEl.addEventListener("input", function(){ state.message = this.value; persistLocal(); renderPreview(); renderSend(); });
+  $("insertNameBtn").addEventListener("click", function(){
+    var s = msgEl.selectionStart || msgEl.value.length, e = msgEl.selectionEnd || s;
+    msgEl.value = msgEl.value.slice(0,s) + "{nama}" + msgEl.value.slice(e);
+    state.message = msgEl.value;
+    msgEl.focus();
+    msgEl.setSelectionRange(s+6, s+6);
+    renderPreview(); renderSend();
+  });
+  $("clearMsgBtn").addEventListener("click", function(){
+    confirmBox("Kosongkan pesan?", "Isi pesan sekarang akan dihapus seluruhnya.", "Ya, kosongkan", function(){
+      msgEl.value = ""; state.message = ""; renderPreview(); renderSend(); msgEl.focus();
+    });
+  });
+
+  /* ---------- kirim: tombol kelompok ---------- */
+  $("nextGroupBtn").addEventListener("click", function(){
+    var group = groupList();
+    if(!group.length) return;
+    var card = $("card-" + group[0].id);
+    if(card){
+      card.scrollIntoView({behavior:"smooth", block:"center"});
+      card.classList.remove("pulse"); void card.offsetWidth; card.classList.add("pulse");
+    }
+    toast("Kelompok ini " + group.length + " orang" +
+      (filterActive() ? " hasil filter (" + filterDesc() + ")" : "") +
+      ". Mulai dari nama pertama: tekan tombol hijau Kirim via WhatsApp.");
+  });
+
+  /* ---------- reset, laporan, cadangan ---------- */
+  $("resetBtn").addEventListener("click", function(){
+    var sent = sentList().length;
+    if(!sent){ toast("Belum ada tanda terkirim untuk direset."); return; }
+    confirmBox("Reset tanda terkirim?",
+      sent + " tanda centang akan dihapus supaya siap broadcast berikutnya. Kontak dan pesan tetap ada." +
+      (filterActive() ? " Perhatian: reset ini berlaku untuk SEMUA kontak, termasuk yang di luar filter (" +
+        filterDesc() + ")." : ""),
+      "Ya, reset", function(){
+        state.contacts.forEach(function(c){ c.sentAt = null; c.pending = false; });
+        render(); toast("Tanda terkirim direset. Siap broadcast baru dari kelompok pertama.");
+      });
+  });
+  function csvCell(v){ return '"' + String(v==null?"":v).replace(/"/g,'""') + '"'; }
+  $("reportBtn").addEventListener("click", function(){
+    if(!state.contacts.length){ toast("Belum ada kontak untuk dilaporkan."); return; }
+    var lines = ["Nama,Nomor WhatsApp,Provinsi (wilayah pendaftaran awal nomor),Status,Tanggal Jam Terkirim"];
+    state.contacts.forEach(function(c){
+      lines.push([csvCell(c.name), csvCell(displayPhone(c.phone)), csvCell(contactRegion(c)),
+        csvCell(c.sentAt ? "Sudah terkirim" : "Belum terkirim"),
+        csvCell(c.sentAt ? fmtWhen(c.sentAt) : "")].join(","));
+    });
+    download("laporan-bc-whatsapp-" + stamp() + ".csv", lines.join("\n"), "text/csv;charset=utf-8");
+    toast("Laporan diunduh: " + sentList().length + " terkirim, " + unsentList().length + " belum.");
+  });
+  function saveBackup(){
+    var data = { app:"BC WhatsApp GSM", version:1, exportedAt:new Date().toISOString(),
+      message:state.message, filter:state.filter, regionFilter:state.region,
+      contacts:state.contacts.map(function(c){
+        return {name:c.name, phone:c.phone, sentAt:c.sentAt, sample:!!c.sample};
+      }) };
+    download("cadangan-bc-whatsapp-" + stamp() + ".json", JSON.stringify(data,null,2), "application/json");
+    toast("Cadangan disimpan. Simpan file-nya baik-baik untuk melanjutkan nanti.");
+  }
+  $("backupBtn").addEventListener("click", saveBackup);
+  $("backupBtn2").addEventListener("click", saveBackup);
+  $("backupInput").addEventListener("change", function(){
+    var file = this.files[0]; this.value = "";
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var data = JSON.parse(String(reader.result));
+        if(!data || !Array.isArray(data.contacts)) throw new Error("bukan file cadangan BC WhatsApp GSM");
+        confirmBox("Buka cadangan ini?",
+          "Daftar kontak sekarang (" + state.contacts.length + " kontak) akan diganti isi cadangan (" +
+          data.contacts.length + " kontak) beserta pesan dan tanda terkirimnya.",
+          "Ya, buka cadangan", function(){
+            state.contacts = data.contacts.map(function(c){
+              return { id:uid(), name:String(c.name||"Tanpa nama"),
+                phone:normalizePhone(c.phone) || String(c.phone||""),
+                sentAt:c.sentAt||null, pending:false, sample:!!c.sample };
+            }).filter(function(c){ return normalizePhone(c.phone); });
+            state.message = String(data.message || "");
+            msgEl.value = state.message;
+            state.filter = String(data.filter || "");
+            $("filterInput").value = state.filter;
+            /* Cadangan lama tidak punya regionFilter: mulai dari Semua wilayah.
+               Cadangan dengan label kota lama dipetakan ke provinsinya. */
+            var savedRegion = String(data.regionFilter || "");
+            state.region = Object.prototype.hasOwnProperty.call(OLD_REGION_LABELS, savedRegion)
+              ? OLD_REGION_LABELS[savedRegion] : savedRegion;
+            render();
+            toast("Cadangan dibuka: " + state.contacts.length + " kontak, " +
+              sentList().length + " sudah terkirim, lanjut dari yang belum.");
+          });
+      }catch(ex){ toast("File cadangan tidak terbaca: " + ex.message); }
+    };
+    reader.readAsText(file);
+  });
+
+
+  /* Di admin radio, kontak/pesan/tanda terkirim tersimpan otomatis
+     di perangkat ini (localStorage), jadi bisa lanjut lain waktu
+     tanpa file cadangan. File cadangan tetap bisa dipakai pindah perangkat. */
+  try{
+    var savedLocal = JSON.parse(localStorage.getItem("bcWhatsappGsmAdmin") || "null");
+    if(savedLocal && Array.isArray(savedLocal.contacts)){
+      state.contacts = savedLocal.contacts.map(function(c){
+        return { id:uid(), name:String(c.name||"Tanpa nama"),
+          phone:normalizePhone(c.phone) || String(c.phone||""),
+          sentAt:c.sentAt||null, pending:false, sample:!!c.sample };
+      }).filter(function(c){ return normalizePhone(c.phone); });
+      state.message = String(savedLocal.message || "");
+      msgEl.value = state.message;
+      state.filter = String(savedLocal.filter || "");
+      $("filterInput").value = state.filter;
+      var savedRegionLocal = String(savedLocal.region || "");
+      state.region = Object.prototype.hasOwnProperty.call(OLD_REGION_LABELS, savedRegionLocal)
+        ? OLD_REGION_LABELS[savedRegionLocal] : savedRegionLocal;
+    }
+  }catch(e){}
+  bcLocalReady = true;
+  render();
+})();
+</script>
+</body>
+</html>

@@ -507,10 +507,9 @@ END:VCARD</pre>
         <p class="flyer-meta" id="flyerMeta"></p>
       </div>
       <div class="honest">
-        <b>Penting, supaya tidak salah paham:</b> tautan WhatsApp (wa.me) hanya bisa membawa teks,
-        gambar <b>tidak bisa terlampir otomatis</b> lewat tautan itu. Karena itu di Langkah 3 nanti ada
-        tombol <b>Bagikan flyer</b> dan <b>Salin gambar</b> — gambarnya Anda kirim lewat menu bagikan HP
-        atau ditempel di chat WhatsApp, panduannya ada di sana. Keterangan teksnya ikut disiapkan aplikasi ini.
+        <b>Foto tidak bisa terlampir otomatis</b> lewat tautan WhatsApp — itu batas WhatsApp.
+        Di Langkah 3 ada tombol emas per orang yang menyalin gambarnya; Anda tinggal menempelnya
+        di chat (<b>Ctrl+V</b> di komputer, <b>Bagikan flyer</b> di HP).
       </div>
       <p class="hint">Catatan: file cadangan data tidak menyimpan gambar flyer. Kalau membuka cadangan
       di perangkat lain, unggah lagi gambar flyernya di sini.</p>
@@ -525,25 +524,13 @@ END:VCARD</pre>
   <section class="panel" id="panel3" aria-label="Langkah 3 Kirim">
     <div class="card">
       <h2>💬 WhatsApp Web (di komputer)</h2>
-      <p class="hint">Mau membuka WhatsApp nomor radio di layar komputer untuk melihat dan membalas chat?
-      WhatsApp Web resmi <b>tidak bisa ditanam di dalam aplikasi ini</b> — WhatsApp sendiri yang
-      memblokir penanaman itu demi keamanan — jadi tombol di bawah membukanya di
-      <b>tab/jendela baru</b>.</p>
+      <p class="hint">Sekali saja: buka WhatsApp Web, lalu scan kode QR-nya dari HP nomor radio
+      (WhatsApp → <b>Perangkat tertaut</b> → <b>Tautkan perangkat</b>). Sesudah itu tombol emas
+      per orang di bawah langsung membuka chat-nya di WhatsApp Web.
+      HP harus tetap online; kalau sesinya keluar, scan QR lagi. Jangan bagikan kode QR ke siapa pun.</p>
       <div class="row">
         <a class="btn green big" href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer">Buka WhatsApp Web ↗</a>
       </div>
-      <ol class="howto">
-        <li>Tekan tombol hijau di atas, tab baru WhatsApp Web terbuka dan menampilkan <b>kode QR</b>.</li>
-        <li>Di HP nomor radio, buka WhatsApp → titik tiga / Pengaturan → <b>Perangkat tertaut</b> →
-        <b>Tautkan perangkat</b>, lalu arahkan kamera HP ke kode QR di layar komputer.</li>
-        <li>Sesudah tertaut, chat WhatsApp nomor radio tampil di komputer dan bisa dibalas dari sana.</li>
-      </ol>
-      <p class="hint"><b>Perlu diketahui:</b> HP nomor radio harus tetap <b>online</b> (ada internet)
-      supaya WhatsApp Web jalan, dan sesinya <b>bisa keluar sendiri</b> — kalau itu terjadi,
-      ulangi scan QR seperti di atas. Jangan pernah membagikan kode QR itu ke siapa pun,
-      karena siapa yang memindainya bisa membuka chat nomor radio.
-      Broadcast per 4 orang tetap dikirim dari aplikasi ini di bawah; WhatsApp Web hanya untuk
-      melihat dan membalas chat di komputer.</p>
     </div>
 
     <div class="banner info" id="filterSendBox" style="display:none" aria-live="polite">
@@ -569,20 +556,18 @@ END:VCARD</pre>
       </div>
 
       <div class="honest" id="flyerSendBox" style="display:none">
-        <b>🖼️ Broadcast ini memakai gambar flyer.</b>
-        Tautan WhatsApp hanya membawa teks — gambarnya <b>tidak terlampir otomatis</b>.
-        Pilih salah satu cara ini untuk tiap orang:
+        <b>🖼️ Kirim flyer — foto tidak terlampir otomatis, ini cara tercepatnya:</b>
         <ol class="howto">
-          <li><b>Cara paling mudah (HP):</b> tekan tombol emas <b>Bagikan flyer ke (nama)</b> pada kartu orangnya,
-          pilih <b>WhatsApp</b>, pilih kontaknya. Keterangan teks disiapkan aplikasi — periksa dulu di WhatsApp
-          sebelum menekan kirim, karena sebagian HP tidak meneruskan keterangan dari menu bagikan.</li>
-          <li><b>Cara tempel:</b> tekan <b>Salin gambar</b> di bawah, lalu buka chat orangnya lewat tombol
-          <b>Buka chat (teks saja)</b>, tekan lama kolom pesan → <b>Tempel</b>. Keterangannya tekan
-          <b>Salin keterangan</b> pada kartu orangnya, lalu tempel sebagai keterangan gambar sebelum kirim.</li>
+          <li><b>Di komputer:</b> tekan tombol emas <b>Salin gambar + Buka chat</b> pada nama orangnya —
+          gambar tersalin dan chat WhatsApp Web-nya terbuka, teks keterangan sudah terisi.</li>
+          <li>Di chat itu tekan <b>Ctrl+V</b>, lalu <b>Enter</b> — gambar terkirim.
+          Sesudah itu tekan <b>Enter</b> lagi untuk mengirim teks keterangannya.</li>
+          <li><b>Di HP:</b> tekan tombol emas <b>Bagikan flyer</b>, pilih WhatsApp, pilih orangnya,
+          periksa keterangannya, lalu kirim.</li>
         </ol>
         <div class="row">
-          <button class="btn" type="button" id="copyFlyerBtn">📋 Salin gambar flyer</button>
-          <button class="btn" type="button" id="downloadFlyerBtn">⬇ Unduh gambar flyer</button>
+          <button class="btn small" type="button" id="copyFlyerBtn">📋 Salin gambar saja</button>
+          <button class="btn small" type="button" id="downloadFlyerBtn">⬇ Unduh gambar flyer</button>
         </div>
         <p class="hint" id="flyerSendMeta"></p>
       </div>
@@ -1283,16 +1268,27 @@ END:VCARD</pre>
         regionTag(c) +
         (c.sample ? '<span class="tag sample">Kontak contoh — nomor tidak asli</span> ' : '') + statusTag(c);
       if(c.pending){
-        html += '<div class="confirm-box"><p>Sudah Anda tekan kirim di WhatsApp untuk ' + esc(c.name) + '?</p>' +
+        html += '<div class="confirm-box">' +
+          (state.flyer ? '<p><b>Di chat WhatsApp:</b> tekan <b>Ctrl+V</b> lalu <b>Enter</b> untuk gambarnya, ' +
+            'lalu <b>Enter</b> lagi untuk teks keterangannya. Di HP: kirim dari menu bagikan.</p>' : '') +
+          '<p>Sudah Anda tekan kirim di WhatsApp untuk ' + esc(c.name) + '?</p>' +
           '<div class="row">' +
           '<button class="btn green" type="button" data-confirm="' + c.id + '">✓ Ya, sudah terkirim</button>' +
           '<button class="btn" type="button" data-unpending="' + c.id + '">Belum jadi</button>' +
           '</div></div>';
       } else if(state.flyer){
         var cleanName = c.name.replace(/\s*\(CONTOH\)\s*/gi,"");
-        html += '<button class="btn gold" type="button" data-share-flyer="' + c.id + '">🖼️ Bagikan flyer ke ' + esc(cleanName) + '</button>' +
-          '<a class="btn green" href="' + url + '" target="_blank" rel="noopener" data-open-wa="' + c.id + '" style="margin-top:10px">Buka chat ' + esc(cleanName) + ' (teks saja, tanpa gambar)</a>' +
-          '<button class="mark-link" type="button" data-copy-caption="' + c.id + '">Salin keterangan untuk ' + esc(cleanName) + '</button>' +
+        var isTouch = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+        if(isTouch){
+          html += '<button class="btn gold" type="button" data-share-flyer="' + c.id + '">🖼️ Bagikan flyer ke ' + esc(cleanName) + '</button>' +
+            '<a class="btn green" href="' + url + '" target="_blank" rel="noopener" data-open-wa="' + c.id + '" style="margin-top:10px">Buka chat ' + esc(cleanName) + ' (teks saja, tanpa gambar)</a>';
+        } else {
+          html += '<button class="btn gold" type="button" data-copy-open="' + c.id + '">🖼️ Salin gambar + Buka chat ' + esc(cleanName) + '</button>' +
+            '<p class="hint" style="margin:8px 0 0">Sesudah chat terbuka: tekan <b>Ctrl+V</b> lalu <b>Enter</b> (gambar), ' +
+            'lalu <b>Enter</b> lagi (teks keterangan yang sudah terisi).</p>' +
+            '<button class="mark-link" type="button" data-share-flyer="' + c.id + '">Bagikan flyer ke ' + esc(cleanName) + ' (cara HP)</button>';
+        }
+        html += '<button class="mark-link" type="button" data-copy-caption="' + c.id + '">Salin keterangan untuk ' + esc(cleanName) + '</button>' +
           '<button class="mark-link" type="button" data-mark="' + c.id + '">Tandai sudah terkirim tanpa membuka WhatsApp</button>';
       } else {
         html += '<a class="btn green" href="' + url + '" target="_blank" rel="noopener" data-open-wa="' + c.id + '">' +
@@ -1409,8 +1405,13 @@ END:VCARD</pre>
 
   document.addEventListener("click", function(e){
     if(e.target.closest("[data-clear-filter]")){ clearFilter(); return; }
-    var t = e.target.closest("[data-del],[data-confirm],[data-unpending],[data-mark],[data-undo],[data-open-wa],[data-share-flyer],[data-copy-caption]");
+    var t = e.target.closest("[data-del],[data-confirm],[data-unpending],[data-mark],[data-undo],[data-open-wa],[data-share-flyer],[data-copy-caption],[data-copy-open]");
     if(!t) return;
+    if(t.hasAttribute("data-copy-open")){
+      var co = find(t.getAttribute("data-copy-open"));
+      if(co) copyImageAndOpenChat(co);
+      return;
+    }
     if(t.hasAttribute("data-share-flyer")){
       var cs = find(t.getAttribute("data-share-flyer"));
       if(cs) shareFlyer(cs);
@@ -1692,28 +1693,48 @@ END:VCARD</pre>
       if(box) box.scrollIntoView({behavior:"smooth", block:"center"});
     }
   }
+  function copyFlyerImage(){
+    return new Promise(function(resolve){
+      if(!state.flyer || !(navigator.clipboard && window.ClipboardItem)){ resolve(false); return; }
+      var img = new Image();
+      img.onload = function(){
+        var canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+        canvas.getContext("2d").drawImage(img, 0, 0);
+        canvas.toBlob(function(blob){
+          if(!blob){ resolve(false); return; }
+          navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(
+            function(){ resolve(true); }, function(){ resolve(false); });
+        }, "image/png");
+      };
+      img.onerror = function(){ resolve(false); };
+      img.src = state.flyer.url;
+    });
+  }
+  /* Satu tombol di komputer: gambar disalin, chat WhatsApp Web orang itu
+     dibuka dengan teks keterangan sudah terisi. Nur tinggal Ctrl+V lalu
+     Enter untuk gambar, Enter lagi untuk teksnya. Tab dibuka lebih dulu
+     selagi klik masih berlaku supaya tidak diblokir browser. */
+  function copyImageAndOpenChat(contact){
+    var chatUrl = "https://web.whatsapp.com/send?phone=" + contact.phone +
+      "&text=" + encodeURIComponent(filledMessage(contact));
+    var win = window.open("about:blank", "_blank");
+    copyFlyerImage().then(function(ok){
+      if(win){ try{ win.opener = null; }catch(e){} win.location.href = chatUrl; }
+      else window.open(chatUrl, "_blank");
+      contact.pending = true; render();
+      toast(ok
+        ? "Gambar tersalin ✓ Di chat " + contact.name + ": tekan Ctrl+V lalu Enter (gambar), lalu Enter lagi (teks keterangan)."
+        : "Gambar tidak bisa disalin di browser ini — chat tetap dibuka. Tekan Unduh gambar flyer, lalu lampirkan di WhatsApp.");
+    });
+  }
   $("copyFlyerBtn").addEventListener("click", function(){
     if(!state.flyer) return;
-    if(!(navigator.clipboard && window.ClipboardItem)){
-      toast("Browser ini tidak bisa menyalin gambar. Tekan Unduh gambar flyer, lalu lampirkan dari galeri/file di WhatsApp.");
-      return;
-    }
-    var img = new Image();
-    img.onload = function(){
-      var canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
-      canvas.getContext("2d").drawImage(img, 0, 0);
-      canvas.toBlob(function(blob){
-        if(!blob){ toast("Gambar tidak bisa disalin. Pakai Unduh gambar flyer."); return; }
-        navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){
-          toast("Gambar flyer tersalin ✓ Buka chat penerima, tekan lama kolom pesan → Tempel.");
-        }, function(){
-          toast("Gambar tidak bisa disalin di browser ini. Pakai Unduh gambar flyer, lalu lampirkan di WhatsApp.");
-        });
-      }, "image/png");
-    };
-    img.onerror = function(){ toast("Gambar tidak terbaca. Coba unggah ulang flyernya."); };
-    img.src = state.flyer.url;
+    copyFlyerImage().then(function(ok){
+      toast(ok
+        ? "Gambar flyer tersalin ✓ Di chat penerima tekan Ctrl+V (komputer) atau tekan lama kolom pesan → Tempel (HP)."
+        : "Gambar tidak bisa disalin di browser ini. Pakai Unduh gambar flyer, lalu lampirkan di WhatsApp.");
+    });
   });
   $("downloadFlyerBtn").addEventListener("click", function(){
     if(!state.flyer) return;

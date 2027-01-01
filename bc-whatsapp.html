@@ -473,8 +473,9 @@ END:VCARD</pre>
   <section class="panel" id="panel2" aria-label="Langkah 2 Pesan">
     <div class="card">
       <h2>Langkah 2 — Tulis pesan</h2>
-      <p class="hint">Tulis pesan teksnya. Tekan tombol <b>Sisipkan {nama}</b> supaya nama penerima
-      otomatis terisi berbeda-beda untuk tiap orang. Contoh di bawah boleh diganti seluruhnya.</p>
+      <p class="hint">Tulis pesan teksnya. <b>{nama}</b> otomatis terisi sapaan
+      <b>Ibu/Bapak/Saudara/Saudari</b> — bisa diganti di pilihan sapaan di bawah,
+      termasuk memakai nama asli kontak. Contoh di bawah boleh diganti seluruhnya.</p>
       <label class="f" for="msgInput">Isi pesan</label>
       <textarea id="msgInput"></textarea>
       <div class="row">
@@ -482,6 +483,16 @@ END:VCARD</pre>
         <button class="btn" type="button" id="clearMsgBtn">Kosongkan pesan</button>
       </div>
       <p class="hint" id="charCount"></p>
+      <label class="f" for="greetingSelect">Sapaan untuk {nama}</label>
+      <select id="greetingSelect">
+        <option value="Ibu/Bapak/Saudara/Saudari" selected>Ibu/Bapak/Saudara/Saudari (bawaan)</option>
+        <option value="Ibu">Ibu</option>
+        <option value="Bapak">Bapak</option>
+        <option value="Saudara">Saudara</option>
+        <option value="Saudari">Saudari</option>
+        <option value="__nama__">Nama asli kontak</option>
+      </select>
+      <p class="hint">Sapaan ini yang mengisi {nama} di pesan dan keterangan gambar flyer.</p>
 
       <h3 style="margin-top:22px">Contoh tampilan di WhatsApp penerima</h3>
       <p class="hint" id="previewFor"></p>
@@ -639,7 +650,8 @@ END:VCARD</pre>
     });
   }
 
-  var state = { contacts: sampleContacts(), message: DEFAULT_MSG, step: 1, filter: "", region: "", flyer: null };
+  var state = { contacts: sampleContacts(), message: DEFAULT_MSG, step: 1, filter: "", region: "", flyer: null,
+    greeting: "Ibu/Bapak/Saudara/Saudari" };
 
   /* ---------- util ---------- */
   function $(id){ return document.getElementById(id); }
@@ -1079,7 +1091,7 @@ END:VCARD</pre>
     if(!bcLocalReady) return;
     try{
       localStorage.setItem("bcWhatsappGsmAdmin", JSON.stringify({
-        message:state.message, filter:state.filter, region:state.region,
+        message:state.message, greeting:state.greeting, filter:state.filter, region:state.region,
         contacts:state.contacts.map(function(c){
           return {name:c.name, phone:c.phone, sentAt:c.sentAt, sample:!!c.sample};
         })
@@ -1184,7 +1196,9 @@ END:VCARD</pre>
   }
 
   function filledMessage(c){
-    var name = c ? c.name.replace(/\s*\(CONTOH\)\s*/gi,"") : "Bapak/Ibu";
+    var name = state.greeting === "__nama__"
+      ? (c ? c.name.replace(/\s*\(CONTOH\)\s*/gi,"") : "Ibu/Bapak/Saudara/Saudari")
+      : (state.greeting || "Ibu/Bapak/Saudara/Saudari");
     return state.message.split("{nama}").join(name);
   }
   function renderPreview(){
@@ -1195,7 +1209,7 @@ END:VCARD</pre>
       : (filterActive() ? "Tidak ada kontak hasil filter — contoh umum:" : "Contoh umum (belum ada kontak):");
     $("msgPreview").textContent = state.message.trim() ? filledMessage(first) : "(pesan masih kosong)";
     $("charCount").textContent = "Panjang pesan: " + state.message.length + " karakter" +
-      (state.message.indexOf("{nama}")>-1 ? " • {nama} akan terisi nama tiap penerima." : " • Belum ada {nama} di pesan.");
+      (state.message.indexOf("{nama}")>-1 ? " • {nama} akan terisi: " + (state.greeting==="__nama__" ? "nama asli tiap penerima." : state.greeting + ".") : " • Belum ada {nama} di pesan.");
     if(state.flyer){
       $("flyerCap").textContent = state.message.trim() ? filledMessage(first) : "(keterangan kosong — isi teks pesan di atas)";
     }
@@ -1235,7 +1249,7 @@ END:VCARD</pre>
 
     $("flyerSendBox").style.display = (state.flyer && !(active && fTotal===0)) ? "" : "none";
     if(state.flyer) $("flyerSendMeta").textContent = "Gambar: " + flyerSizeText() +
-      " • keterangan gambar memakai teks pesan, nama penerima terisi otomatis.";
+      " • keterangan gambar memakai teks pesan, sapaan {nama} mengikuti pilihan di Langkah 2.";
 
     var group = groupList();
     var totalGroups = Math.max(1, Math.ceil(fTotal/GROUP));
@@ -1748,6 +1762,10 @@ END:VCARD</pre>
   var msgEl = $("msgInput");
   msgEl.value = state.message;
   msgEl.addEventListener("input", function(){ state.message = this.value; persistLocal(); renderPreview(); renderSend(); });
+  $("greetingSelect").addEventListener("change", function(){
+    state.greeting = this.value; persistLocal(); renderPreview(); renderSend();
+    toast("Sapaan {nama} sekarang: " + (state.greeting==="__nama__" ? "nama asli kontak" : state.greeting) + ".");
+  });
   $("insertNameBtn").addEventListener("click", function(){
     var s = msgEl.selectionStart || msgEl.value.length, e = msgEl.selectionEnd || s;
     msgEl.value = msgEl.value.slice(0,s) + "{nama}" + msgEl.value.slice(e);
@@ -1803,7 +1821,7 @@ END:VCARD</pre>
   });
   function saveBackup(){
     var data = { app:"BC WhatsApp GSM", version:1, exportedAt:new Date().toISOString(),
-      message:state.message, filter:state.filter, regionFilter:state.region,
+      message:state.message, greeting:state.greeting, filter:state.filter, regionFilter:state.region,
       contacts:state.contacts.map(function(c){
         return {name:c.name, phone:c.phone, sentAt:c.sentAt, sample:!!c.sample};
       }) };
@@ -1831,6 +1849,9 @@ END:VCARD</pre>
             }).filter(function(c){ return normalizePhone(c.phone); });
             state.message = String(data.message || "");
             msgEl.value = state.message;
+            state.greeting = ["Ibu/Bapak/Saudara/Saudari","Ibu","Bapak","Saudara","Saudari","__nama__"]
+              .indexOf(data.greeting) > -1 ? data.greeting : "Ibu/Bapak/Saudara/Saudari";
+            $("greetingSelect").value = state.greeting;
             state.filter = String(data.filter || "");
             $("filterInput").value = state.filter;
             /* Cadangan lama tidak punya regionFilter: mulai dari Semua wilayah.
@@ -1861,6 +1882,9 @@ END:VCARD</pre>
       }).filter(function(c){ return normalizePhone(c.phone); });
       state.message = String(savedLocal.message || "");
       msgEl.value = state.message;
+      state.greeting = ["Ibu/Bapak/Saudara/Saudari","Ibu","Bapak","Saudara","Saudari","__nama__"]
+        .indexOf(savedLocal.greeting) > -1 ? savedLocal.greeting : "Ibu/Bapak/Saudara/Saudari";
+      $("greetingSelect").value = state.greeting;
       state.filter = String(savedLocal.filter || "");
       $("filterInput").value = state.filter;
       var savedRegionLocal = String(savedLocal.region || "");
